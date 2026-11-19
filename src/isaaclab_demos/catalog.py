@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from importlib.resources import files
+from pathlib import Path
 from typing import NotRequired, TypedDict
 
 
@@ -21,6 +22,9 @@ class Demo(TypedDict):
     description: str
     tags: list[str]
     smoke_args: NotRequired[list[str]]
+    video: NotRequired[str]
+    poster: NotRequired[str]
+    launch_args: NotRequired[list[str]]
 
 
 def discover() -> list[Demo]:
@@ -45,7 +49,25 @@ def main() -> None:
     run = commands.add_parser("run", help="Start a demo and pass through its arguments.")
     run.add_argument("id", choices=[demo["id"] for demo in demos], help="Demo to launch.")
     run.add_argument("demo_args", nargs=argparse.REMAINDER, help="Arguments for the demo. Use --help after its ID.")
+    gallery = commands.add_parser("gallery", help="Browse demo videos, tags, and launch commands.")
+    target = gallery.add_mutually_exclusive_group()
+    target.add_argument("--output", type=Path, metavar="DIR", help="Export the static gallery into DIR.")
+    target.add_argument(
+        "--port", type=int, default=8000, help="Local HTTP port (default: 8000, 0 selects a free port)."
+    )
     args = parser.parse_args()
+
+    if args.command == "gallery":
+        from isaaclab_demos.gallery import build, serve
+
+        if args.output is None:
+            if not 0 <= args.port <= 65535:
+                gallery.error("--port must be between 0 and 65535")
+            serve(demos, args.port)
+        else:
+            build(demos, args.output)
+            print(args.output / "index.html")
+        return
 
     if args.command == "run":
         module = "isaaclab_demos." + args.id.replace("-", "_")

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf9">
+  <meta name="description" content="Browse Isaac Lab simulation demos, watch recordings, and copy a command to run a demo locally.">
+  <title>Demo gallery · Isaac Lab</title>
+  <link rel="stylesheet" href="./gallery.css">
+  <script type="application/json" id="demo-catalog">[]</script>
+  <script src="./gallery.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to demos</a>
+  <header class="site-header">
+    <div class="content header-inner">
+      <a class="brand" href="./index.html">Isaac Lab</a>
+      <nav aria-label="Resources">
+        <a href="https://isaac-sim.github.io/IsaacLab/">Documentation <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/isaac-sim/isaaclab_demos">Repository <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="content">
+    <h1>Demo gallery</h1>
+    <p id="load-message" role="status">Loading demos…</p>
+    <noscript>Enable JavaScript to browse recordings and launch commands.</noscript>
+    <section id="spotlight" aria-labelledby="preview-title" hidden>
+      <div id="preview-media" class="preview-media"></div>
+      <div class="preview-details">
+        <div id="preview-tags" class="tags"></div>
+        <h2 id="preview-title" tabindex="-1"></h2>
+        <p id="preview-description"></p>
+        <div class="launcher">
+          <div class="command-header">
+            <h3>Launch locally</h3>
+            <button type="button" id="copy-command">Copy command</button>
+          </div>
+          <pre><code id="launch-command" tabindex="0"></code></pre>
+          <small>Run from the demos repository root.</small>
+          <span id="copy-status" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="library" aria-labelledby="library-title" hidden>
+      <div class="library-header">
+        <div class="library-label"><h2 id="library-title">Browse demos</h2><span id="count"></span></div>
+        <label class="search"><span class="search-icon" aria-hidden="true"></span>
+          <span class="sr-only">Search demos</span>
+          <input id="search" type="search" placeholder="Search demos" autocomplete="off">
+        </label>
+      </div>
+      <div id="filters" role="group" aria-label="Filter by tag"></div>
+      <div id="cards"></div>
+      <div id="empty-state" hidden>
+        <h3>No matching demos</h3>
+        <p>Try another search or clear your filters.</p>
+        <button type="button" id="clear-filters">Clear filters</button>
+      </div>
+      <p id="status" class="sr-only" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

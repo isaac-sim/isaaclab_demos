@@ -3,6 +3,8 @@ name: Demo catalog
 on:
   pull_request:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -26,10 +28,21 @@ jobs:
           uv venv --python 3.12
           uv pip install --no-deps dist/*.whl
           uv run --no-sync python tools/check_demos.py
+          uv run --no-sync isaaclab-demos gallery --output dist/gallery
+      - name: Verify the exported page renders its catalog
+        run: |
+          google-chrome --headless --disable-gpu --disable-background-networking --user-data-dir="$RUNNER_TEMP/gallery-chrome" \
+            --dump-dom "file://$PWD/dist/gallery/index.html" > "$RUNNER_TEMP/gallery-dom.html"
+          grep -q 'class="demo-card"' "$RUNNER_TEMP/gallery-dom.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-gallery
+          path: dist/gallery/
+          if-no-files-found: error
 
   startup:
     needs: package
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, linux, x64, gpu]
     timeout-minutes: 45
     env:
