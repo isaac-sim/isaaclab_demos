@@ -1,19 +1,11 @@
-name: Sharpa demos
+name: Demo catalog
 
 on:
   pull_request:
-    paths:
-      - 'demos/sharpa/**'
-      - '.github/workflows/sharpa.yml'
-      - '.gitmodules'
   workflow_dispatch:
 
 permissions:
   contents: read
-
-defaults:
-  run:
-    working-directory: demos/sharpa
 
 jobs:
   package:
@@ -28,7 +20,12 @@ jobs:
           version: '0.12.9'
           enable-cache: false
       - run: uv lock --check
-      - run: uv build --wheel
+      - name: Check discovery from the wheel without simulation dependencies
+        run: |
+          uv build --wheel
+          uv venv --python 3.12
+          uv pip install --no-deps dist/*.whl
+          uv run --no-sync python tools/check_demos.py
 
   startup:
     needs: package
@@ -46,6 +43,9 @@ jobs:
         with:
           version: '0.12.9'
           enable-cache: false
-      - run: uv run --locked sharpa-coffee --water --smoke --headless
-      - run: uv run --locked sharpa-rj45 --smoke
-      - run: uv run --locked sharpa-water-pouring --smoke
+      - name: Run every catalog demo for one step
+        run: |
+          uv sync --locked --no-install-project
+          uv build --wheel
+          uv pip install --no-deps dist/*.whl
+          uv run --no-sync python tools/check_demos.py --smoke

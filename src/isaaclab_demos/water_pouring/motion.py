@@ -15,7 +15,7 @@ import warp as wp
 from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation
 
-from isaaclab_sharpa.robot import ARM_JOINT_NAMES, HAND_JOINT_NAMES, PALM_BODY_NAME
+from isaaclab_demos.robots.sharpa import ARM_JOINT_NAMES, HAND_JOINT_NAMES, PALM_BODY_NAME
 
 if TYPE_CHECKING:
     import mujoco

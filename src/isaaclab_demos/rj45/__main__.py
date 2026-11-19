@@ -11,9 +11,9 @@ sequence. The managed dependencies include the Newton hydroelastic contact corre
 
 .. code-block:: bash
 
-    python -m isaaclab_sharpa.rj45
-    python -m isaaclab_sharpa.rj45 --viz kit --video
-    python -m isaaclab_sharpa.rj45 --smoke
+    python -m isaaclab_demos.rj45
+    python -m isaaclab_demos.rj45 --viz kit --video
+    python -m isaaclab_demos.rj45 --smoke
 
 """
 
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from isaaclab_sharpa.rj45.cycle import CableCycleStateMachine
+from isaaclab_demos.rj45.cycle import CableCycleStateMachine
 
 logger = logging.getLogger(__name__)
 
@@ -70,12 +70,12 @@ def _run(args: argparse.Namespace) -> int:
     from isaaclab.utils import instantiate
     from isaaclab.utils.math import subtract_frame_transforms
 
-    from isaaclab_sharpa._rizon_sharpa_bundle import resolve_robot_usd
-    from isaaclab_sharpa.rj45 import mdp
-    from isaaclab_sharpa.rj45.env_cfg import CLOSE_HAND_RAD, GB300SharpaInsertionEnvCfg
-    from isaaclab_sharpa.rj45.visual_scene import add_gl_visuals, configure_visual_scene
-    from isaaclab_sharpa.rj45.workcell import head_goal_for_socket
-    from isaaclab_sharpa.robot import HAND_JOINT_NAMES
+    from isaaclab_demos.robots._rizon_sharpa_bundle import resolve_robot_usd
+    from isaaclab_demos.rj45 import mdp
+    from isaaclab_demos.rj45.env_cfg import CLOSE_HAND_RAD, GB300SharpaInsertionEnvCfg
+    from isaaclab_demos.rj45.visual_scene import add_gl_visuals, configure_visual_scene
+    from isaaclab_demos.rj45.workcell import head_goal_for_socket
+    from isaaclab_demos.robots.sharpa import HAND_JOINT_NAMES
 
     cfg = GB300SharpaInsertionEnvCfg()
     cfg.seed = args.seed

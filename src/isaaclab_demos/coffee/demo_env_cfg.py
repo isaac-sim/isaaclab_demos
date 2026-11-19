@@ -29,7 +29,7 @@ from isaaclab.managers import EventTermCfg
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 
-from isaaclab_sharpa.robot import ARM_JOINT_NAMES, HAND_JOINT_LIMITS_RAD, HAND_JOINT_NAMES, PALM_BODY_NAME
+from isaaclab_demos.robots.sharpa import ARM_JOINT_NAMES, HAND_JOINT_LIMITS_RAD, HAND_JOINT_NAMES, PALM_BODY_NAME
 
 from .assets import BOWL_POSITION, COFFEE_ASSET_DIR, CUP_HEIGHT, CUP_INNER_RADIUS, CUP_POSITION, coffee_cavity_radius
 from .robot import COFFEE_ROBOT_CFG, DEFAULT_SPOON_OFFSET_POS, DEFAULT_SPOON_OFFSET_ROT
@@ -99,7 +99,7 @@ def make_physics_cfg(voxel_size: float) -> NewtonCfg:
 class CoffeeRTXVisualizerCfg(NewtonRTXBackendCfg):
     """Coffee presentation with an optional render-only public kitchen."""
 
-    class_type: str = "isaaclab_sharpa.coffee.rendering:CoffeeRTXVisualizer"
+    class_type: str = "isaaclab_demos.coffee.rendering:CoffeeRTXVisualizer"
     backdrop: Literal["kitchen", "studio"] = "kitchen"
     """Presentation backdrop: ``kitchen`` or the original ``studio``."""
 
@@ -108,7 +108,7 @@ class CoffeeRTXVisualizerCfg(NewtonRTXBackendCfg):
 class CoffeeKitBackendCfg(KitBackendCfg):
     """Coffee presentation with an optional render-only public kitchen."""
 
-    class_type: str = "isaaclab_sharpa.coffee.rendering:CoffeeKitVisualizer"
+    class_type: str = "isaaclab_demos.coffee.rendering:CoffeeKitVisualizer"
     backdrop: Literal["kitchen", "studio"] = "kitchen"
     """Presentation backdrop: ``kitchen`` or the original ``studio``."""
     render_settings: IsaacRtxRendererGlobalSettingsCfg = IsaacRtxRendererGlobalSettingsCfg()
@@ -119,7 +119,7 @@ class CoffeeKitBackendCfg(KitBackendCfg):
 class CoffeePresentationCfg(sim_utils.SpawnerCfg):
     """Author the coffee backdrop as ordinary scene content."""
 
-    func: str = "isaaclab_sharpa.coffee.rendering:spawn_presentation"
+    func: str = "isaaclab_demos.coffee.rendering:spawn_presentation"
     backdrop: Literal["kitchen", "studio"] = "kitchen"
 
 
@@ -171,7 +171,7 @@ class CoffeeActionsCfg:
     """Absolute robot-base palm XYZ/XYZW followed by 22 named finger angles."""
 
     arm = common_mdp.DifferentialInverseKinematicsActionCfg(
-        class_type="isaaclab_sharpa.coffee.demo_env:PalmPoseIKAction",
+        class_type="isaaclab_demos.coffee.demo_env:PalmPoseIKAction",
         asset_name="robot",
         joint_names=list(ARM_JOINT_NAMES),
         body_name=PALM_BODY_NAME,
@@ -191,7 +191,7 @@ class CoffeeActionsCfg:
 
 @configclass
 class CoffeeEventsCfg:
-    reset = EventTermCfg(func="isaaclab_sharpa.coffee.demo_env:reset_scene", mode="reset")
+    reset = EventTermCfg(func="isaaclab_demos.coffee.demo_env:reset_scene", mode="reset")
 
 
 @configclass

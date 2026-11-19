@@ -34,7 +34,7 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 from isaaclab.visualizers import VisualizerCfg
 
-from isaaclab_sharpa.robot import (
+from isaaclab_demos.robots.sharpa import (
     ARM_JOINT_NAMES,
     HAND_JOINT_LIMITS_RAD,
     HAND_JOINT_NAMES,
@@ -85,7 +85,7 @@ _HAND_ACTUATOR = _ARM_ACTUATORS.pop("hand").replace(
 
 _RJ45_ROBOT_CFG = RIZON4S_SHARPA_CFG.replace(
     spawn=RIZON4S_SHARPA_CFG.spawn.replace(
-        func="isaaclab_sharpa.rj45.sharpa_contacts:spawn_sharpa_contact_meshes",
+        func="isaaclab_demos.rj45.sharpa_contacts:spawn_sharpa_contact_meshes",
         collision_props={
             "/.*": [NewtonCollisionCfg(contact_gap=0.001)],
             # Tucked digits are visual-only for this three-finger pinch.
@@ -188,7 +188,7 @@ class ActionsCfg:
         asset_name="robot",
         joint_names=list(ARM_JOINT_NAMES),
         controller=NewtonIKSolverCfg(
-            class_type="isaaclab_sharpa.rj45.ik:CapturedNewtonIKSolver",
+            class_type="isaaclab_demos.rj45.ik:CapturedNewtonIKSolver",
             iterations=4,
         ),
         objectives=[
@@ -282,7 +282,7 @@ class GB300SharpaInsertionEnvCfg(ManagerBasedEnvCfg):
                         bodies=[r"{ENV_REGEX_NS}/Cable/(?!(?:head|latch)(?:/|$)).*"],
                         shape_label_patterns=[r"/World/GroundPlane/.*"],
                         solver_cfg=VBDSolverCfg(
-                            class_type="isaaclab_sharpa.rj45.endpoint:EndpointVBDSolver",
+                            class_type="isaaclab_demos.rj45.endpoint:EndpointVBDSolver",
                             iterations=4,
                             rigid_joint_angular_ke=10.0,
                             rigid_body_contact_buffer_size=1024,

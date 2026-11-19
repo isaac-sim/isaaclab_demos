@@ -5,7 +5,7 @@
 
 """Scripted IK control of the Rizon–Sharpa coffee scene.
 
-Run ``uv run python -m isaaclab_sharpa.coffee --water --visualizer newton_gl``.
+Run ``uv run python -m isaaclab_demos.coffee --water --visualizer newton_gl``.
 Use ``--visualizer none --headless`` for a physics-only rollout.
 """
 
@@ -34,9 +34,9 @@ def main() -> None:
         # Kit's launcher resolves its app window from HEADLESS and the visualizer selection.
         os.environ["HEADLESS"] = "1"
     with launch_simulation(cfg, args), ExitStack() as stack:
-        from isaaclab_sharpa.coffee.demo_env import CoffeeDemoEnv
-        from isaaclab_sharpa.coffee.rendering import CoffeeRendering
-        from isaaclab_sharpa.coffee.scripted import CoffeeScoopDemo
+        from isaaclab_demos.coffee.demo_env import CoffeeDemoEnv
+        from isaaclab_demos.coffee.rendering import CoffeeRendering
+        from isaaclab_demos.coffee.scripted import CoffeeScoopDemo
 
         # Launch owns the final display and recording producers, including Kit
         # added for livestreaming. Resolve render allocation before scene construction.
@@ -168,7 +168,7 @@ def _make_env_cfg(args, video_stride):
 
     from isaaclab.visualizers import VisualizerCfg, WindowCfg
 
-    from isaaclab_sharpa.coffee.demo_env_cfg import (
+    from isaaclab_demos.coffee.demo_env_cfg import (
         CoffeeDemoEnvCfg,
         CoffeeKitBackendCfg,
         CoffeeRTXVisualizerCfg,
@@ -216,7 +216,7 @@ def _make_env_cfg(args, video_stride):
     cfg.sim.visualizer_cfgs = [
         view.replace(
             backend=NewtonGLBackendCfg(
-                class_type="isaaclab_sharpa.coffee.rendering:CoffeeGLVisualizer",
+                class_type="isaaclab_demos.coffee.rendering:CoffeeGLVisualizer",
                 show_particles=args.grains_per_particle == 0,
                 particle_color=(0.095, 0.029, 0.010) if not args.water else None,
                 enable_picking=False,
@@ -284,7 +284,7 @@ class _SpoonCamera:
             visualizer.set_camera_view(self._initial_eye, self._initial_target)
 
     def update(self, spoon_position, phase, dt):
-        from isaaclab_sharpa.coffee.assets import CUP_HEIGHT
+        from isaaclab_demos.coffee.assets import CUP_HEIGHT
 
         spoon = np.asarray(spoon_position)
         # Bias toward the handle so the thumb/index pinch stays in the shot.

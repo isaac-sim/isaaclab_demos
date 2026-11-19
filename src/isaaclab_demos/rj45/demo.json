@@ -1,0 +1,5 @@
+{
+  "title": "RJ45 plug insertion",
+  "description": "Insert an RJ45 plug into a server rack, release it, then regrasp and extract it.",
+  "tags": ["sharpa", "manipulation", "grasping", "cable", "insertion"]
+}

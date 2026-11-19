@@ -29,7 +29,7 @@ from isaaclab.utils import configclass
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR, retrieve_file_path
 from isaaclab.visualizers import VisualizerCfg
 
-from isaaclab_sharpa.robot import ARM_JOINT_NAMES, HAND_JOINT_NAMES, RIZON4S_SHARPA_CFG
+from isaaclab_demos.robots.sharpa import ARM_JOINT_NAMES, HAND_JOINT_NAMES, RIZON4S_SHARPA_CFG
 
 from .assets import GraspedTeapotCfg, prepare_robot_usd
 from .motion import ARM_HOME_POSITIONS, BOWL_BASE_POS, HAND_OPEN_POSITIONS, ROBOT_BASE_POS, pose_at_time
@@ -161,7 +161,7 @@ def add_teapot_args(parser: argparse.ArgumentParser, *, max_steps: int) -> None:
 def _couple_robot_and_fluid(mpm_cfg: MPMSolverCfg) -> CouplerProxyCfg:
     """Resolve rigid hand--pot contacts and synchronize the measured fluid boundary."""
     return CouplerProxyCfg(
-        class_type="isaaclab_sharpa.water_pouring.coupling:TeapotSolver",
+        class_type="isaaclab_demos.water_pouring.coupling:TeapotSolver",
         entries=[
             CouplerEntryCfg(
                 name="robot",

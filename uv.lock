@@ -1293,6 +1293,34 @@ dependencies = [
 requires-dist = [{ name = "isaaclab", editable = "IsaacLab/source/isaaclab" }]
 
 [[package]]
+name = "isaaclab-demos"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "isaaclab-dev" },
+]
+
+[package.optional-dependencies]
+isaacsim = [
+    { name = "isaaclab-dev", extra = ["isaacsim"] },
+]
+ovrtx = [
+    { name = "isaaclab-dev", extra = ["ovrtx"] },
+]
+video = [
+    { name = "isaaclab-dev", extra = ["video"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "isaaclab-dev", editable = "IsaacLab" },
+    { name = "isaaclab-dev", extras = ["isaacsim"], marker = "extra == 'isaacsim'", editable = "IsaacLab" },
+    { name = "isaaclab-dev", extras = ["ovrtx"], marker = "extra == 'ovrtx'", editable = "IsaacLab" },
+    { name = "isaaclab-dev", extras = ["video"], marker = "extra == 'video'", editable = "IsaacLab" },
+]
+provides-extras = ["isaacsim", "ovrtx", "video"]
+
+[[package]]
 name = "isaaclab-dev"
 version = "0.1.0"
 source = { editable = "IsaacLab" }
@@ -1592,34 +1620,6 @@ requires-dist = [
     { name = "isaaclab-assets", editable = "IsaacLab/source/isaaclab_assets" },
     { name = "isaaclab-tasks", editable = "IsaacLab/source/isaaclab_tasks" },
 ]
-
-[[package]]
-name = "isaaclab-sharpa"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "isaaclab-dev" },
-]
-
-[package.optional-dependencies]
-isaacsim = [
-    { name = "isaaclab-dev", extra = ["isaacsim"] },
-]
-ovrtx = [
-    { name = "isaaclab-dev", extra = ["ovrtx"] },
-]
-video = [
-    { name = "isaaclab-dev", extra = ["video"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "isaaclab-dev", editable = "IsaacLab" },
-    { name = "isaaclab-dev", extras = ["isaacsim"], marker = "extra == 'isaacsim'", editable = "IsaacLab" },
-    { name = "isaaclab-dev", extras = ["ovrtx"], marker = "extra == 'ovrtx'", editable = "IsaacLab" },
-    { name = "isaaclab-dev", extras = ["video"], marker = "extra == 'video'", editable = "IsaacLab" },
-]
-provides-extras = ["isaacsim", "ovrtx", "video"]
 
 [[package]]
 name = "isaaclab-tasks"

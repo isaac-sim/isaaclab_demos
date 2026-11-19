@@ -3,9 +3,9 @@ requires = ["uv_build>=0.12.6,<0.13"]
 build-backend = "uv_build"
 
 [project]
-name = "isaaclab-sharpa"
+name = "isaaclab-demos"
 version = "0.1.0"
-description = "Coffee preparation, RJ45 insertion, and water pouring with the Sharpa hand"
+description = "Runnable, searchable robotics demos built with Isaac Lab"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "BSD-3-Clause"
@@ -14,9 +14,10 @@ authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = ["isaaclab-dev"]
 
 [project.scripts]
-sharpa-coffee = "isaaclab_sharpa.coffee.__main__:main"
-sharpa-rj45 = "isaaclab_sharpa.rj45.__main__:main"
-sharpa-water-pouring = "isaaclab_sharpa.water_pouring.__main__:main"
+isaaclab-demos = "isaaclab_demos.catalog:main"
+sharpa-coffee = "isaaclab_demos.coffee.__main__:main"
+sharpa-rj45 = "isaaclab_demos.rj45.__main__:main"
+sharpa-water-pouring = "isaaclab_demos.water_pouring.__main__:main"
 
 [project.optional-dependencies]
 isaacsim = ["isaaclab-dev[isaacsim]"]
