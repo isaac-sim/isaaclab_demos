@@ -1,10 +1,10 @@
 # Sharpa manipulation demos
 
-Run these commands on Linux with an NVIDIA GPU, a CUDA 13-compatible driver, and uv. Start in the demos repository. The submodule pins the Isaac Lab code and the batch lockfile pins the Python dependencies. The first launch fetches the scene assets.
+Run these commands on Linux with an NVIDIA GPU, a CUDA 13-compatible driver, and uv. Start in the demos repository. The submodule pins the Isaac Lab code and the project lockfile pins the Python dependencies. The first launch fetches the scene assets.
 
 ```bash
-git submodule update --init batches/sharpa/IsaacLab
-cd batches/sharpa
+git submodule update --init demos/sharpa/IsaacLab
+cd demos/sharpa
 uv sync --locked
 ```
 

@@ -1,13 +1,17 @@
 # Isaac Lab demos
 
-Event and showcase demos built with Isaac Lab. Each directory in `batches/` is independently installable and pins the Isaac Lab revision used for that batch.
+Showcase projects built with Isaac Lab. Browse them under `demos/`.
 
-[Run the Sharpa demos](batches/sharpa/README.md) for coffee preparation, RJ45 insertion and water pouring.
+| Project | Demos |
+| --- | --- |
+| [Sharpa](demos/sharpa/) | Coffee preparation, RJ45 insertion and water pouring on a Flexiv arm with a Sharpa hand |
 
-## Contributing a batch
+## Adding a project
 
-Start from the Isaac Lab template generator's **External → Blank** project. Keep the demos, their shared assets and controllers, and their startup checks in the batch. Add a Git submodule for the validated upstream Isaac Lab commit, use its relative path for the generated uv sources, and commit the batch's lockfile. A future GTC or holiday batch can then use a different Isaac Lab revision.
+Choose a name people will recognize, such as the robot or the name of the showcase. Keep demos together when they share a scene, robot configuration, or release schedule. An event can link to existing demos.
 
-Submit changes by pull request. Each demo should start through its documented entry point and advance one real simulation step on its supported backend. Record full-sequence validation separately when changing choreography or success criteria.
+Start a new project under `demos/` with the Isaac Lab template generator's **External → Blank** option. Give it its own Isaac Lab commit, Python lockfile, and startup checks. Updating one project's dependencies leaves the others reproducible.
+
+Submit changes by pull request. A startup check launches the documented entry point, advances one real simulation step, and checks the result. Validate the full sequence separately when changing choreography or success criteria.
 
 This repository is internal. The first public release requires OSRB review. The BSD license covers the source code. Referenced simulation assets retain their respective licenses.

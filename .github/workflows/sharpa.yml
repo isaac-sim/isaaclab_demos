@@ -3,7 +3,7 @@ name: Sharpa demos
 on:
   pull_request:
     paths:
-      - 'batches/sharpa/**'
+      - 'demos/sharpa/**'
       - '.github/workflows/sharpa.yml'
       - '.gitmodules'
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: batches/sharpa
+    working-directory: demos/sharpa
 
 jobs:
   package:
