@@ -1,0 +1,51 @@
+name: Sharpa demos
+
+on:
+  pull_request:
+    paths:
+      - 'batches/sharpa/**'
+      - '.github/workflows/sharpa.yml'
+      - '.gitmodules'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: batches/sharpa
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: '0.12.9'
+          enable-cache: false
+      - run: uv lock --check
+      - run: uv build --wheel
+
+  startup:
+    needs: package
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, gpu]
+    timeout-minutes: 45
+    env:
+      HEADLESS: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: '0.12.9'
+          enable-cache: false
+      - run: uv run --locked sharpa-coffee --water --smoke --headless
+      - run: uv run --locked sharpa-rj45 --smoke
+      - run: uv run --locked sharpa-water-pouring --smoke

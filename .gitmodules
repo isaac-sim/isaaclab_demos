@@ -1,0 +1,3 @@
+[submodule "batches/sharpa/IsaacLab"]
+	path = batches/sharpa/IsaacLab
+	url = https://github.com/isaac-sim/IsaacLab.git
