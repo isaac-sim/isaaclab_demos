@@ -24,7 +24,7 @@ import isaaclab.sim as sim_utils
 from isaaclab.sim.spawners.materials import UsdPhysicsRigidBodyMaterialCfg
 from isaaclab.utils import configclass
 
-from isaaclab_sharpa._rizon_sharpa_bundle import ROBOT_BUNDLE_SHA256, local_robot_usd
+from isaaclab_demos.robots._rizon_sharpa_bundle import ROBOT_BUNDLE_SHA256, local_robot_usd
 
 if TYPE_CHECKING:
     from pxr import Usd

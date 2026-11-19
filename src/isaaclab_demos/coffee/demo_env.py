@@ -20,7 +20,7 @@ from isaaclab.envs import ManagerBasedEnv
 from isaaclab.envs.mdp.actions.task_space_actions import DifferentialInverseKinematicsAction
 from isaaclab.utils import math as math_utils
 
-from isaaclab_sharpa.robot import PALM_BODY_NAME
+from isaaclab_demos.robots.sharpa import PALM_BODY_NAME
 
 from .assets import CUP_BOTTOM_THICKNESS, CUP_HEIGHT, CUP_INNER_RADIUS
 from .attachment import MountedSpoonAttachment

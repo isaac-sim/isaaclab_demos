@@ -1,35 +1,30 @@
 # Isaac Lab demos
 
-Runnable robotics showcases built with Isaac Lab. Each directory under `demos/` is an installable Python project. Related demos share a robot or scene, an Isaac Lab revision, and a Python environment. Each project can upgrade Isaac Lab on its own schedule.
+Runnable robotics demonstrations built with Isaac Lab. Each demo has its own directory and launch ID, such as `coffee`, `rj45`, or `water-pouring`. Tags let you browse by robot, task, or theme. The catalog reads those tags from the demos themselves.
 
-| Project | What you can run |
-| --- | --- |
-| [Sharpa](demos/sharpa/) | A Flexiv arm with a Sharpa hand scoops and stirs coffee, inserts and removes an RJ45 plug, and pours water from a teapot. |
+## Find and run a demo
 
-## Run a demo
-
-Start in the repository root on a Linux machine with uv, an NVIDIA GPU, and a CUDA 13-compatible driver.
+Start in the repository root with uv installed. To run the current demos, use Linux with an NVIDIA GPU and a CUDA 13-compatible driver.
 
 ```bash
-git submodule update --init demos/sharpa/IsaacLab
-cd demos/sharpa
-uv run --locked sharpa-coffee --water
+git submodule update --init IsaacLab
+uv run --locked isaaclab-demos list
+uv run --locked isaaclab-demos list --tag sharpa --tag pouring
+uv run --locked isaaclab-demos run coffee --water
 ```
 
-Git checks out the tested Isaac Lab commit. uv installs the versions from the project's `uv.lock` and starts the demo. The first launch fetches the scene assets. [All three Sharpa commands and startup checks](demos/sharpa/README.md)
+The filter matches demos with **all** the requested tags. Add `--json` to `list` for machine-readable IDs, titles, descriptions, and tags. A UI can read that output and launch a selected ID through the same `run` command. Arguments after the ID go to the demo, including `--help`.
 
-## Add a demo to Sharpa
+Newton GL is the default visualizer. Coffee and RJ45 also support Kit and Newton RTX. For example, use `uv run --locked --extra ovrtx isaaclab-demos run rj45 --viz newton_rtx` for RTX. Use the `isaacsim` extra with the Kit visualizer. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](src/isaaclab_demos/coffee/README.md) · [RJ45 options](src/isaaclab_demos/rj45/README.md)
 
-Add the demo under `demos/sharpa/src/isaaclab_sharpa/`, register its launch command in `[project.scripts]`, and add a one-step GPU check to the Sharpa workflow. For example, `sharpa-coffee` calls `main()` in `coffee/__main__.py`. A fourth Sharpa demo can reuse the existing robot configuration, Isaac Lab submodule, and lockfile. [Command definitions](demos/sharpa/pyproject.toml) · [GPU workflow](.github/workflows/sharpa.yml)
+## Add a demo
 
-## Start a new showcase project
+1. Create a package under `src/isaaclab_demos/` with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The directory gives the demo its stable ID, with underscores rendered as hyphens (for example, `water_pouring/` becomes `water-pouring`).
+2. Add a `demo.json` with a `title`, a short `description`, and a list of lowercase `tags`. The catalog discovers this file automatically. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](src/isaaclab_demos/coffee/demo.json)
+3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
 
-Use the Isaac Lab template generator once when a showcase needs its own package or dependencies.
+All demos use the repository's pinned `IsaacLab/` submodule, `pyproject.toml`, and `uv.lock`. Share code where the behavior is common. For example, coffee, RJ45, and water pouring import the same Sharpa robot configuration while keeping their controllers local. Updating the shared Isaac Lab revision retests all demos using it. The repository already provides the package scaffold from Isaac Lab's **External → Blank** template. [Shared robot configuration](src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
 
-1. From the Isaac Lab checkout you want to use, run `uv run isaaclab --new`. Select **External**, choose a temporary parent directory, enter a Python package name and author, and select **Blank** for the initial content. The generator creates an installable `src/` package, a `pyproject.toml`, an empty task package, and development tooling.
-2. Bring the package, license, and packaging files into `demos/<showcase>/`. The generator initializes its own Git repository, so leave its `.git/` in the temporary directory. Add Isaac Lab as a submodule in the new project and check out the commit you intend to support. Update the generated `[tool.uv.sources]` paths to point to that local `IsaacLab/` directory and its packages.
-3. For a standalone demo, define the launch command in `[project.scripts]`. Sharpa omits the generated task-discovery entry point because its commands launch directly. Add the demo code, run `uv lock`, and commit the lockfile and submodule pin. Add a GPU startup check that invokes each command, advances one real simulation step, and checks for finite state. When changing the motion or success criteria, validate the full sequence as well.
+## Assets and licensing
 
-Submit changes by pull request. An event such as GTC can link to an existing showcase or add a project for new demos. [Upstream template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
-
-This repository is internal. The first public release requires OSRB review. The BSD license covers the source code. Referenced simulation assets retain their original licenses.
+The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. The source code is BSD-licensed. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset notices](https://github.com/isaac-sim/IsaacLab/tree/892354c283df78fabf2ff4661902a3a1504b3c82/docs/licenses/assets) · [Source license](LICENSE)

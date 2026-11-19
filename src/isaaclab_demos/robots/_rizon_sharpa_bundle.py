@@ -16,7 +16,7 @@ from filelock import FileLock
 
 from isaaclab.utils.assets import read_file
 
-from .robot import ROBOT_USD_PATH
+from .sharpa import ROBOT_USD_PATH
 
 _ROBOT_DIR, _ROBOT_FILENAME = ROBOT_USD_PATH.rsplit("/", 1)
 ROBOT_BUNDLE_SHA256 = "ae5d22792b44fb6d29a7691d4276bc061a5529132f01e7a0eb5795a482595d63"

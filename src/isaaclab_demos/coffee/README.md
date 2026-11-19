@@ -127,9 +127,9 @@ coffee, lift, pour and optionally stir. The camera follows smoothly.
 Install the recording and renderer extras for the selected viewer:
 
 ```bash
-uv run --extra ovrtx --extra video python -m isaaclab_sharpa.coffee --water --video
-uv run --extra video python -m isaaclab_sharpa.coffee --water --video --visualizer newton_gl
-uv run --extra isaacsim --extra video python -m isaaclab_sharpa.coffee --water --video --visualizer kit
+uv run --extra ovrtx --extra video python -m isaaclab_demos.coffee --water --video
+uv run --extra video python -m isaaclab_demos.coffee --water --video --visualizer newton_gl
+uv run --extra isaacsim --extra video python -m isaaclab_demos.coffee --water --video --visualizer kit
 ```
 
 The selected visualizer supplies the camera and resolution, including headless

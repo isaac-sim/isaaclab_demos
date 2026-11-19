@@ -3,4 +3,4 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Sharpa manipulation demonstrations for Isaac Lab."""
+"""Runnable robotics showcases for Isaac Lab."""

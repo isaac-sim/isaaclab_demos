@@ -15,7 +15,7 @@ import math
 
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 
-from isaaclab_sharpa.robot import ARM_JOINT_NAMES, HAND_JOINT_NAMES, RIZON4S_SHARPA_CFG
+from isaaclab_demos.robots.sharpa import ARM_JOINT_NAMES, HAND_JOINT_NAMES, RIZON4S_SHARPA_CFG
 
 from .assets import COFFEE_ASSET_DIR
 

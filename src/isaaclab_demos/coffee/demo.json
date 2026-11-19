@@ -1,0 +1,6 @@
+{
+  "title": "Coffee preparation",
+  "description": "A Flexiv arm and Sharpa hand scoop coffee into a cup. Add --water to fill the cup and stir.",
+  "tags": ["sharpa", "manipulation", "particles", "pouring"],
+  "smoke_args": ["--water", "--headless"]
+}

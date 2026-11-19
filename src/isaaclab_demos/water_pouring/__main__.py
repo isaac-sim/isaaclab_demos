@@ -11,7 +11,7 @@ The complete sequence checks the retained water mass for the default catch bowl.
 .. code-block:: bash
 
     # Newton GL:
-    python -m isaaclab_sharpa.water_pouring
+    python -m isaaclab_demos.water_pouring
 
 The pinned robot USD and textures are downloaded and verified on first use.
 Set ``ISAACLAB_FABRICS_SIM_RIZON_SHARPA_ROOT`` to an existing bundle directory
