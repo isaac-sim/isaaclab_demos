@@ -11,9 +11,9 @@ sequence. The managed dependencies include the Newton hydroelastic contact corre
 
 .. code-block:: bash
 
-    python -m isaaclab_demos.rj45
-    python -m isaaclab_demos.rj45 --viz kit --video
-    python -m isaaclab_demos.rj45 --smoke
+    uv run --locked isaaclab-demos run rj45
+    uv run --locked isaaclab-demos run --extra isaacsim --extra video rj45 --viz kit --video
+    uv run --locked isaaclab-demos run rj45 --smoke
 
 """
 

@@ -54,6 +54,10 @@ function showDemo(demo) {
   byId("preview-title").textContent = demo.title;
   byId("preview-description").textContent = demo.description;
   byId("preview-tags").replaceChildren(...tagChips(demo.tags));
+  const commit = byId("lab-commit");
+  commit.href = "https://github.com/isaac-sim/IsaacLab/commit/" + demo.isaaclab_commit;
+  commit.title = demo.isaaclab_commit;
+  commit.firstElementChild.textContent = demo.isaaclab_commit.slice(0, 8);
   // Keep flags together when wrapping a long command on a narrow screen.
   byId("launch-command").replaceChildren(...demo.command.split(/( +)/).map((token) =>
     token.trim() ? element("span", "command-token", token) : document.createTextNode(token)

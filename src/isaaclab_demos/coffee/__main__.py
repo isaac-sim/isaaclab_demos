@@ -5,7 +5,7 @@
 
 """Scripted IK control of the Rizon–Sharpa coffee scene.
 
-Run ``uv run python -m isaaclab_demos.coffee --water --visualizer newton_gl``.
+Run ``uv run --locked isaaclab-demos run coffee --water --visualizer newton_gl``.
 Use ``--visualizer none --headless`` for a physics-only rollout.
 """
 
