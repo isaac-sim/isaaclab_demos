@@ -1,5 +1,7 @@
 {
   "title": "Water pouring",
   "description": "Grasp a teapot by its handle, lift it and tip simulated water into a bowl.",
+  "poster": "poster.jpg",
+  "video": "https://huggingface.co/datasets/nvidia/isaaclab-docs-assets/resolve/c15f19793ff4f41d4aba0b39384614ca9bba6d0b/demos/rizon_sharpa_teapot.mp4",
   "tags": ["sharpa", "manipulation", "grasping", "particles", "pouring"]
 }

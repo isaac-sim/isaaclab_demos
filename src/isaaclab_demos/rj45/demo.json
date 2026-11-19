@@ -1,5 +1,7 @@
 {
   "title": "RJ45 plug insertion",
   "description": "Insert an RJ45 plug into a server rack, release it, then regrasp and extract it.",
+  "poster": "poster.jpg",
+  "video": "https://huggingface.co/datasets/nvidia/isaaclab-docs-assets/resolve/c15f19793ff4f41d4aba0b39384614ca9bba6d0b/demos/rizon_sharpa_rj45_gb300.mp4",
   "tags": ["sharpa", "manipulation", "grasping", "cable", "insertion"]
 }
