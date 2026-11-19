@@ -4,8 +4,8 @@ A Rizon4s arm and Sharpa Wave hand scoop coffee with a shallow spoon, pour it
 into a cup, and optionally stir using scripted IK.
 
 ```bash
-uv run --locked sharpa-coffee
-uv run --locked sharpa-coffee --smoke --water
+uv run --locked isaaclab-demos run coffee
+uv run --locked isaaclab-demos run coffee --smoke --water
 ```
 
 The smoke run completes one controller step and checks that the robot, coffee
@@ -69,9 +69,10 @@ absorption. GL interpolates the same local tint over the reconstructed surface.
 
 ## Assets and runtime
 
-Use Isaac Lab's uv environment, Newton and a CUDA-capable NVIDIA GPU. Standalone
-RTX needs the `ovrtx` extra; Kit needs an Isaac Sim runtime. Assets are loaded
-through the existing USD spawner and asset resolver.
+The launcher uses Git and uv to prepare this demo's pinned Isaac Lab environment.
+Newton requires a CUDA-capable NVIDIA GPU. Select `--extra ovrtx` for standalone
+RTX or `--extra isaacsim` for Kit. Assets load through Isaac Lab's USD spawner
+and asset resolver.
 
 The fixed bowl, shallow cup, spoon, table and prepared kitchen are supplied at
 `{ISAACLAB_NUCLEUS_DIR}/Environments/RizonSharpaCoffee`. The bundle includes
@@ -124,12 +125,12 @@ joint-position action. Scripted waypoints enter steeply, flatten inside the
 coffee, lift, pour and optionally stir. The camera follows smoothly.
 
 `--video` uses Isaac Lab's `VideoRecorderCfg` and defaults to Newton RTX.
-Install the recording and renderer extras for the selected viewer:
+Pass the recording and renderer extras before the demo ID.
 
 ```bash
-uv run --extra ovrtx --extra video python -m isaaclab_demos.coffee --water --video
-uv run --extra video python -m isaaclab_demos.coffee --water --video --visualizer newton_gl
-uv run --extra isaacsim --extra video python -m isaaclab_demos.coffee --water --video --visualizer kit
+uv run --locked isaaclab-demos run --extra ovrtx --extra video coffee --water --video
+uv run --locked isaaclab-demos run --extra video coffee --water --video --visualizer newton_gl
+uv run --locked isaaclab-demos run --extra isaacsim --extra video coffee --water --video --visualizer kit
 ```
 
 The selected visualizer supplies the camera and resolution, including headless

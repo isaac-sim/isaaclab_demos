@@ -45,7 +45,7 @@ h2 { letter-spacing: -.045em; }
 #copy-command, #clear-filters { border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); padding: 6px 9px; font-size: .8rem; font-weight: 650; }
 #copy-command:hover, #clear-filters:hover { border-color: var(--green); color: var(--green); }
 .launcher pre { margin: 8px 0 6px; padding: 13px 14px; border-left: 3px solid var(--accent); border-radius: 3px; color: #f0f5ef; background: #222923; white-space: pre-wrap; overflow-wrap: anywhere; }
-.launcher code { font: .83rem/1.55 "IBM Plex Mono", ui-monospace, monospace; user-select: all; }
+#launch-command { font: .83rem/1.55 "IBM Plex Mono", ui-monospace, monospace; user-select: all; }
 .command-token { display: inline-block; max-width: 100%; }
 .launcher small, #copy-status { display: block; color: var(--muted); font-size: .78rem; line-height: 1.4; }
 

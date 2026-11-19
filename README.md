@@ -4,9 +4,9 @@ Runnable robotics demonstrations built with Isaac Lab. Each demo has its own dir
 
 ## Browse the video gallery
 
-Open the latest successful **Demo catalog** run on `main`, download the **demo-gallery** artifact, extract it, and open `index.html`. Search by name, combine tags, select a demo to watch its recording, and copy its launch command. The gallery opens in a browser without installing Isaac Lab. [Gallery downloads](https://github.com/isaac-sim/isaaclab_demos/actions/workflows/demos.yml?query=branch%3Amain+event%3Apush+is%3Asuccess)
+Open the latest successful **Demo catalog** run on `main`, download the **demo-gallery** artifact, extract it, and open `index.html`. Search by name, combine tags, select a demo to watch its recording, copy its launch command, or open its Isaac Lab commit on GitHub. The gallery opens in a browser without installing Isaac Lab. [Gallery downloads](https://github.com/isaac-sim/isaaclab_demos/actions/workflows/demos.yml?query=branch%3Amain+event%3Apush+is%3Asuccess)
 
-From an installed checkout, `uv run --locked isaaclab-demos gallery` serves the gallery at `http://127.0.0.1:8000/`. To build a portable copy directly from source using only Python 3.12, run the following from the repository root.
+From a checkout, `uv run --locked isaaclab-demos gallery` serves the gallery at `http://127.0.0.1:8000/`. To build a portable copy directly from source using only Python 3.12, run the following from the repository root.
 
 ```bash
 (cd src && python3.12 -m isaaclab_demos.catalog gallery --output ../dist/gallery)
@@ -16,26 +16,29 @@ Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring
 
 ## Find and run a demo
 
-Start in the repository root with uv installed. To run the current demos, use Linux with an NVIDIA GPU and a CUDA 13-compatible driver.
+The launcher requires Git with Git LFS and uv. The three current demos run on Linux with an NVIDIA GPU and a CUDA 13-compatible driver. From the repository root, run
 
 ```bash
-git submodule update --init IsaacLab
 uv run --locked isaaclab-demos list
 uv run --locked isaaclab-demos list --tag sharpa --tag pouring
 uv run --locked isaaclab-demos run coffee --water
 ```
 
-The filter matches demos with **all** the requested tags. Add `--json` to `list` for machine-readable IDs, titles, descriptions, and tags. Arguments after the ID go to the demo, including `--help`.
+Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
-Newton GL is the default visualizer. Coffee and RJ45 also support Kit and Newton RTX. For example, use `uv run --locked --extra ovrtx isaaclab-demos run rj45 --viz newton_rtx` for RTX. Use the `isaacsim` extra with the Kit visualizer. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](src/isaaclab_demos/coffee/README.md) · [RJ45 options](src/isaaclab_demos/rj45/README.md)
+The filter matches demos with **all** requested tags. Add `--json` to `list` to see the full commit and metadata for each result. Arguments after the demo ID go to the demo, including `--help`.
+
+Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](src/isaaclab_demos/coffee/README.md) · [RJ45 options](src/isaaclab_demos/rj45/README.md)
 
 ## Add a demo
 
 1. Create a package under `src/isaaclab_demos/` with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The directory gives the demo its stable ID, with underscores rendered as hyphens (for example, `water_pouring/` becomes `water-pouring`).
-2. Add a `demo.json` with a `title`, a short `description`, and a list of lowercase `tags`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept sibling media filenames or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](src/isaaclab_demos/coffee/demo.json)
+2. Add a `demo.json` with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept sibling media filenames or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](src/isaaclab_demos/coffee/demo.json)
 3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
 
-All demos use the repository's pinned `IsaacLab/` submodule, `pyproject.toml`, and `uv.lock`. Share code where the behavior is common. For example, coffee, RJ45, and water pouring import the same Sharpa robot configuration while keeping their controllers local. Updating the shared Isaac Lab revision retests all demos using it. The repository already provides the package scaffold from Isaac Lab's **External → Blank** template. [Shared robot configuration](src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
+To update a demo's Isaac Lab version, change only its `isaaclab_commit`, then run its smoke check and full sequence against the new revision. Other demos keep their own pins.
+
+The repository provides the package scaffold from Isaac Lab's **External → Blank** template. Coffee, RJ45 and water pouring share the Sharpa robot configuration and keep their controllers local. [Shared robot configuration](src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
 
 ## Assets and licensing
 

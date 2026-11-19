@@ -40,7 +40,7 @@ def build(demos: list[Demo], output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
     cards = []
     for demo in demos:
-        card = {key: demo[key] for key in ("id", "title", "description", "tags")}
+        card = {key: demo[key] for key in ("id", "title", "description", "tags", "isaaclab_commit")}
         card["command"] = shlex.join(
             ["uv", "run", "--locked", "isaaclab-demos", "run", demo["id"], *demo.get("launch_args", [])]
         )

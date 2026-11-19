@@ -7,17 +7,20 @@
 
 import argparse
 import json
-import os
+import subprocess
 import sys
 from importlib.resources import files
 from pathlib import Path
 from typing import NotRequired, TypedDict
+
+from isaaclab_demos.lab_checkout import validate_commit
 
 
 class Demo(TypedDict):
     """Metadata from a demo's manifest, with its ID derived from its directory name."""
 
     id: str
+    isaaclab_commit: str
     title: str
     description: str
     tags: list[str]
@@ -34,11 +37,21 @@ def discover() -> list[Demo]:
         manifest = directory / "demo.json"
         if directory.is_dir() and manifest.is_file():
             metadata = json.loads(manifest.read_text(encoding="utf-8"))
+            try:
+                validate_commit(metadata.get("isaaclab_commit"))
+            except ValueError as error:
+                raise ValueError(f"{manifest}: {error}") from error
             demos.append({**metadata, "id": directory.name.replace("_", "-")})
     return demos
 
 
-def main() -> None:
+def sharpa_demo() -> None:
+    """Keep the original Sharpa console scripts on the same pinned launch path."""
+    demo_id = Path(sys.argv[0]).stem.removeprefix("sharpa-")
+    main(["run", demo_id, *sys.argv[1:]])
+
+
+def main(argv: list[str] | None = None) -> None:
     """List available demos or start one with its own command-line arguments."""
     demos = discover()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -47,6 +60,13 @@ def main() -> None:
     listing.add_argument("--tag", action="append", default=[], help="Require this tag. Repeat to match all given tags.")
     listing.add_argument("--json", action="store_true", help="Write the catalog as JSON.")
     run = commands.add_parser("run", help="Start a demo and pass through its arguments.")
+    run.add_argument(
+        "--extra",
+        action="append",
+        default=[],
+        metavar="FEATURE",
+        help="Install an optional Isaac Lab feature for this run. Repeat for multiple features.",
+    )
     run.add_argument("id", choices=[demo["id"] for demo in demos], help="Demo to launch.")
     run.add_argument("demo_args", nargs=argparse.REMAINDER, help="Arguments for the demo. Use --help after its ID.")
     gallery = commands.add_parser("gallery", help="Browse demo videos, tags, and launch commands.")
@@ -55,7 +75,7 @@ def main() -> None:
     target.add_argument(
         "--port", type=int, default=8000, help="Local HTTP port (default: 8000, 0 selects a free port)."
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.command == "gallery":
         from isaaclab_demos.gallery import build, serve
@@ -70,15 +90,24 @@ def main() -> None:
         return
 
     if args.command == "run":
-        module = "isaaclab_demos." + args.id.replace("-", "_")
-        os.execv(sys.executable, [sys.executable, "-m", module, *args.demo_args])
+        from isaaclab_demos.runtime import launch
+
+        demo = next(demo for demo in demos if demo["id"] == args.id)
+        try:
+            launch(demo, args.extra, args.demo_args)
+        except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
+            run.exit(1, f"{parser.prog}: {error}\n")
 
     tags = set(args.tag)
     matches = [demo for demo in demos if tags.issubset(demo["tags"])]
     if args.json:
         print(
             json.dumps(
-                [{key: demo[key] for key in ("id", "title", "description", "tags")} for demo in matches], indent=2
+                [
+                    {key: demo[key] for key in ("id", "title", "description", "tags", "isaaclab_commit")}
+                    for demo in matches
+                ],
+                indent=2,
             )
         )
     else:

@@ -1,0 +1,74 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Check that two installed demos import their independently pinned Lab revisions."""
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def check_pins(root: Path, tmp: Path) -> None:
+    upstream = tmp / "isaaclab"
+    subprocess.run(
+        [
+            "uv",
+            "init",
+            "--lib",
+            "--bare",
+            "--vcs",
+            "git",
+            "--build-backend",
+            "uv",
+            "--python",
+            ">=3.12,<3.13",
+            upstream,
+        ],
+        check=True,
+    )
+    package = upstream / "src" / "isaaclab"
+    package.mkdir(parents=True)
+    subprocess.run(["uv", "lock", "--offline"], cwd=upstream, check=True)
+
+    demos = tmp / "demos"
+    shutil.copytree(root / "src", demos / "src")
+    for filename in ("pyproject.toml", "uv.lock", "LICENSE", "README.md"):
+        shutil.copy(root / filename, demos / filename)
+    for demo_id in ("first", "second"):
+        (package / "__init__.py").write_text(f"revision = {demo_id!r}\n")
+        git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false"]
+        subprocess.run([*git, "add", "."], cwd=upstream, check=True)
+        subprocess.run([*git, "commit", "-qm", demo_id], cwd=upstream, check=True)
+        commit = subprocess.check_output([*git, "rev-parse", "HEAD"], cwd=upstream, text=True).strip()
+        demo = demos / "src" / "isaaclab_demos" / demo_id
+        demo.mkdir()
+        manifest = {"isaaclab_commit": commit, "title": demo_id, "description": "Probe", "tags": ["test"]}
+        (demo / "demo.json").write_text(json.dumps(manifest))
+        (demo / "__main__.py").write_text("from isaaclab import revision\nprint(revision)\n")
+
+    # Fetch the two revisions from the local fixture with the same Git/uv commands used for real demos.
+    env = os.environ | {
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": f"url.{upstream.as_uri()}.insteadOf",
+        "GIT_CONFIG_VALUE_0": "https://github.com/isaac-sim/IsaacLab.git",
+        "UV_CACHE_DIR": subprocess.check_output(["uv", "cache", "dir"], text=True).strip(),
+        "UV_OFFLINE": "1",
+        "XDG_CACHE_HOME": str(tmp / "cache"),
+    }
+    env.pop("VIRTUAL_ENV", None)
+    for demo_id in ("first", "second"):
+        output = subprocess.check_output(
+            ["uv", "run", "--locked", "isaaclab-demos", "run", demo_id], cwd=demos, env=env, text=True
+        ).strip()
+        if output != demo_id:
+            raise AssertionError(f"Demo {demo_id} imported Lab revision {output!r}")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as temporary:
+        check_pins(Path(__file__).resolve().parents[1], Path(temporary))

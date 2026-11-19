@@ -9,10 +9,10 @@ data-center USD and eight foreground racks through USD-only scene cloning;
 this scenery adds no physics bodies or colliders.
 
 ```bash
-uv run --locked sharpa-rj45
-uv run --locked sharpa-rj45 --smoke
-uv run --locked --extra ovrtx sharpa-rj45 --viz newton_rtx
-uv run --locked --extra isaacsim --extra video sharpa-rj45 --viz kit --video
+uv run --locked isaaclab-demos run rj45
+uv run --locked isaaclab-demos run rj45 --smoke
+uv run --locked isaaclab-demos run --extra ovrtx rj45 --viz newton_rtx
+uv run --locked isaaclab-demos run --extra isaacsim --extra video rj45 --viz kit --video
 ```
 
 The default run succeeds after the complete insertion and extraction. `--smoke`
