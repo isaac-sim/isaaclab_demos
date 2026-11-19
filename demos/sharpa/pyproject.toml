@@ -1,0 +1,89 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-sharpa"
+version = "0.1.0"
+description = "Coffee preparation, RJ45 insertion, and water pouring with the Sharpa hand"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "The Isaac Lab Project Developers" }]
+dependencies = ["isaaclab-dev"]
+
+[project.scripts]
+sharpa-coffee = "isaaclab_sharpa.coffee.__main__:main"
+sharpa-rj45 = "isaaclab_sharpa.rj45.__main__:main"
+sharpa-water-pouring = "isaaclab_sharpa.water_pouring.__main__:main"
+
+[project.optional-dependencies]
+isaacsim = ["isaaclab-dev[isaacsim]"]
+ovrtx = ["isaaclab-dev[ovrtx]"]
+video = ["isaaclab-dev[video]"]
+
+[tool.uv]
+index-strategy = "unsafe-best-match"
+prerelease = "allow"
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+override-dependencies = [
+    "numpy>=2",
+    "mujoco~=3.17.0",
+    "mujoco-warp~=3.17.0",
+    "newton[sim] @ git+https://github.com/newton-physics/newton.git@d31603ff5e8389d1d6b2a5daef6ea2cb074c26ff ; extra != 'optix'",
+    "newton[sim,optix] @ git+https://github.com/newton-physics/newton.git@d31603ff5e8389d1d6b2a5daef6ea2cb074c26ff ; extra == 'optix'",
+    "newton-usd-schemas>=0.5.0",
+    "usd-exchange==3.0.1",
+    "usd-optimize~=1.3.1",
+    "urdf-usd-converter==0.3.4",
+    "mujoco-usd-converter==0.7.0",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "fsspec>=2026.6.0",
+    "packaging>=20,<27",
+    "urllib3>=2.8.0",
+    "scipy>=1.18.0",
+]
+
+[tool.uv.sources]
+"isaaclab" = { path = "IsaacLab/source/isaaclab", editable = true }
+"isaaclab-assets" = { path = "IsaacLab/source/isaaclab_assets", editable = true }
+"isaaclab-contrib" = { path = "IsaacLab/source/isaaclab_contrib", editable = true }
+"isaaclab-dev" = { path = "IsaacLab", editable = true }
+"isaaclab-experimental" = { path = "IsaacLab/source/isaaclab_experimental", editable = true }
+"isaaclab-mimic" = { path = "IsaacLab/source/isaaclab_mimic", editable = true }
+"isaaclab-newton" = { path = "IsaacLab/source/isaaclab_newton", editable = true }
+"isaaclab-ov" = { path = "IsaacLab/source/isaaclab_ov", editable = true }
+"isaaclab-physx" = { path = "IsaacLab/source/isaaclab_physx", editable = true }
+"isaaclab-ppisp" = { path = "IsaacLab/source/isaaclab_ppisp", editable = true }
+"isaaclab-rl" = { path = "IsaacLab/source/isaaclab_rl", editable = true }
+"isaaclab-tasks" = { path = "IsaacLab/source/isaaclab_tasks", editable = true }
+"isaaclab-tasks-experimental" = { path = "IsaacLab/source/isaaclab_tasks_experimental", editable = true }
+"isaaclab-teleop" = { path = "IsaacLab/source/isaaclab_teleop", editable = true }
+"isaaclab-visualizers" = { path = "IsaacLab/source/isaaclab_visualizers", editable = true }
+"ovphysx" = { index = "pypi-public" }
+"ovrtx" = { index = "pypi-public" }
+"ovstage" = { index = "pypi-public" }
+"ovstorage" = { index = "pypi-public" }
+"physx-usd-schemas" = { index = "pypi-public" }
+"torch" = { index = "pytorch-cu130" }
+"torchvision" = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+url = "https://pypi.nvidia.com"
+explicit = false
+
+[[tool.uv.index]]
+name = "pypi-public"
+url = "https://pypi.org/simple"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
