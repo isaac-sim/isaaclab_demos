@@ -30,6 +30,8 @@ The filter matches demos with **all** requested tags. Add `--json` to `list` to 
 
 Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](demos/coffee/README.md) · [RJ45 options](demos/rj45/README.md)
 
+The `apple-pick-place` and `cube-reorient` demos run with or without Cosmos3-Nano-Sim-Transfer. With `--cosmos`, Cosmos generates a camera's image; it runs as a separate server in the Cosmos Framework environment and needs about 47 GB of GPU memory, so start it first, as each demo's README describes. [Cosmos integration](packages/cosmos_transfer/README.md) · [Apple pick-and-place](demos/apple_pick_place/README.md) · [Cube reorientation](demos/cube_reorient/README.md)
+
 ## Add a demo
 
 1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)
