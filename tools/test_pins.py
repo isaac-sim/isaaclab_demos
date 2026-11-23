@@ -36,7 +36,8 @@ def check_pins(root: Path, tmp: Path) -> None:
     subprocess.run(["uv", "lock", "--offline"], cwd=upstream, check=True)
 
     demos = tmp / "demos"
-    shutil.copytree(root / "src", demos / "src")
+    for directory in ("src", "demos", "packages"):
+        shutil.copytree(root / directory, demos / directory)
     for filename in ("pyproject.toml", "uv.lock", "LICENSE", "README.md"):
         shutil.copy(root / filename, demos / filename)
     for demo_id in ("first", "second"):
@@ -45,11 +46,18 @@ def check_pins(root: Path, tmp: Path) -> None:
         subprocess.run([*git, "add", "."], cwd=upstream, check=True)
         subprocess.run([*git, "commit", "-qm", demo_id], cwd=upstream, check=True)
         commit = subprocess.check_output([*git, "rev-parse", "HEAD"], cwd=upstream, text=True).strip()
-        demo = demos / "src" / "isaaclab_demos" / demo_id
-        demo.mkdir()
+        demo = demos / "demos" / demo_id
+        module = demo / "src" / "isaaclab_demos" / demo_id
+        module.mkdir(parents=True)
+        (demo / "pyproject.toml").write_text(
+            '[build-system]\nrequires = ["uv_build>=0.12.6,<0.13"]\nbuild-backend = "uv_build"\n'
+            f'[project]\nname = "isaaclab-demos-{demo_id}"\nversion = "0.1.0"\n'
+            f'[tool.uv.build-backend]\nmodule-name = "isaaclab_demos.{demo_id}"\n'
+        )
         manifest = {"isaaclab_commit": commit, "title": demo_id, "description": "Probe", "tags": ["test"]}
         (demo / "demo.json").write_text(json.dumps(manifest))
-        (demo / "__main__.py").write_text("from isaaclab import revision\nprint(revision)\n")
+        (module / "__init__.py").write_text("")
+        (module / "__main__.py").write_text("from isaaclab import revision\nprint(revision)\n")
 
     # Fetch the two revisions from the local fixture with the same Git/uv commands used for real demos.
     env = os.environ | {
@@ -61,6 +69,8 @@ def check_pins(root: Path, tmp: Path) -> None:
         "XDG_CACHE_HOME": str(tmp / "cache"),
     }
     env.pop("VIRTUAL_ENV", None)
+    # The probes are new workspace members.
+    subprocess.run(["uv", "lock"], cwd=demos, env=env, check=True)
     for demo_id in ("first", "second"):
         output = subprocess.check_output(
             ["uv", "run", "--locked", "isaaclab-demos", "run", demo_id], cwd=demos, env=env, text=True

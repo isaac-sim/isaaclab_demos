@@ -3,17 +3,19 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Discover installed demos and launch one in its own simulation process."""
+"""Discover the demos of this checkout and launch one in its own simulation process."""
 
 import argparse
 import json
 import subprocess
 import sys
-from importlib.resources import files
 from pathlib import Path
 from typing import NotRequired, TypedDict
 
 from isaaclab_demos.lab_checkout import validate_commit
+
+DEMOS_DIR = Path(__file__).resolve().parents[2] / "demos"
+"""The demos of this checkout, one folder each with a ``pyproject.toml`` and a ``demo.json``."""
 
 
 class Demo(TypedDict):
@@ -31,18 +33,23 @@ class Demo(TypedDict):
 
 
 def discover() -> list[Demo]:
-    """Read the installed manifests without importing the demos or their simulator."""
+    """Read the manifests without importing the demos or their simulator."""
+    if not DEMOS_DIR.is_dir():
+        raise RuntimeError(f"Run isaaclab-demos from a checkout of the demos repository; {DEMOS_DIR} is missing.")
     demos = []
-    for directory in sorted(files("isaaclab_demos").iterdir(), key=lambda entry: entry.name):
-        manifest = directory / "demo.json"
-        if directory.is_dir() and manifest.is_file():
-            metadata = json.loads(manifest.read_text(encoding="utf-8"))
-            try:
-                validate_commit(metadata.get("isaaclab_commit"))
-            except ValueError as error:
-                raise ValueError(f"{manifest}: {error}") from error
-            demos.append({**metadata, "id": directory.name.replace("_", "-")})
+    for manifest in sorted(DEMOS_DIR.glob("*/demo.json")):
+        metadata = json.loads(manifest.read_text(encoding="utf-8"))
+        try:
+            validate_commit(metadata.get("isaaclab_commit"))
+        except ValueError as error:
+            raise ValueError(f"{manifest}: {error}") from error
+        demos.append({**metadata, "id": manifest.parent.name.replace("_", "-")})
     return demos
+
+
+def demo_directory(demo_id: str) -> Path:
+    """Return the folder of a demo, which holds its manifest, media and package."""
+    return DEMOS_DIR / demo_id.replace("-", "_")
 
 
 def sharpa_demo() -> None:

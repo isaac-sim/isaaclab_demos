@@ -16,17 +16,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from isaaclab_demos.catalog import Demo
+from isaaclab_demos.catalog import Demo, demo_directory
 
 
 def _media_url(demo_id: str, value: str, output: Path) -> str:
-    """Resolve an HTTPS recording or copy a media file packaged beside the manifest."""
+    """Resolve an HTTPS recording or copy a media file beside the manifest."""
     url = urlsplit(value)
     if url.scheme == "https" and url.netloc:
         return value
     if not value or value in {".", ".."} or any(c in value for c in "/\\:?#"):
         raise ValueError(f"Expected an HTTPS URL or sibling media filename for {demo_id}, got {value!r}")
-    source = files("isaaclab_demos") / demo_id.replace("-", "_") / value
+    source = demo_directory(demo_id) / value
     relative = Path("media", demo_id, value)
     destination = output / relative
     destination.parent.mkdir(parents=True, exist_ok=True)

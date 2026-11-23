@@ -21,11 +21,9 @@ jobs:
           version: '0.12.9'
           enable-cache: false
       - run: uv lock --check
-      - name: Check discovery from the wheel without simulation dependencies
+      - name: Check discovery from the catalog without simulation dependencies
         run: |
-          uv build --wheel
-          uv venv --python 3.12
-          uv pip install --no-deps dist/*.whl
+          uv sync --locked
           uv run --no-sync python tools/check_demos.py
           uv run --no-sync python tools/test_pins.py
           uv run --no-sync isaaclab-demos gallery --output dist/gallery
@@ -57,7 +55,5 @@ jobs:
           enable-cache: false
       - name: Run every catalog demo for one step
         run: |
-          uv sync --locked --no-install-project
-          uv build --wheel
-          uv pip install --no-deps dist/*.whl
+          uv sync --locked
           uv run --no-sync python tools/check_demos.py --smoke

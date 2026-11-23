@@ -18,3 +18,10 @@ isaaclab-demos = "isaaclab_demos.catalog:main"
 sharpa-coffee = "isaaclab_demos.catalog:sharpa_demo"
 sharpa-rj45 = "isaaclab_demos.catalog:sharpa_demo"
 sharpa-water-pouring = "isaaclab_demos.catalog:sharpa_demo"
+
+[tool.uv.build-backend]
+# The demos and shared packages install their own modules into the isaaclab_demos namespace.
+namespace = true
+
+[tool.uv.workspace]
+members = ["demos/*", "packages/*"]

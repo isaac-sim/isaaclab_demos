@@ -2,7 +2,54 @@ version = 1
 revision = 3
 requires-python = "==3.12.*"
 
+[manifest]
+members = [
+    "isaaclab-demos",
+    "isaaclab-demos-coffee",
+    "isaaclab-demos-rj45",
+    "isaaclab-demos-robots",
+    "isaaclab-demos-water-pouring",
+]
+
 [[package]]
 name = "isaaclab-demos"
 version = "0.1.0"
 source = { editable = "." }
+
+[[package]]
+name = "isaaclab-demos-coffee"
+version = "0.1.0"
+source = { editable = "demos/coffee" }
+dependencies = [
+    { name = "isaaclab-demos-robots" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-demos-robots", editable = "packages/robots" }]
+
+[[package]]
+name = "isaaclab-demos-rj45"
+version = "0.1.0"
+source = { editable = "demos/rj45" }
+dependencies = [
+    { name = "isaaclab-demos-robots" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-demos-robots", editable = "packages/robots" }]
+
+[[package]]
+name = "isaaclab-demos-robots"
+version = "0.1.0"
+source = { editable = "packages/robots" }
+
+[[package]]
+name = "isaaclab-demos-water-pouring"
+version = "0.1.0"
+source = { editable = "demos/water_pouring" }
+dependencies = [
+    { name = "isaaclab-demos-robots" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-demos-robots", editable = "packages/robots" }]
