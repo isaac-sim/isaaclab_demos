@@ -30,6 +30,7 @@ class Demo(TypedDict):
     video: NotRequired[str]
     poster: NotRequired[str]
     launch_args: NotRequired[list[str]]
+    extras: NotRequired[list[str]]
 
 
 def discover() -> list[Demo]:
