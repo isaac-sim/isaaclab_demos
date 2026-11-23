@@ -24,6 +24,7 @@ Isaac Lab loads a physics backend's assets from the package `isaaclab_<backend n
 | `FrameHistoryCameraCfg` | Isaac Lab's camera with a frame history: its data also keeps the last `frame_history_length` frames of each output, which the world-model renderer fills with each chunk. |
 | `Articulation` | Virtual articulation. Shares the manager's joint state and targets, so the task's joint observation and action terms work unchanged. Its reset starts an episode from a reset record. Everything that needs a body raises. |
 | `at_chunk_boundary` | Termination term that lets a condition fire only where environments can reset. |
+| `Cosmos3Cfg`, `Cosmos3Model` | Client of the Cosmos3 world-model service (`isaaclab_neural.models.cosmos3`). |
 
 ## Using a task's configuration
 
@@ -99,6 +100,37 @@ Frames and inputs are torch tensors on the device. Each written input is the man
 chunk, so a model that keeps it copies it. A new input needs the backend to provide it as a `WorldModelAttribute`;
 the manager rejects a model whose spec needs one it does not provide. Construction is cheap; load the weights on the
 first call.
+
+## Cosmos3
+
+Cosmos3 runs in its own process, in the Cosmos Framework's environment, so the Isaac Lab environment does not install
+the Framework. `Cosmos3Model` is the client: it reads the chunk length, frame rate and image size from the service,
+sends start images and controls, and receives frames. Both connect through the
+[neural bridge](../neural_bridge/README.md), which also serves Cosmos Transfer: the service is a bridge model whose
+views are the environments and whose controls are float32 actions.
+
+The service is `isaaclab-cosmos-world-model-server` of [`isaaclab_cosmos_server`](../cosmos_server/README.md). In a
+server terminal, create the Framework environment at commit `3a84cd3b67f60520f523e184fa7b82011bc75cb4` of
+[cosmos-framework](https://github.com/NVIDIA/cosmos-framework), install the server package into it, which brings the
+neural bridge, and start the service with a `unified_v1` checkpoint:
+
+```bash
+cd "$COSMOS_FRAMEWORK_ROOT"
+uv sync --locked --all-extras --group=cu130-train
+uv run --no-sync uv pip install --editable "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
+export LD_LIBRARY_PATH=
+uv run --no-sync isaaclab-cosmos-world-model-server --checkpoint "$COSMOS3_CHECKPOINT"
+```
+
+Wait for `Cosmos3 world model ready at ...`, then run the task in the Isaac Lab environment. A task selects the model
+with `NeuralCfg(model_cfg=Cosmos3Cfg(joint_mapping=...))`. `Cosmos3Model.step` converts joint targets to 59
+normalized controls with the task's `JointMappingCfg`, so the robot description and the normalization stay with the
+task.
+
+The service's `--mode window` (default) serves any number of environments, one after the other; `--mode session`
+serves one. With the service on the same machine and a GPU this process can access directly, chunks stay on the GPU
+(CUDA IPC, Linux); otherwise they go through the socket, which carries at most 16 environments. `Cosmos3Cfg.transport`
+forces either one.
 
 ## Tests
 

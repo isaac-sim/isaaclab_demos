@@ -18,5 +18,6 @@ and `close()`. Its stream has `step(controls, reset_rows, seeds, **episode)` and
 unless the model declares the shape and type of a control frame in `capabilities["control"]`, such as a world model's
 float32 actions; a world model also receives the start images of the views that reset as `reset_images`.
 
-The Cosmos Transfer model is served through it by [`isaaclab_cosmos_server`](../cosmos_server/README.md); see the
-[Cosmos Transfer camera integration guide](../cosmos_transfer/README.md).
+The Cosmos Transfer model and the Cosmos3 world model are served through it by
+[`isaaclab_cosmos_server`](../cosmos_server/README.md); see the
+[Cosmos Transfer camera integration guide](../cosmos_transfer/README.md) and [Cosmos3](../neural/README.md#cosmos3).

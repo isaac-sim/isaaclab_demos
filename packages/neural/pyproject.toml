@@ -10,5 +10,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "BSD-3-Clause"
 authors = [{ name = "The Isaac Lab Project Developers" }]
-# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
-dependencies = []
+# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins. The Cosmos3 client reaches its
+# service through the neural bridge.
+dependencies = ["isaaclab-neural-bridge"]
+
+[tool.uv.sources]
+isaaclab-neural-bridge = { workspace = true }

@@ -157,6 +157,12 @@ requires-dist = [{ name = "isaaclab-demos", editable = "packages/launcher" }]
 name = "isaaclab-neural"
 version = "0.1.0"
 source = { editable = "packages/neural" }
+dependencies = [
+    { name = "isaaclab-neural-bridge" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-neural-bridge", editable = "packages/neural_bridge" }]
 
 [[package]]
 name = "isaaclab-neural-bridge"
