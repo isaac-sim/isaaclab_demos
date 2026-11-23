@@ -32,6 +32,8 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 The `apple-pick-place` and `cube-reorient` demos run with or without Cosmos3-Nano-Sim-Transfer. With `--cosmos`, Cosmos generates a camera's image; it runs as a separate server in the Cosmos Framework environment and needs about 47 GB of GPU memory, so start it first, as each demo's README describes. [Cosmos integration](packages/cosmos_transfer/README.md) · [Apple pick-and-place](demos/apple_pick_place/README.md) · [Cube reorientation](demos/cube_reorient/README.md)
 
+The `medical-pad` demo trains a policy in the Cosmos3 world model instead of a physics engine: Cosmos3 predicts the camera's frames from the robot's joint targets. Its checkpoints come from a private Hugging Face repository; `--smoke` runs without them. [Neural backend](packages/neural/README.md) · [Medical-pad unfolding](demos/medical_pad/README.md)
+
 ## Add a demo
 
 1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)

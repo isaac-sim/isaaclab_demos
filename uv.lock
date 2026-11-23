@@ -10,6 +10,7 @@ members = [
     "isaaclab-demos-apple-pick-place",
     "isaaclab-demos-coffee",
     "isaaclab-demos-cube-reorient",
+    "isaaclab-demos-medical-pad",
     "isaaclab-demos-rj45",
     "isaaclab-demos-robots",
     "isaaclab-demos-water-pouring",
@@ -114,6 +115,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "isaaclab-cosmos-transfer", editable = "packages/cosmos_transfer" }]
+
+[[package]]
+name = "isaaclab-demos-medical-pad"
+version = "0.1.0"
+source = { editable = "demos/medical_pad" }
+dependencies = [
+    { name = "isaaclab-neural" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-neural", editable = "packages/neural" }]
 
 [[package]]
 name = "isaaclab-demos-rj45"

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-medical-pad"
+version = "0.1.0"
+description = "Both H2 hands learn to unfold a medical pad in the Cosmos3 world model instead of a physics engine"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "BSD-3-Clause"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins, with its importers extra for the
+# URDF robot (demo.json).
+dependencies = ["isaaclab-neural"]
+
+[tool.uv.sources]
+isaaclab-neural = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "isaaclab_demos.medical_pad"
