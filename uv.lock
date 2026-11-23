@@ -5,6 +5,7 @@ requires-python = "==3.12.*"
 [manifest]
 members = [
     "isaaclab-cosmos-server",
+    "isaaclab-cosmos-transfer",
     "isaaclab-demos",
     "isaaclab-demos-coffee",
     "isaaclab-demos-rj45",
@@ -31,6 +32,17 @@ requires-dist = [
     { name = "numpy", specifier = ">=2" },
     { name = "warp-lang", specifier = ">=1.17.0" },
 ]
+
+[[package]]
+name = "isaaclab-cosmos-transfer"
+version = "0.1.0"
+source = { editable = "packages/cosmos_transfer" }
+dependencies = [
+    { name = "isaaclab-neural-bridge" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-neural-bridge", editable = "packages/neural_bridge" }]
 
 [[package]]
 name = "isaaclab-demos"
