@@ -14,6 +14,7 @@ members = [
     "isaaclab-demos-robots",
     "isaaclab-demos-water-pouring",
     "isaaclab-demos-workspace",
+    "isaaclab-neural",
     "isaaclab-neural-bridge",
 ]
 
@@ -151,6 +152,11 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "isaaclab-demos", editable = "packages/launcher" }]
+
+[[package]]
+name = "isaaclab-neural"
+version = "0.1.0"
+source = { editable = "packages/neural" }
 
 [[package]]
 name = "isaaclab-neural-bridge"
