@@ -34,7 +34,9 @@ def test_qualified_receipt_rewards_once_and_preserves_other_world(device):
     cfg.events.reset_parcels.params["state_id"] = 2
     cfg.commands.sort.goal_radial_range = cfg.commands.sort.goal_lateral_range = (0.0, 0.0)
     angles = tuple(math.radians(value) for value in (10, 35, 60, 85, 110))
-    cfg.scene.outfeeds.spawn.assets_cfg = [OutfeedsCfg(layout=OutfeedLayout(angles, (0.0,) * 5, (0.0,) * 5))]
+    # Raise bin 0 so a resting unqualified parcel stays above the dropped-parcel threshold.
+    heights = (0.12, 0.0, 0.0, 0.0, 0.0)
+    cfg.scene.outfeeds.spawn.assets_cfg = [OutfeedsCfg(layout=OutfeedLayout(angles, (0.0,) * 5, heights))]
     for index in range(cfg.parcel_count):
         setattr(cfg.events, f"parcel_{index}_mass", None)
         setattr(cfg.events, f"parcel_{index}_material", None)
@@ -99,11 +101,13 @@ def test_qualified_receipt_rewards_once_and_preserves_other_world(device):
         assert command.metrics["invalid_releases"].tolist() == [0, 1]
         assert command.failed.tolist() == [False, True]
 
-        # Both actual bodies settle into their correct bins. The unqualified drop still earns nothing.
+        # Put the unqualified parcel in bin 0, the fallback when no receipt destination was recorded.
         # Clear its separate failure latch so receipt qualification alone must reject it.
         command.failed[1] = False
-        for world, parcel in enumerate(parcels.tolist()):
-            center = env.bin_positions[world, command.destination_ids[world]].clone()
+        receiving_bins = (command.destination_ids[0].item(), 0)
+        for world, (parcel, bin_id) in enumerate(zip(parcels.tolist(), receiving_bins, strict=True)):
+            assert env.outfeed_mask[world, bin_id]
+            center = env.bin_positions[world, bin_id].clone()
             center[2] -= BIN_INTERIOR_SIZE[2] / 2.0 - env.parcel_sizes[parcel, 2] / 2.0 - 0.006
             set_parcel(world, parcel, center)
         env.sim.forward()
@@ -122,6 +126,7 @@ def test_qualified_receipt_rewards_once_and_preserves_other_world(device):
             assert torch.isfinite(observations["policy"]).all() and torch.isfinite(rewards).all()
             total_reward += rewards
             pulses += extras["successes"].long()
+        assert not command.failed[1], "A separate failure must not suppress the unqualified receipt."
         assert total_reward.tolist() == pytest.approx([10.0, 0.0])
         assert pulses.tolist() == [1, 0]
         assert command.metrics["correct_deliveries"].tolist() == [1, 0]
