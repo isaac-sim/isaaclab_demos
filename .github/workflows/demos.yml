@@ -23,11 +23,11 @@ jobs:
       - run: uv lock --check
       - name: Check discovery from the wheel without simulation dependencies
         run: |
-          uv build --wheel
+          uv build --package isaaclab-demos --wheel
           uv venv --python 3.12
           uv pip install --no-deps dist/*.whl
-          uv run --no-sync python tools/check_demos.py
-          uv run --no-sync python tools/test_pins.py
+          uv run --no-sync python demos/tools/check_demos.py
+          uv run --no-sync python demos/tools/test_pins.py
           uv run --no-sync isaaclab-demos gallery --output dist/gallery
       - name: Verify the exported page renders its catalog
         run: |
@@ -57,7 +57,7 @@ jobs:
           enable-cache: false
       - name: Run every catalog demo for one step
         run: |
-          uv sync --locked --no-install-project
-          uv build --wheel
+          uv sync --locked --no-install-workspace
+          uv build --package isaaclab-demos --wheel
           uv pip install --no-deps dist/*.whl
-          uv run --no-sync python tools/check_demos.py --smoke
+          uv run --no-sync python demos/tools/check_demos.py --smoke

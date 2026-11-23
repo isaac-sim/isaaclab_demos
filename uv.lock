@@ -2,7 +2,15 @@ version = 1
 revision = 3
 requires-python = "==3.12.*"
 
+[manifest]
+members = [
+    "isaaclab-demos",
+]
+
+[manifest.dependency-groups]
+dev = [{ name = "isaaclab-demos", editable = "demos" }]
+
 [[package]]
 name = "isaaclab-demos"
 version = "0.1.0"
-source = { editable = "." }
+source = { editable = "demos" }
