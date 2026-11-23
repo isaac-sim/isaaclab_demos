@@ -1,27 +1,15 @@
-[build-system]
-requires = ["uv_build>=0.12.6,<0.13"]
-build-backend = "uv_build"
-
 [project]
-name = "isaaclab-demos"
+name = "isaaclab-demos-workspace"
 version = "0.1.0"
-description = "Runnable, searchable robotics demos built with Isaac Lab"
-readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = "BSD-3-Clause"
-license-files = ["LICENSE"]
-authors = [{ name = "The Isaac Lab Project Developers" }]
-dependencies = []
+# The repository root installs only the launcher; each demo runs in the Isaac Lab environment it pins.
+dependencies = ["isaaclab-demos"]
 
-[project.scripts]
-isaaclab-demos = "isaaclab_demos.catalog:main"
-sharpa-coffee = "isaaclab_demos.catalog:sharpa_demo"
-sharpa-rj45 = "isaaclab_demos.catalog:sharpa_demo"
-sharpa-water-pouring = "isaaclab_demos.catalog:sharpa_demo"
-
-[tool.uv.build-backend]
-# The demos and shared packages install their own modules into the isaaclab_demos namespace.
-namespace = true
+[tool.uv]
+package = false
 
 [tool.uv.workspace]
 members = ["demos/*", "packages/*"]
+
+[tool.uv.sources]
+isaaclab-demos = { workspace = true }

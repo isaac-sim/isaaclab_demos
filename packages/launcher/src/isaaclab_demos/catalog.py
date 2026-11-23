@@ -14,7 +14,7 @@ from typing import NotRequired, TypedDict
 
 from isaaclab_demos.lab_checkout import validate_commit
 
-DEMOS_DIR = Path(__file__).resolve().parents[2] / "demos"
+DEMOS_DIR = Path(__file__).resolve().parents[4] / "demos"
 """The demos of this checkout, one folder each with a ``pyproject.toml`` and a ``demo.json``."""
 
 

@@ -37,9 +37,8 @@ def check_pins(root: Path, tmp: Path) -> None:
 
     # The launcher with only the two probe demos, so the workspace locks offline without the real demos' dependencies.
     demos = tmp / "demos"
-    shutil.copytree(root / "src", demos / "src")
-    for filename in ("pyproject.toml", "LICENSE", "README.md"):
-        shutil.copy(root / filename, demos / filename)
+    shutil.copytree(root / "packages" / "launcher", demos / "packages" / "launcher")
+    shutil.copy(root / "pyproject.toml", demos / "pyproject.toml")
     for demo_id in ("first", "second"):
         (package / "__init__.py").write_text(f"revision = {demo_id!r}\n")
         git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false"]

@@ -13,6 +13,7 @@ members = [
     "isaaclab-demos-rj45",
     "isaaclab-demos-robots",
     "isaaclab-demos-water-pouring",
+    "isaaclab-demos-workspace",
     "isaaclab-neural-bridge",
 ]
 
@@ -72,7 +73,7 @@ requires-dist = [{ name = "isaaclab-neural-bridge", editable = "packages/neural_
 [[package]]
 name = "isaaclab-demos"
 version = "0.1.0"
-source = { editable = "." }
+source = { editable = "packages/launcher" }
 
 [[package]]
 name = "isaaclab-demos-apple-pick-place"
@@ -139,6 +140,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "isaaclab-demos-robots", editable = "packages/robots" }]
+
+[[package]]
+name = "isaaclab-demos-workspace"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "isaaclab-demos" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-demos", editable = "packages/launcher" }]
 
 [[package]]
 name = "isaaclab-neural-bridge"
