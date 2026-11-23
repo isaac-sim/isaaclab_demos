@@ -16,7 +16,7 @@ Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring
 
 ## Find and run a demo
 
-The launcher requires Git with Git LFS and uv. The three current demos run on Linux with an NVIDIA GPU and a CUDA 13-compatible driver. From the repository root, run
+The launcher requires Git with Git LFS and uv. The current demos run on Linux with an NVIDIA GPU and a CUDA 13-compatible driver. From the repository root, run
 
 ```bash
 uv run --locked isaaclab-demos list
@@ -29,6 +29,24 @@ Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch
 The filter matches demos with **all** requested tags. Add `--json` to `list` to see the full commit and metadata for each result. Arguments after the demo ID go to the demo, including `--help`.
 
 Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](src/isaaclab_demos/coffee/README.md) · [RJ45 options](src/isaaclab_demos/rj45/README.md)
+
+## Conveyor showcases
+
+The racetrack transfer, warehouse sorting and suction sorting scenes include
+their original task geometry, reset recipes and training configurations.
+The manifests pin the combined Isaac Lab integration from
+[IsaacLab #8960](https://github.com/isaac-sim/IsaacLab/pull/8960) while the public
+conveyor and gripper dependencies finish integrating. A headless smoke run
+advances one CUDA step. Use the linked run guides to train or play a policy.
+
+```bash
+uv run --locked isaaclab-demos list --tag conveyor
+uv run --locked isaaclab-demos run conveyor-racetrack --smoke
+uv run --locked isaaclab-demos run conveyor-warehouse --smoke
+uv run --locked isaaclab-demos run conveyor-suction --smoke
+```
+
+[Finger transfer and warehouse guide](src/isaaclab_demos/conveyor_franka/README.md) · [Suction guide](src/isaaclab_demos/conveyor_suction/README.md)
 
 ## Add a demo
 
