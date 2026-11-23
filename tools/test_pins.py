@@ -35,10 +35,10 @@ def check_pins(root: Path, tmp: Path) -> None:
     package.mkdir(parents=True)
     subprocess.run(["uv", "lock", "--offline"], cwd=upstream, check=True)
 
+    # The launcher with only the two probe demos, so the workspace locks offline without the real demos' dependencies.
     demos = tmp / "demos"
-    for directory in ("src", "demos", "packages"):
-        shutil.copytree(root / directory, demos / directory)
-    for filename in ("pyproject.toml", "uv.lock", "LICENSE", "README.md"):
+    shutil.copytree(root / "src", demos / "src")
+    for filename in ("pyproject.toml", "LICENSE", "README.md"):
         shutil.copy(root / filename, demos / filename)
     for demo_id in ("first", "second"):
         (package / "__init__.py").write_text(f"revision = {demo_id!r}\n")
@@ -69,7 +69,6 @@ def check_pins(root: Path, tmp: Path) -> None:
         "XDG_CACHE_HOME": str(tmp / "cache"),
     }
     env.pop("VIRTUAL_ENV", None)
-    # The probes are new workspace members.
     subprocess.run(["uv", "lock"], cwd=demos, env=env, check=True)
     for demo_id in ("first", "second"):
         output = subprocess.check_output(
