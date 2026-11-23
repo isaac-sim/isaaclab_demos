@@ -8,10 +8,10 @@
 The two processes use different PyTorch builds, so they share GPU memory through Warp, which works beside either:
 each process allocates the buffer it writes and the interprocess event it records on its own GPU and exports their
 handles; the other process opens the buffer on that GPU and the event on its own GPU, whose stream waits for it.
-Buffers appear in both processes as zero-copy uint8 tensors, and events order the producer's and consumer's CUDA
-streams without synchronizing the host. The processes can use different GPUs that access each other's memory
-directly, over NVLink or PCIe; the reader then copies between the GPUs without host memory. Warp supports CUDA IPC
-on Linux; elsewhere :func:`available` returns False and images go through the socket.
+Buffers appear in both processes as zero-copy uint8 or float32 tensors, and events order the producer's and
+consumer's CUDA streams without synchronizing the host. The processes can use different GPUs that access each other's
+memory directly, over NVLink or PCIe; the reader then copies between the GPUs without host memory. Warp supports CUDA
+IPC on Linux; elsewhere :func:`available` returns False and images go through the socket.
 """
 
 from __future__ import annotations
@@ -92,17 +92,19 @@ def _decode(text: str) -> bytes:
 
 
 class SharedBuffer:
-    """A uint8 GPU buffer allocated here and opened by another process, or opened from a handle."""
+    """A uint8 or float32 GPU buffer allocated here and opened by another process, or opened from a handle."""
 
-    def __init__(self, device: torch.device, shape: tuple[int, ...], handle: str | None = None):
+    def __init__(self, device: torch.device, shape: tuple[int, ...], handle: str | None = None, *, dtype="uint8"):
         import torch
 
         wp = _warp()
         self.device = torch.device(device)
         self.shape = tuple(shape)
         warp_device = wp.get_device(f"cuda:{self.device.index or 0}")
-        # Warp arrays have at most four dimensions, so the buffer is flat and the tensor gives it its shape.
-        size = math.prod(self.shape)
+        # Warp arrays have at most four dimensions, so the buffer is flat bytes and the tensor gives it its type and
+        # shape.
+        torch_dtype = getattr(torch, dtype)
+        size = math.prod(self.shape) * torch_dtype.itemsize
         if handle is None:
             # CUDA IPC shares only memory from the default allocator, not from Warp's memory pool.
             with wp.ScopedMempool(warp_device, False):
@@ -111,7 +113,7 @@ class SharedBuffer:
         else:
             self._array = wp.from_ipc_handle(_decode(handle), wp.uint8, (size,), device=warp_device)
             self.handle = handle
-        self.tensor = wp.to_torch(self._array).view(self.shape)
+        self.tensor = wp.to_torch(self._array).view(torch_dtype).view(self.shape)
 
     def close(self) -> None:
         """Free the memory, or close this process's mapping of it. Repeated calls are safe.
@@ -162,7 +164,7 @@ _KEPT: list[ExitStack] = []
 
 
 class SharedChannel:
-    """The buffers and events of one camera session: controls in, generated images out.
+    """The buffers and events of one session: controls in, generated images out.
 
     Each process creates the buffer it writes and the event it records on its own GPU: the camera creates
     ``control`` and ``control_ready``, the service ``output`` and ``output_ready``. Neither process writes memory the
@@ -173,13 +175,24 @@ class SharedChannel:
     stream waits for it.
     """
 
-    def __init__(self, device: torch.device, shape: tuple[int, ...], writes: str):
+    def __init__(
+        self,
+        device: torch.device,
+        shape: tuple[int, ...],
+        writes: str,
+        *,
+        control_shape: tuple[int, ...] | None = None,
+        control_dtype: str = "uint8",
+    ):
         """Create the buffer and event this process writes; :meth:`open` adds the other process's.
 
         Args:
             device: CUDA device of this process that holds them.
-            shape: Largest chunk of every view, ``(views, frames, height, width, 3)``.
+            shape: Largest chunk of generated images of every view, ``(views, frames, height, width, 3)``.
             writes: ``"control"`` for the camera, ``"output"`` for the service.
+            control_shape: Largest chunk of controls of every view, ``(views, frames, ...)``. Defaults to ``shape``,
+                for controls that are images.
+            control_dtype: Type of the controls, ``"uint8"`` or ``"float32"``.
 
         Raises:
             ValueError: If ``writes`` names neither buffer.
@@ -188,11 +201,14 @@ class SharedChannel:
             raise ValueError("A CUDA IPC channel writes either control or output.")
         self._writes = writes
         self._device = device
-        self._shape = tuple(shape)
+        self._layouts = {
+            "output": (tuple(shape), "uint8"),
+            "control": (tuple(shape if control_shape is None else control_shape), control_dtype),
+        }
         self.control = self.control_ready = self.output = self.output_ready = None
         self._opened = ExitStack()
         with ExitStack() as created:
-            buffer = SharedBuffer(device, self._shape)
+            buffer = SharedBuffer(device, self._layouts[writes][0], dtype=self._layouts[writes][1])
             created.callback(buffer.close)
             event = SharedEvent(device)
             created.callback(event.close)
@@ -223,7 +239,7 @@ class SharedChannel:
         ):
             raise ValueError(f"CUDA IPC needs the other process's {reads} and {reads}_ready handles.")
         with ExitStack() as opened:
-            buffer = SharedBuffer(device, self._shape, handles[reads])
+            buffer = SharedBuffer(device, self._layouts[reads][0], handles[reads], dtype=self._layouts[reads][1])
             opened.callback(buffer.close)
             event = SharedEvent(self._device, handles[f"{reads}_ready"])
             opened.callback(event.close)
