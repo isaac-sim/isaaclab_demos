@@ -34,10 +34,9 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 The racetrack transfer, warehouse sorting and suction sorting scenes include
 their original task geometry, reset recipes and training configurations.
-The manifests pin the combined Isaac Lab integration from
-[IsaacLab #8960](https://github.com/isaac-sim/IsaacLab/pull/8960) while the public
-conveyor and gripper dependencies finish integrating. A headless smoke run
-advances one CUDA step. Use the linked run guides to train or play a policy.
+The manifests pin a tested Isaac Lab main revision with the conveyor and
+surface-gripper APIs. A headless smoke run advances one CUDA step. Use the
+linked run guides to train or play a policy.
 
 ```bash
 uv run --locked isaaclab-demos list --tag conveyor

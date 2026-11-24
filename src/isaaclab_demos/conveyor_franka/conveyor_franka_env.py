@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import torch
 
 from isaaclab.envs import ManagerBasedRLEnv
+from isaaclab.envs.common import VecEnvStepReturn
 from isaaclab.utils import instantiate
 
 from .conveyor_franka_env_cfg import ConveyorFrankaEnvCfg
@@ -28,6 +29,7 @@ class ConveyorFrankaEnv(ManagerBasedRLEnv):
 
     def __init__(self, cfg: ConveyorFrankaEnvCfg, render_mode: str | None = None, **kwargs) -> None:
         self.conveyor: Conveyor | None = None
+        self._step_log: dict | None = None
         super().__init__(cfg, render_mode=render_mode, **kwargs)
 
     def load_managers(self) -> None:
@@ -40,6 +42,14 @@ class ConveyorFrankaEnv(ManagerBasedRLEnv):
             self.num_envs, -1
         )
         super().load_managers()
+
+    def step(self, action: torch.Tensor) -> VecEnvStepReturn:
+        """Report episode metrics only for the policy step that produced them."""
+        self._step_log = self.extras["log"] = {}
+        try:
+            return super().step(action)
+        finally:
+            self._step_log = None
 
     def close(self) -> None:
         """Release conveyor callbacks before the physics scene is destroyed."""
@@ -72,6 +82,10 @@ class ConveyorFrankaEnv(ManagerBasedRLEnv):
         if isinstance(env_ids, slice):
             env_ids = self.scene._ALL_INDICES[env_ids]
         super()._reset_idx(env_ids)
+        if self._step_log is not None:
+            # A viewer reset after an episode reset must preserve completed metrics.
+            self.extras["log"].update(self._step_log)
+            self._step_log = self.extras["log"]
 
         conveyor_driver = self.conveyor
         if conveyor_driver is not None:

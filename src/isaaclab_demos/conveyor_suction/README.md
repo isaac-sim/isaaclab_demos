@@ -75,12 +75,14 @@ Only a qualified release followed by a settled receipt in the commanded bin coun
 parcel directly into the bin cannot satisfy the task. `full_start_success_rate` measures the
 original full-start assignment; `full_batch_success_rate` measures all configured parcels.
 
-Training uses 32 fixed fixture variants with coherent lane angles, heights and goal/bin frames.
+Training uses 32 five-lane fixture variants with coherent lane angles, heights and goal/bin frames.
 Reset events vary parcel yaw and placement offsets; startup events vary mass/inertia and friction.
-Use `make_logistics_layouts` with a separate seed and set
-`scene.outfeeds.spawn.assets_cfg` before spawning to evaluate other layouts. Reserved angular
-bands are available through `held_out=True`. A sixth lane is tested only when it is actually
-commanded. Report full-start and full-batch results separately from curriculum success.
+Use `make_logistics_layouts` with a separate seed and pass the results as `OutfeedsCfg(layout=layout)`
+entries in `scene.outfeeds.spawn.assets_cfg` before spawning to evaluate other layouts. Use
+`held_out=True` for reserved angular bands or `lane_count=6` for six-lane fixtures. Isaac Lab's
+Newton asset views require the same lane count across all worlds in a run. Enable
+`env.commands.sort.randomize_destination=true` to command the sixth lane. Report full-start and
+full-batch results separately from curriculum success.
 
 The 24 cm ray spacing can miss thin or occluded obstacles, and goals stay within supported,
 reachable receiving areas. This example does not establish arbitrary-facility generalization.

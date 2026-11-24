@@ -76,8 +76,10 @@ class OutfeedLayout:
     height_offsets: tuple[float, ...] = MISSING
 
 
-def make_logistics_layouts(seed: int = 73, count: int = 32, *, held_out: bool = False) -> tuple[OutfeedLayout, ...]:
-    """Build separated five/six-outlet cells, reserving outer angular bands for evaluation.
+def make_logistics_layouts(
+    seed: int = 73, count: int = 32, *, lane_count: int = 5, held_out: bool = False
+) -> tuple[OutfeedLayout, ...]:
+    """Build separated layouts with the same number of lanes in every cell.
 
     Training covers front angles [-145, -105] and back angles [20, 140] degrees.
     Held-out fixtures put two outlets in [-160, -153] and [151, 158] degrees;
@@ -86,10 +88,11 @@ def make_logistics_layouts(seed: int = 73, count: int = 32, *, held_out: bool = 
     """
     if count < 1:
         raise ValueError("The logistics fixture catalog must contain at least one layout.")
+    if lane_count not in (5, 6):
+        raise ValueError("A logistics fixture must have five or six lanes.")
     generator = random.Random(seed)
     layouts = []
     for index in range(count):
-        lane_count = 5 + index % 2
         if held_out:
             sectors = ((-160.0, -153.0, 1), (20.0, 115.0, lane_count - 2), (151.0, 158.0, 1))
         else:
@@ -167,7 +170,7 @@ def _spawn_outfeeds(
             setattr(parts, section.geometry.name, asset)
         offset = (radial * math.cos(angle), radial * math.sin(angle), height)
         for name, asset in vars(parts).items():
-            # MJWarp permits absent mesh slots, while primitive counts must match across worlds.
+            # Keep the same contact geometry across the fixture catalog.
             if isinstance(asset.spawn, sim_utils.CuboidCfg):
                 original = asset.spawn
                 asset.spawn = sim_utils.MeshCuboidCfg(

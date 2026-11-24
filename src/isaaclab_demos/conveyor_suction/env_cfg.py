@@ -197,6 +197,9 @@ class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
         """Require the force-based suction and conveyor contact path."""
         if not isinstance(self.parcel_count, int) or not 1 <= self.parcel_count <= len(PARCEL_SIZES):
             raise ValueError(f"parcel_count must be an integer between 1 and {len(PARCEL_SIZES)}.")
+        lane_counts = {len(asset.layout.angles) for asset in self.scene.outfeeds.spawn.assets_cfg}
+        if lane_counts not in ({5}, {6}):
+            raise ValueError("Suction sorting requires a single lane count per run, either five or six.")
         physics = self.sim.physics
         if not isinstance(physics, NewtonCfg) or not isinstance(physics.solver_cfg, MJWarpSolverCfg):
             raise ValueError("Suction sorting requires Newton MJWarp physics.")
