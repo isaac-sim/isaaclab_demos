@@ -37,7 +37,8 @@ Set the same variables in each new terminal.
 ## 2. Install the server in the Framework environment
 
 Clone Cosmos Framework at the commit the world model was tested with, create its environment, and install this
-repository's Cosmos server package, with the neural bridge, into it:
+repository's Cosmos server package, with the neural bridge, into it. This was tested with uv 0.11.29; if your uv
+refuses the Framework lock, run the Framework commands through `uvx --from uv==0.11.29 uv`:
 
 ```bash
 git clone https://github.com/NVIDIA/cosmos-framework.git "$COSMOS_FRAMEWORK_ROOT"

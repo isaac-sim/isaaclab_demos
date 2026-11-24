@@ -112,7 +112,8 @@ views are the environments and whose controls are float32 actions.
 The service is `isaaclab-cosmos-world-model-server` of [`isaaclab_cosmos_server`](../cosmos_server/README.md). In a
 server terminal, create the Framework environment at commit `3a84cd3b67f60520f523e184fa7b82011bc75cb4` of
 [cosmos-framework](https://github.com/NVIDIA/cosmos-framework), install the server package into it, which brings the
-neural bridge, and start the service with a `unified_v1` checkpoint:
+neural bridge, and start the service with a `unified_v1` checkpoint. This was tested with uv 0.11.29; if your uv
+refuses the Framework lock, run the Framework commands through `uvx --from uv==0.11.29 uv`:
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
