@@ -28,7 +28,7 @@ This demo runs three processes: the GR00T policy server, the Cosmos service and 
 run. Cosmos needs about **47 GB of VRAM for one environment**, with about **9 GB more for
 each additional environment**, and the GR00T server about **7 GB**. Give the GR00T server a GPU too; the examples
 put it on GPU 1.
-Use **uv 0.11.29** for the Cosmos Framework environment.
+The Framework commands run uv 0.11.29 through `uvx`, which this Framework commit needs.
 
 This demo applies the [Cosmos Transfer camera integration](../../packages/cosmos_transfer/README.md) to a policy that is already
 trained: steps 2, 3 and 6 install and start the service described in
@@ -45,7 +45,7 @@ Start in a parent directory that will contain `isaaclab_demos`, `cosmos-framewor
 ```bash
 export ISAACLAB_DEMOS_ROOT="${PWD}/isaaclab_demos"
 export COSMOS_FRAMEWORK_ROOT="${PWD}/cosmos-framework"
-export COSMOS_CHECKPOINT="${PWD}/cosmos-model"
+export COSMOS_CHECKPOINT="${PWD}/cosmos3-nano-sim-transfer"
 export GR00T_ROOT="${PWD}/gr00t-leapp-export"
 export GR00T_CHECKPOINT="${PWD}/apple-policy"
 ```
@@ -76,10 +76,10 @@ into it and download the Cosmos checkpoint:
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv sync --locked --all-extras --group=cu130-train
-uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
-uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
-  --local-dir "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
+uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
+uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
+  --revision 45510d5b8cefa338b7abc01eb702cf1e9cdf6742 --local-dir "$COSMOS_CHECKPOINT"
 ```
 
 Keep `--no-sync` on later Framework commands to preserve the separately installed server. If
@@ -173,7 +173,7 @@ Start the Cosmos service in terminal 3, with the path variables set:
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
 export LD_LIBRARY_PATH=
-uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
 ```
 
 Wait for `Cosmos ready at ...` and leave this terminal running. Then, in terminal 2, check the service and run
@@ -181,7 +181,7 @@ the demo with `--cosmos`:
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv run --no-sync python -m isaaclab_cosmos_server.cli status
+uvx --from uv==0.11.29 uv run --no-sync python -m isaaclab_cosmos_server.cli status
 cd "$ISAACLAB_DEMOS_ROOT"
 uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp
 ```

@@ -20,7 +20,7 @@ The rendered image and depth come from one run and the Cosmos image from another
 step, so the cube's pose differs between them. The depth is shown as Cosmos receives it: white at
 0.1 m, black at 1.5 m and beyond.
 
-Use **uv 0.11.29** for the Framework environment. Keep the Cosmos Framework and
+The Framework commands run uv 0.11.29 through `uvx`, which this Framework commit needs. Keep the Cosmos Framework and
 Isaac Lab environments separate. The Cosmos service needs about **47 GB of VRAM for one
 environment**, with about **9 GB more for each additional environment**, and the Isaac Lab
 training process needs its own memory on top. Choose hardware with enough VRAM before
@@ -41,7 +41,7 @@ Start in a parent directory that will contain `isaaclab_demos`, `cosmos-framewor
 ```bash
 export ISAACLAB_DEMOS_ROOT="${PWD}/isaaclab_demos"
 export COSMOS_FRAMEWORK_ROOT="${PWD}/cosmos-framework"
-export COSMOS_CHECKPOINT="${PWD}/model"
+export COSMOS_CHECKPOINT="${PWD}/cosmos3-nano-sim-transfer"
 ```
 
 In each new terminal, set the same three variables to those absolute paths before
@@ -72,15 +72,15 @@ bridge, into it:
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv sync --locked --all-extras --group=cu130-train
-uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
+uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
+uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
 ```
 
 Download the complete checkpoint with the Framework environment's Hugging Face CLI:
 
 ```bash
-uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
-  --local-dir "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
+  --revision 45510d5b8cefa338b7abc01eb702cf1e9cdf6742 --local-dir "$COSMOS_CHECKPOINT"
 ```
 
 Keep `--no-sync` on subsequent Framework commands to preserve the separately
@@ -93,7 +93,7 @@ With the path variables set:
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
 export LD_LIBRARY_PATH=
-uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
 ```
 
 Wait for `Cosmos ready at ...` before starting training. Leave this terminal running.
@@ -104,7 +104,7 @@ Set the path variables to the same absolute paths as in terminal 1, then check t
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv run --no-sync python -m isaaclab_cosmos_server.cli status
+uvx --from uv==0.11.29 uv run --no-sync python -m isaaclab_cosmos_server.cli status
 ```
 
 Check for `"ready": true` and `"session_active": false`, then start the demo:

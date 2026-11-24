@@ -16,7 +16,7 @@ Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring
 
 ## Install and run a demo
 
-The demos are Linux only. They need an NVIDIA GPU with a CUDA 13-compatible driver. Install Git with Git LFS and [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone the repository and list the demos:
+The demos are Linux only. They need an NVIDIA GPU with a CUDA 13-compatible driver, and about 8 GB of disk for each Isaac Lab version they pin. Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone the repository and list the demos:
 
 ```bash
 git clone https://github.com/isaac-sim/isaaclab_demos.git
@@ -25,13 +25,13 @@ uv run --locked isaaclab-demos list
 uv run --locked isaaclab-demos list --tag sharpa --tag pouring
 ```
 
-Run a demo by its ID from the repository root. Its first run fetches the Isaac Lab commit the demo pins and installs it, which takes a few minutes; later runs reuse it. `--smoke` steps the simulation once to check the install.
+Run a demo by its ID from the repository root. Its first run fetches the Isaac Lab commit the demo pins and installs it, which takes a few minutes; later runs reuse it.
 
 | Demo | Run | Also needs | Guide |
 | --- | --- | --- | --- |
 | `coffee` | `uv run --locked isaaclab-demos run coffee --water` | | [Coffee](demos/coffee/README.md) |
 | `rj45` | `uv run --locked isaaclab-demos run rj45` | | [RJ45](demos/rj45/README.md) |
-| `water-pouring` | `uv run --locked isaaclab-demos run water-pouring` | | `--help` after the demo ID |
+| `water-pouring` | `uv run --locked isaaclab-demos run water-pouring` | | [Water pouring](demos/water_pouring/README.md) |
 | `conveyor-racetrack` | `uv run --locked isaaclab-demos run conveyor-racetrack --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-warehouse` | `uv run --locked isaaclab-demos run conveyor-warehouse --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
@@ -46,7 +46,7 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 ## Run a demo with Cosmos
 
-`cube-reorient` and `apple-pick-place` take `--cosmos`: Cosmos3-Nano-Sim-Transfer then generates their camera image from the camera's depth. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one.
+`cube-reorient` and `apple-pick-place` take `--cosmos`: Cosmos3-Nano-Sim-Transfer then generates their camera image from the camera's depth. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
 
 **1. Set up Cosmos once.** From the folder that contains `isaaclab_demos`, run:
 
@@ -59,25 +59,28 @@ git -C "$COSMOS_FRAMEWORK_ROOT" checkout 001fe1835d3b9a987bd29c521a4bd2fa6b45406
 cd "$COSMOS_FRAMEWORK_ROOT"
 uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
 uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
-uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer --local-dir "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
+  --revision 45510d5b8cefa338b7abc01eb702cf1e9cdf6742 --local-dir "$COSMOS_CHECKPOINT"
 ```
 
-This Framework commit needs uv 0.11.29; `uvx` runs that version without changing your installed uv. The checkpoint is public, so no Hugging Face login is needed.
+This Framework commit needs uv 0.11.29; `uvx` runs that version without changing your installed uv. The checkpoint is public, so no Hugging Face login is needed, and `--revision` pins the version the demos were tested with.
 
-**2. Start Cosmos** in a terminal of its own and leave it running. Set the same three variables there first, with the same absolute paths:
+**2. Start Cosmos.** Open a terminal of its own in the same folder, the one that contains `isaaclab_demos`, and leave it running:
 
 ```bash
+export COSMOS_FRAMEWORK_ROOT="$PWD/cosmos-framework"
+export COSMOS_CHECKPOINT="$PWD/cosmos3-nano-sim-transfer"
 cd "$COSMOS_FRAMEWORK_ROOT"
 export LD_LIBRARY_PATH=
 uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
 ```
 
-Wait for `Cosmos ready at ...`.
+Wait for `Cosmos ready at ...`. The first start also downloads the public Wan2.2 VAE (about 3 GB) from Hugging Face, which takes about a minute. Clearing `LD_LIBRARY_PATH` keeps CUDA libraries from another install, such as a system CUDA toolkit, from replacing the ones the Framework's PyTorch ships with. Stop the server with Ctrl+C.
 
-**3. Run a demo with `--cosmos`** in a second terminal:
+**3. Run a demo with `--cosmos`.** Open a second terminal in the same folder:
 
 ```bash
-cd "$ISAACLAB_DEMOS_ROOT"
+cd isaaclab_demos
 uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --num_envs 1
 ```
 
