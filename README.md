@@ -16,7 +16,7 @@ Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring
 
 ## Install and run a demo
 
-The demos run on Linux with an NVIDIA GPU and a CUDA 13-compatible driver. Install Git with Git LFS and [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone the repository and list the demos:
+The demos are Linux only. They need an NVIDIA GPU with a CUDA 13-compatible driver. Install Git with Git LFS and [uv](https://docs.astral.sh/uv/getting-started/installation/), then clone the repository and list the demos:
 
 ```bash
 git clone https://github.com/isaac-sim/isaaclab_demos.git
@@ -35,8 +35,8 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `conveyor-racetrack` | `uv run --locked isaaclab-demos run conveyor-racetrack --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-warehouse` | `uv run --locked isaaclab-demos run conveyor-warehouse --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
-| `cube-reorient` | `uv run --locked isaaclab-demos run cube-reorient --max_iterations 20` | With `--cosmos`, a Cosmos server | [Cube reorientation](demos/cube_reorient/README.md) |
-| `apple-pick-place` | `uv run --locked isaaclab-demos run apple-pick-place physics=newton_mjwarp renderer=newton_warp` | A GR00T server; with `--cosmos`, a Cosmos server | [Apple pick-and-place](demos/apple_pick_place/README.md) |
+| `cube-reorient` | `uv run --locked isaaclab-demos run cube-reorient --max_iterations 20` | With `--cosmos`, [Cosmos](#run-a-demo-with-cosmos) | [Cube reorientation](demos/cube_reorient/README.md) |
+| `apple-pick-place` | `uv run --locked isaaclab-demos run apple-pick-place physics=newton_mjwarp renderer=newton_warp` | A GR00T policy server; with `--cosmos`, [Cosmos](#run-a-demo-with-cosmos) | [Apple pick-and-place](demos/apple_pick_place/README.md) |
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
@@ -44,7 +44,44 @@ The filter matches demos with **all** requested tags. Add `--json` to `list` to 
 
 Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available.
 
-The `apple-pick-place` and `cube-reorient` demos run with or without Cosmos3-Nano-Sim-Transfer. With `--cosmos`, Cosmos generates a camera's image; it runs as a separate server in the Cosmos Framework environment and needs about 47 GB of GPU memory, so start it first, as each demo's guide describes. [Cosmos integration](packages/cosmos_transfer/README.md)
+## Run a demo with Cosmos
+
+`cube-reorient` and `apple-pick-place` take `--cosmos`: Cosmos3-Nano-Sim-Transfer then generates their camera image from the camera's depth. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one.
+
+**1. Set up Cosmos once.** From the folder that contains `isaaclab_demos`, run:
+
+```bash
+export ISAACLAB_DEMOS_ROOT="$PWD/isaaclab_demos"
+export COSMOS_FRAMEWORK_ROOT="$PWD/cosmos-framework"
+export COSMOS_CHECKPOINT="$PWD/cosmos3-nano-sim-transfer"
+git clone https://github.com/NVIDIA/cosmos-framework.git "$COSMOS_FRAMEWORK_ROOT"
+git -C "$COSMOS_FRAMEWORK_ROOT" checkout 001fe1835d3b9a987bd29c521a4bd2fa6b454066
+cd "$COSMOS_FRAMEWORK_ROOT"
+uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
+uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
+uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer --local-dir "$COSMOS_CHECKPOINT"
+```
+
+This Framework commit needs uv 0.11.29; `uvx` runs that version without changing your installed uv. The checkpoint is public, so no Hugging Face login is needed.
+
+**2. Start Cosmos** in a terminal of its own and leave it running. Set the same three variables there first, with the same absolute paths:
+
+```bash
+cd "$COSMOS_FRAMEWORK_ROOT"
+export LD_LIBRARY_PATH=
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
+```
+
+Wait for `Cosmos ready at ...`.
+
+**3. Run a demo with `--cosmos`** in a second terminal:
+
+```bash
+cd "$ISAACLAB_DEMOS_ROOT"
+uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --num_envs 1
+```
+
+`apple-pick-place --cosmos` also needs its GR00T policy server; its [guide](demos/apple_pick_place/README.md) sets that up. To put Cosmos on your own camera task, see the [Cosmos integration guide](packages/cosmos_transfer/README.md).
 
 ## Conveyor showcases
 
