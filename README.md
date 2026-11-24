@@ -9,7 +9,7 @@ Open the latest successful **Demo catalog** run on `main`, download the **demo-g
 From a checkout, `uv run --locked isaaclab-demos gallery` serves the gallery at `http://127.0.0.1:8000/`. To build a portable copy directly from source using only Python 3.12, run the following from the repository root.
 
 ```bash
-(cd src && python3.12 -m isaaclab_demos.catalog gallery --output ../dist/gallery)
+(cd packages/launcher/src && python3.12 -m isaaclab_demos.catalog gallery --output ../../../dist/gallery)
 ```
 
 Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring stream the recordings used in the Isaac Lab docs and require an internet connection. [NVIDIA documentation videos](https://huggingface.co/datasets/nvidia/isaaclab-docs-assets/tree/c15f19793ff4f41d4aba0b39384614ca9bba6d0b/demos)
@@ -24,11 +24,13 @@ uv run --locked isaaclab-demos list --tag sharpa --tag pouring
 uv run --locked isaaclab-demos run coffee --water
 ```
 
-Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
+Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
 The filter matches demos with **all** requested tags. Add `--json` to `list` to see the full commit and metadata for each result. Arguments after the demo ID go to the demo, including `--help`.
 
-Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](src/isaaclab_demos/coffee/README.md) · [RJ45 options](src/isaaclab_demos/rj45/README.md)
+Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available. [Coffee options](demos/coffee/README.md) · [RJ45 options](demos/rj45/README.md)
+
+The `apple-pick-place` and `cube-reorient` demos run with or without Cosmos3-Nano-Sim-Transfer. With `--cosmos`, Cosmos generates a camera's image; it runs as a separate server in the Cosmos Framework environment and needs about 47 GB of GPU memory, so start it first, as each demo's README describes. [Cosmos integration](packages/cosmos_transfer/README.md) · [Apple pick-and-place](demos/apple_pick_place/README.md) · [Cube reorientation](demos/cube_reorient/README.md)
 
 ## Conveyor showcases
 
@@ -45,17 +47,24 @@ uv run --locked isaaclab-demos run conveyor-warehouse --smoke
 uv run --locked isaaclab-demos run conveyor-suction --smoke
 ```
 
-[Finger transfer and warehouse guide](src/isaaclab_demos/conveyor_franka/README.md) · [Suction guide](src/isaaclab_demos/conveyor_suction/README.md)
+[Finger transfer and warehouse guide](packages/conveyor_franka/README.md) · [Suction guide](demos/conveyor_suction/README.md)
 
 ## Add a demo
 
-1. Create a package under `src/isaaclab_demos/` with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The directory gives the demo its stable ID, with underscores rendered as hyphens (for example, `water_pouring/` becomes `water-pouring`).
-2. Add a `demo.json` with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept sibling media filenames or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](src/isaaclab_demos/coffee/demo.json)
+1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)
+2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
 3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
+
+Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. The tests in `tests/conveyor/` need the conveyor demos' pin, so CI runs the two groups separately on CPU:
+
+```bash
+uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor
+uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
+```
 
 To update a demo's Isaac Lab version, change only its `isaaclab_commit`, then run its smoke check and full sequence against the new revision. Other demos keep their own pins.
 
-The repository provides the package scaffold from Isaac Lab's **External → Blank** template. Coffee, RJ45 and water pouring share the Sharpa robot configuration and keep their controllers local. [Shared robot configuration](src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
+The repository provides the package scaffold from Isaac Lab's **External → Blank** template. Coffee, RJ45 and water pouring share the Sharpa robot configuration and keep their controllers local. [Shared robot configuration](packages/robots/src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
 
 ## Assets and licensing
 

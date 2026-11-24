@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Check the installed catalog against the demo source directories and optionally exercise each demo."""
+"""Check the catalog against the demo folders and optionally exercise each demo."""
 
 import argparse
 import json
@@ -18,8 +18,8 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true", help="Run one simulation step per demo.")
     args = parser.parse_args()
 
-    package = Path(__file__).resolve().parents[1] / "src" / "isaaclab_demos"
-    expected = sorted(entry.parent.name.replace("_", "-") for entry in package.glob("*/__main__.py"))
+    demos = Path(__file__).resolve().parents[1] / "demos"
+    expected = sorted(entry.parent.name.replace("_", "-") for entry in demos.glob("*/pyproject.toml"))
     entries = json.loads(subprocess.check_output(["isaaclab-demos", "list", "--json"], text=True))
     listed = sorted(entry["id"] for entry in entries)
     if not expected or listed != expected:
