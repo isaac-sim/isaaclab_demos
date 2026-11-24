@@ -4,7 +4,7 @@ A Franka continuously transfers four numbered 40 mm cubes between two counter-ro
 racetrack conveyors. The trained policy uses 123 observations and eight actions at 60 Hz,
 with 120 Hz physics and a 0.35 m/s belt speed.
 
-![Racetrack transfer](../conveyor_racetrack/poster.jpg)
+![Racetrack transfer](../../demos/conveyor_racetrack/poster.jpg)
 
 Traction uses MJWarp contact reporting and imports `ConveyorForceModel` from the conveyor example
 in the locked Newton dependency. The public API proposal tracks the replacement for this temporary
@@ -55,9 +55,9 @@ an end-to-end pickup measure. The catalog uses the standard Isaac Lab playback i
 lighting, asymmetric conveyor returns and four-color parcel inventory. It reuses the
 same 123-observation, eight-action gripper interface and preserves the manipulation
 straights and adjoining bends. Suction sorting is a separate task documented
-[here](../conveyor_suction/README.md).
+[here](../../demos/conveyor_suction/README.md).
 
-![Warehouse sorting](../conveyor_warehouse/poster.jpg)
+![Warehouse sorting](../../demos/conveyor_warehouse/poster.jpg)
 
 The warehouse has 24 physical 40 mm parcels. Blue and green belong on one circulating
 conveyor; orange and purple belong on the other. Four policy slots select from that
@@ -91,7 +91,7 @@ and feed positions from `assets/conveyor_routes.usda` and resets batch inventory
 ## Support and evaluation
 
 Maximilian Krause ([@maxkra15](https://github.com/maxkra15)) maintains these showcases
-and the [suction variant](../conveyor_suction/README.md). Racetrack transfer demonstrates the gripper task; warehouse sorting scales the same policy interface with a larger
+and the [suction variant](../../demos/conveyor_suction/README.md). Racetrack transfer demonstrates the gripper task; warehouse sorting scales the same policy interface with a larger
 physical inventory and authored scenery. Suction adds native acquisition and goal-conditioned placement.
 Evaluate physical transfer/receipt success from full starts separately from curriculum outcomes,
 and retain the focused API and reset-isolation checks. Promotion out of Contrib requires documented

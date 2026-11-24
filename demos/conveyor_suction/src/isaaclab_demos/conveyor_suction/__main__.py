@@ -3,9 +3,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Racetrack conveyor transfer showcase."""
+"""Suction conveyor sorting showcase."""
 
-from isaaclab_demos._conveyor import run
+from isaaclab_demos.conveyor import run
 
 if __name__ == "__main__":
-    run("IsaacDemos-Conveyor-Racetrack-Transfer-v0", "conveyor_franka")
+    run("IsaacDemos-Conveyor-Suction-Sorting", "conveyor_suction")

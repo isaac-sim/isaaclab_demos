@@ -90,4 +90,4 @@ The reset curriculum follows [Success Guided Sampling](https://arxiv.org/abs/261
 progress outcomes across parcels and layouts instead of maintaining a history for every state.
 
 Support ownership and the Contrib evaluation/exit plan are shared with the
-[gripper conveyor examples](../conveyor_franka/README.md#support-and-evaluation).
+[gripper conveyor examples](../../packages/conveyor_franka/README.md#support-and-evaluation).

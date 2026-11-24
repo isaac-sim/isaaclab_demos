@@ -47,7 +47,7 @@ uv run --locked isaaclab-demos run conveyor-warehouse --smoke
 uv run --locked isaaclab-demos run conveyor-suction --smoke
 ```
 
-[Finger transfer and warehouse guide](src/isaaclab_demos/conveyor_franka/README.md) · [Suction guide](src/isaaclab_demos/conveyor_suction/README.md)
+[Finger transfer and warehouse guide](packages/conveyor_franka/README.md) · [Suction guide](demos/conveyor_suction/README.md)
 
 ## Add a demo
 
@@ -55,7 +55,12 @@ uv run --locked isaaclab-demos run conveyor-suction --smoke
 2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
 3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
 
-Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top, for example `uv run --locked python tools/run_tests.py cube-reorient`. CI runs them on CPU.
+Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. The tests in `tests/conveyor/` need the conveyor demos' pin, so CI runs the two groups separately on CPU:
+
+```bash
+uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor
+uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
+```
 
 To update a demo's Isaac Lab version, change only its `isaaclab_commit`, then run its smoke check and full sequence against the new revision. Other demos keep their own pins.
 
