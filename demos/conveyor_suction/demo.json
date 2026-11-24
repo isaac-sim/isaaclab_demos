@@ -1,0 +1,15 @@
+{
+  "isaaclab_commit": "99a3acd776f47fbcece4413f3c1d63f02b6979e2",
+  "title": "Suction conveyor sorting",
+  "description": "A Franka suction tool sorts variable-size parcels onto receiving belts and into physical bins.",
+  "poster": "poster.jpg",
+  "tags": [
+    "conveyor",
+    "franka",
+    "manipulation",
+    "newton"
+  ],
+  "launch_args": [
+    "--smoke"
+  ]
+}

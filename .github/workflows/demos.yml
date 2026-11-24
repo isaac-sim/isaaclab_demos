@@ -50,7 +50,9 @@ jobs:
           version: '0.12.9'
           enable-cache: false
       - name: Run the tests on CPU in the Isaac Lab environment the Cosmos demos pin
-        run: uv run --locked python tools/run_tests.py cube-reorient
+        run: uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor
+      - name: Run the conveyor tests on CPU in the Isaac Lab environment the conveyor demos pin
+        run: uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
 
   startup:
     needs: package

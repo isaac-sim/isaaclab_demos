@@ -9,6 +9,11 @@ members = [
     "isaaclab-demos",
     "isaaclab-demos-apple-pick-place",
     "isaaclab-demos-coffee",
+    "isaaclab-demos-conveyor",
+    "isaaclab-demos-conveyor-franka",
+    "isaaclab-demos-conveyor-racetrack",
+    "isaaclab-demos-conveyor-suction",
+    "isaaclab-demos-conveyor-warehouse",
     "isaaclab-demos-cube-reorient",
     "isaaclab-demos-medical-pad",
     "isaaclab-demos-rj45",
@@ -104,6 +109,57 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "isaaclab-demos-robots", editable = "packages/robots" }]
+
+[[package]]
+name = "isaaclab-demos-conveyor"
+version = "0.1.0"
+source = { editable = "packages/conveyor" }
+
+[[package]]
+name = "isaaclab-demos-conveyor-franka"
+version = "0.1.0"
+source = { editable = "packages/conveyor_franka" }
+
+[[package]]
+name = "isaaclab-demos-conveyor-racetrack"
+version = "0.1.0"
+source = { editable = "demos/conveyor_racetrack" }
+dependencies = [
+    { name = "isaaclab-demos-conveyor" },
+    { name = "isaaclab-demos-conveyor-franka" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "isaaclab-demos-conveyor", editable = "packages/conveyor" },
+    { name = "isaaclab-demos-conveyor-franka", editable = "packages/conveyor_franka" },
+]
+
+[[package]]
+name = "isaaclab-demos-conveyor-suction"
+version = "0.1.0"
+source = { editable = "demos/conveyor_suction" }
+dependencies = [
+    { name = "isaaclab-demos-conveyor" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-demos-conveyor", editable = "packages/conveyor" }]
+
+[[package]]
+name = "isaaclab-demos-conveyor-warehouse"
+version = "0.1.0"
+source = { editable = "demos/conveyor_warehouse" }
+dependencies = [
+    { name = "isaaclab-demos-conveyor" },
+    { name = "isaaclab-demos-conveyor-franka" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "isaaclab-demos-conveyor", editable = "packages/conveyor" },
+    { name = "isaaclab-demos-conveyor-franka", editable = "packages/conveyor_franka" },
+]
 
 [[package]]
 name = "isaaclab-demos-cube-reorient"
