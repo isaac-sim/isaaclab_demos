@@ -76,7 +76,9 @@ uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
 uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
 ```
 
-Download the complete checkpoint with the Framework environment's Hugging Face CLI:
+Download the complete checkpoint with the Framework environment's Hugging Face CLI. It is public and about 32 GB;
+with the Framework environment (about 13 GB) and the model the server downloads on first start (about 3 GB), plan for
+about 50 GB of disk:
 
 ```bash
 uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \

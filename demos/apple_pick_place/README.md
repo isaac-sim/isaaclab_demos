@@ -72,7 +72,8 @@ The demo itself runs on the Isaac Lab commit in its `demo.json`, which `isaaclab
 ## 3. Install dependencies and download the checkpoints
 
 From the Cosmos Framework checkout, create its environment, install this repository's Cosmos server
-into it and download the Cosmos checkpoint:
+into it and download the Cosmos checkpoint. The checkpoint is public and about 32 GB; with the Framework environment
+(about 13 GB) and the model the server downloads on first start (about 3 GB), plan for about 50 GB of disk:
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
