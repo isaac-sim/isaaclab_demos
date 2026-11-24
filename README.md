@@ -9,14 +9,14 @@ Open the latest successful **Demo catalog** run on `main`, download the **demo-g
 From a checkout, `uv run --locked isaaclab-demos gallery` serves the gallery at `http://127.0.0.1:8000/`. To build a portable copy directly from source using only Python 3.12, run the following from the repository root.
 
 ```bash
-(cd src && python3.12 -m isaaclab_demos.catalog gallery --output ../dist/gallery)
+(cd packages/launcher/src && python3.12 -m isaaclab_demos.catalog gallery --output ../../../dist/gallery)
 ```
 
 Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring stream the recordings used in the Isaac Lab docs and require an internet connection. [NVIDIA documentation videos](https://huggingface.co/datasets/nvidia/isaaclab-docs-assets/tree/c15f19793ff4f41d4aba0b39384614ca9bba6d0b/demos)
 
 ## Find and run a demo
 
-The launcher requires Git with Git LFS and uv. The three current demos run on Linux with an NVIDIA GPU and a CUDA 13-compatible driver. From the repository root, run
+The launcher requires Git with Git LFS and uv. The current demos run on Linux with an NVIDIA GPU and a CUDA 13-compatible driver. From the repository root, run
 
 ```bash
 uv run --locked isaaclab-demos list
