@@ -35,8 +35,8 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `conveyor-racetrack` | `uv run --locked isaaclab-demos run conveyor-racetrack --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-warehouse` | `uv run --locked isaaclab-demos run conveyor-warehouse --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
-| `cube-reorient` | `uv run --locked isaaclab-demos run cube-reorient --max_iterations 20` | With `--cosmos`, [Cosmos](#run-a-demo-with-cosmos) | [Cube reorientation](demos/cube_reorient/README.md) |
-| `apple-pick-place` | `uv run --locked isaaclab-demos run apple-pick-place physics=newton_mjwarp renderer=newton_warp` | A GR00T policy server; with `--cosmos`, [Cosmos](#run-a-demo-with-cosmos) | [Apple pick-and-place](demos/apple_pick_place/README.md) |
+| `cube-reorient` | `uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --num_envs 1` | A running [Cosmos server](#run-a-demo-with-cosmos) | [Cube reorientation](demos/cube_reorient/README.md) |
+| `apple-pick-place` | `uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp` | A running GR00T policy server and [Cosmos server](#run-a-demo-with-cosmos) | [Apple pick-and-place](demos/apple_pick_place/README.md) |
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
@@ -46,7 +46,7 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 ## Run a demo with Cosmos
 
-`cube-reorient` and `apple-pick-place` take `--cosmos`: Cosmos3-Nano-Sim-Transfer then generates their camera image from the camera's depth. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
+`cube-reorient` and `apple-pick-place` are Cosmos demos: they run with `--cosmos`, and Cosmos3-Nano-Sim-Transfer generates their camera image from the camera's depth. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
 
 **1. Set up Cosmos once.** From the folder that contains `isaaclab_demos`, run:
 

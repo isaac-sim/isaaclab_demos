@@ -31,7 +31,7 @@ put it on GPU 1.
 The Framework commands run uv 0.11.29 through `uvx`, which this Framework commit needs.
 
 This demo applies the [Cosmos Transfer camera integration](../../packages/cosmos_transfer/README.md) to a policy that is already
-trained: steps 2, 3 and 6 install and start the service described in
+trained: steps 2, 3 and 5 install and start the service described in
 [Serve Cosmos](../../packages/cosmos_transfer/README.md#serve-cosmos), and the Cosmos task replaces the head camera with `cosmos_camera`,
 as in [Put Cosmos on a camera task](../../packages/cosmos_transfer/README.md#put-cosmos-on-a-camera-task). Use that guide to put Cosmos
 on another task or to change the service's options. To train a policy on Cosmos images instead, see the
@@ -123,28 +123,45 @@ uv run --frozen python gr00t/eval/run_gr00t_server.py \
 
 Wait until the server reports that it is ready. Leave this terminal running.
 
-## 5. Run the task in terminal 2
+## 5. Start the Cosmos service in terminal 2
 
-Run the task with the rendered camera image first. It needs only the GR00T server.
-`physics=newton_mjwarp` and `renderer=newton_warp` select Newton physics and the Newton
-Warp renderer, which the default Isaac Lab install includes. No window opens unless you select a visualizer with
-`--viz`:
+With the path variables set:
 
 ```bash
-cd "$ISAACLAB_DEMOS_ROOT"
-uv run --locked isaaclab-demos run apple-pick-place \
-  physics=newton_mjwarp renderer=newton_warp
+cd "$COSMOS_FRAMEWORK_ROOT"
+export LD_LIBRARY_PATH=
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
 ```
 
-The run stops after 4 episodes; `--num_episodes` changes that. Each finished episode prints
-`[INFO] Episodes: N, successes: K`. An episode succeeds when the
-apple rests on the plate and the hands have let go, and ends after 20 seconds otherwise.
-Add `env.scene.num_envs=16` to run the 16 saved starts in parallel.
+Wait for `Cosmos ready at ...` and leave this terminal running. The first start also downloads the public Wan2.2 VAE
+(about 3 GB) from Hugging Face, which takes about a minute. Stop the server with Ctrl+C when you are done.
+
+## 6. Run the task with Cosmos in terminal 3
+
+With the path variables set, check the service, then run the demo with `--cosmos`. `physics=newton_mjwarp` and
+`renderer=newton_warp` select Newton physics and the Newton Warp renderer, which the default Isaac Lab install
+includes. No window opens unless you select a visualizer with `--viz`:
+
+```bash
+cd "$COSMOS_FRAMEWORK_ROOT"
+uvx --from uv==0.11.29 uv run --no-sync python -m isaaclab_cosmos_server.cli status
+cd "$ISAACLAB_DEMOS_ROOT"
+uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp
+```
+
+Check for `"ready": true` and `"session_active": false` first. The run stops after 4 episodes; `--num_episodes`
+changes that. Each finished episode prints `[INFO] Episodes: N, successes: K`. An episode succeeds when the apple rests
+on the plate and the hands have let go, and ends after 20 seconds otherwise.
+
+The task sends the head camera's depth to the service with the prompt in
+`src/isaaclab_demos/apple_pick_place/prompts/apple_pick_place.json`, and the policy reads the generated image. Edit
+that file to change the appearance of the scene. Without `--cosmos`, the policy sees the rendered image instead.
 
 ### Other physics and rendering backends
 
-The Newton renderer draws no shadows and a plain background. For PhysX and RTX rendering
-without Isaac Sim, `--extra ov` installs OvPhysX and the OVRTX renderer:
+Cosmos generates the image from depth alone, so the renderer's shading does not change it, and the Cosmos task works
+with these backends too: add `--cosmos` to the commands below. For PhysX and RTX rendering without Isaac Sim,
+`--extra ov` installs OvPhysX and the OVRTX renderer:
 
 ```bash
 uv run --locked isaaclab-demos run --extra ov apple-pick-place \
@@ -166,32 +183,6 @@ uv run --locked isaaclab-demos run --extra isaacsim apple-pick-place
 On Newton, the apple and plate collide as convex hulls and the robot's links do not collide
 with each other, because Newton would otherwise decompose the meshes at startup for minutes
 and its self-collisions push the legs apart at the hips.
-
-## 6. Run with Cosmos
-
-Start the Cosmos service in terminal 3, with the path variables set:
-
-```bash
-cd "$COSMOS_FRAMEWORK_ROOT"
-export LD_LIBRARY_PATH=
-uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
-```
-
-Wait for `Cosmos ready at ...` and leave this terminal running. Then, in terminal 2, check the service and run
-the demo with `--cosmos`:
-
-```bash
-cd "$COSMOS_FRAMEWORK_ROOT"
-uvx --from uv==0.11.29 uv run --no-sync python -m isaaclab_cosmos_server.cli status
-cd "$ISAACLAB_DEMOS_ROOT"
-uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp
-```
-
-Check for `"ready": true` and `"session_active": false` first. Cosmos generates the image from depth alone, so
-the renderer's shading does not change it. The Cosmos task works with the other backends too. The task sends the
-head camera's depth to the service with the prompt in `src/isaaclab_demos/apple_pick_place/prompts/apple_pick_place.json`,
-and the policy reads the
-generated image. Edit that file to change the appearance of the scene.
 
 ### Different appearances and seeds per environment
 
