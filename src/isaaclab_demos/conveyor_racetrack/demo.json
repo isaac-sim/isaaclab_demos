@@ -1,0 +1,15 @@
+{
+  "isaaclab_commit": "99a3acd776f47fbcece4413f3c1d63f02b6979e2",
+  "title": "Racetrack conveyor transfer",
+  "description": "A Franka transfers four cubes between counter-rotating conveyor belts.",
+  "poster": "poster.jpg",
+  "tags": [
+    "conveyor",
+    "franka",
+    "manipulation",
+    "newton"
+  ],
+  "launch_args": [
+    "--smoke"
+  ]
+}

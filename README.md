@@ -32,6 +32,23 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 The `apple-pick-place` and `cube-reorient` demos run with or without Cosmos3-Nano-Sim-Transfer. With `--cosmos`, Cosmos generates a camera's image; it runs as a separate server in the Cosmos Framework environment and needs about 47 GB of GPU memory, so start it first, as each demo's README describes. [Cosmos integration](packages/cosmos_transfer/README.md) · [Apple pick-and-place](demos/apple_pick_place/README.md) · [Cube reorientation](demos/cube_reorient/README.md)
 
+## Conveyor showcases
+
+The racetrack transfer, warehouse sorting and suction sorting scenes include
+their original task geometry, reset recipes and training configurations.
+The manifests pin a tested Isaac Lab main revision with the conveyor and
+surface-gripper APIs. A headless smoke run advances one CUDA step. Use the
+linked run guides to train or play a policy.
+
+```bash
+uv run --locked isaaclab-demos list --tag conveyor
+uv run --locked isaaclab-demos run conveyor-racetrack --smoke
+uv run --locked isaaclab-demos run conveyor-warehouse --smoke
+uv run --locked isaaclab-demos run conveyor-suction --smoke
+```
+
+[Finger transfer and warehouse guide](src/isaaclab_demos/conveyor_franka/README.md) · [Suction guide](src/isaaclab_demos/conveyor_suction/README.md)
+
 ## Add a demo
 
 1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)
