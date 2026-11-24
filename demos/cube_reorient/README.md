@@ -36,7 +36,7 @@ another task or to change the service's options. To run a trained GR00T policy o
 ## 1. Set paths
 
 Start in a parent directory that will contain `isaaclab_demos`, `cosmos-framework`, and
-`model`. Set these variables before cloning:
+`cosmos3-nano-sim-transfer`. Set these variables before cloning:
 
 ```bash
 export ISAACLAB_DEMOS_ROOT="${PWD}/isaaclab_demos"
@@ -96,7 +96,9 @@ export LD_LIBRARY_PATH=
 uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
 ```
 
-Wait for `Cosmos ready at ...` before starting training. Leave this terminal running.
+Wait for `Cosmos ready at ...` before starting training. The first start also downloads the public Wan2.2 VAE
+(about 3 GB) from Hugging Face, which takes about a minute. Leave this terminal running, and stop the server with
+Ctrl+C when you are done.
 
 ## 5. Train in terminal 2
 

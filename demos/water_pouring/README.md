@@ -1,6 +1,6 @@
 # Water pouring
 
-A Rizon 4s arm with a Sharpa hand grasps the Utah teapot by its handle and pours simulated MPM water into a bowl during a 25 cm rise. The grasp and motion are scripted; the complete sequence checks how much water the bowl keeps.
+A Rizon 4s arm with a Sharpa hand grasps the Utah teapot by its handle and pours simulated MPM water into a bowl during a 25 cm rise. The grasp and motion are scripted; the complete sequence checks how much water the bowl keeps. A full run takes about 12 minutes on an RTX PRO 6000 and prints nothing while it simulates; `--max_steps` shortens it.
 
 ```bash
 uv run --locked isaaclab-demos run water-pouring
