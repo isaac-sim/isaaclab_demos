@@ -139,10 +139,14 @@ version = "0.1.0"
 source = { editable = "demos/conveyor_suction" }
 dependencies = [
     { name = "isaaclab-demos-conveyor" },
+    { name = "isaaclab-demos-conveyor-franka" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "isaaclab-demos-conveyor", editable = "packages/conveyor" }]
+requires-dist = [
+    { name = "isaaclab-demos-conveyor", editable = "packages/conveyor" },
+    { name = "isaaclab-demos-conveyor-franka", editable = "packages/conveyor_franka" },
+]
 
 [[package]]
 name = "isaaclab-demos-conveyor-warehouse"

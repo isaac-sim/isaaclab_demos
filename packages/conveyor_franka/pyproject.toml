@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "isaaclab-demos-conveyor-franka"
 version = "0.1.0"
-description = "Franka racetrack transfer and warehouse sorting tasks shared by two conveyor demos"
+description = "Franka conveyor tasks and the robot, scene and MDP code the conveyor demos share"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "BSD-3-Clause"
