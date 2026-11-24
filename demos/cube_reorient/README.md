@@ -124,13 +124,6 @@ training. This command runs 20 training iterations with one environment; use `--
 run. With more environments, `env.cosmos.prompt` takes one prompt per environment; see
 [Several environments](../../packages/cosmos_transfer/README.md#several-environments).
 
-To check the installation without the Cosmos service, `--smoke --cosmos` steps the task once with a stand-in that
-returns each depth control as the generated image:
-
-```bash
-HEADLESS=1 uv run --locked isaaclab-demos run cube-reorient --smoke --cosmos
-```
-
 ## 6. Play a trained policy
 
 The task trains its feature extractor from the generated images, so published feature-extractor checkpoints for

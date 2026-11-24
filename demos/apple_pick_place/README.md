@@ -193,13 +193,6 @@ head camera's depth to the service with the prompt in `src/isaaclab_demos/apple_
 and the policy reads the
 generated image. Edit that file to change the appearance of the scene.
 
-To check the installation without either server, `--smoke --cosmos` steps the Cosmos task once with zero actions and
-a stand-in that returns each depth control as the generated image:
-
-```bash
-HEADLESS=1 uv run --locked isaaclab-demos run apple-pick-place --smoke --cosmos physics=newton_mjwarp renderer=newton_warp
-```
-
 ### Different appearances and seeds per environment
 
 The same folder holds three variations of the prompt: a green apple, a red plate, and a green apple on a
