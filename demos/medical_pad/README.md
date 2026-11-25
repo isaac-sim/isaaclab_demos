@@ -7,111 +7,127 @@ is an ordinary manager-based task on the [neural backend](../../packages/neural/
 
 ![Start frame of a validation episode](src/isaaclab_demos/medical_pad/assets/validation_initial.png)
 
-The world model and the reward classifier come from the private Hugging Face repository `nvidia/s2r_models_dev`, so
-running the demo with Cosmos3 needs access to it. The text tokenizer (`Qwen/Qwen3-VL-8B-Instruct`) and the video
-tokenizer (`Wan-AI/Wan2.2-TI2V-5B`) are public. `src/isaaclab_demos/medical_pad/assets/artifacts.json` lists
-each file with its revision. The service runs on Linux with an NVIDIA GPU, in the public
-[Cosmos Framework](https://github.com/NVIDIA/cosmos-framework)'s environment, separate from Isaac Lab's. Window mode,
-the default, generates the environments one after the other, about 3 s per environment per chunk of 16 steps, so
-start with a few environments and iterations.
+Follow the steps in order: steps 1 to 4 set up the world model and start its server, and steps 5 to 7 replay recorded
+controls, train and play. Each of those needs the server running.
 
-To check the installation without Cosmos3 or the checkpoints, `--smoke` steps the task through one chunk with a
-stand-in world model served in the demo's process, which returns each environment's start image, and stand-ins for
-the normalization statistics and the classifier's weights:
+The demo is Linux only and needs an NVIDIA GPU. With two environments, the world-model server used about 35 GB of GPU
+memory and Isaac Lab about 1 GB more. Window mode, the default, generates the environments one after the other, about
+3 s per environment per chunk of 16 steps, so start with a few environments and iterations.
 
-```bash
-HEADLESS=1 uv run --locked isaaclab-demos run medical-pad --smoke
-```
+The world model and the reward classifier come from the Hugging Face repository `nvidia/s2r_models_dev`, which is
+private for now; step 3 logs in to download them. The text tokenizer (`Qwen/Qwen3-VL-8B-Instruct`) and the video
+tokenizer (`Wan-AI/Wan2.2-TI2V-5B`) are public. `src/isaaclab_demos/medical_pad/assets/artifacts.json` lists each
+file with its repository and revision.
 
 The robot is a URDF, so every run installs Isaac Lab's `importers` extra, which `demo.json` names.
 
 ## 1. Set paths
 
+Start in a parent directory that will contain `isaaclab_demos` and `cosmos-framework-world-model`. Set these variables
+before cloning:
+
 ```bash
-export ISAACLAB_DEMOS_ROOT=/absolute/path/to/isaaclab_demos
-export COSMOS_FRAMEWORK_ROOT=/absolute/path/to/cosmos-framework
+export ISAACLAB_DEMOS_ROOT="${PWD}/isaaclab_demos"
+export COSMOS_FRAMEWORK_ROOT="${PWD}/cosmos-framework-world-model"
 ```
 
-Set the same variables in each new terminal.
+In each new terminal, set the same two variables to those absolute paths. This Framework checkout is separate from the
+one the Cosmos Transfer demos use, because the world model was tested with a different Framework commit.
 
-## 2. Install the server in the Framework environment
-
-Clone Cosmos Framework at the commit the world model was tested with, create its environment, and install this
-repository's Cosmos server package, with the neural bridge, into it. This was tested with uv 0.11.29; if your uv
-refuses the Framework lock, run the Framework commands through `uvx --from uv==0.11.29 uv`:
+## 2. Clone the repositories
 
 ```bash
+git clone https://github.com/isaac-sim/isaaclab_demos.git "$ISAACLAB_DEMOS_ROOT"
 git clone https://github.com/NVIDIA/cosmos-framework.git "$COSMOS_FRAMEWORK_ROOT"
 git -C "$COSMOS_FRAMEWORK_ROOT" checkout 3a84cd3b67f60520f523e184fa7b82011bc75cb4
+```
+
+## 3. Install the server and download the checkpoints
+
+The Framework commands run uv 0.11.29 through `uvx`, which this Framework commit needs. Create the Framework
+environment and install this repository's Cosmos server, with the neural bridge, into it:
+
+```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv sync --locked --all-extras --group=cu130-train
-uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
+uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
+uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
 ```
 
 Keep `--no-sync` on later Framework commands, so the separately installed server stays; after another `uv sync`,
 repeat the install.
 
-## 3. Prepare the checkpoints
+While `nvidia/s2r_models_dev` is private, log in once with a Hugging Face token that can read it:
 
-From the repository root, with the Framework environment, which has the Hugging Face client, download the files of
-`artifacts.json` into `.pretrained_checkpoints/medical_pad_unfold`. The script also points the world model's saved
-configuration at the local tokenizers and copies the Framework's action statistics, which the task's joint mapping
-reads:
+```bash
+uvx --from uv==0.11.29 uv run --no-sync hf auth login
+```
+
+Then download the files of `artifacts.json` into `.pretrained_checkpoints/medical_pad_unfold`. The script also points
+the world model's saved configuration at the local tokenizers and copies the Framework's action statistics, which the
+task's joint mapping reads:
 
 ```bash
 cd "$ISAACLAB_DEMOS_ROOT"
-uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync python demos/medical_pad/prepare_medical_pad.py --download
+uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync \
+  python demos/medical_pad/prepare_medical_pad.py --download
 ```
 
-Without `--download`, it only checks the files. The task reads the checkpoints relative to the working directory, so
-run the demo from the repository root as well.
+Without `--download`, it only checks the files. The task reads the checkpoints relative to the repository root, so run
+every later command from there as well.
 
-## 4. Start the Cosmos3 service in terminal 1
+## 4. Start the world-model server in terminal 1
 
 ```bash
 cd "$ISAACLAB_DEMOS_ROOT"
 export LD_LIBRARY_PATH=
-uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync isaaclab-cosmos-world-model-server \
+uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync isaaclab-cosmos-world-model-server \
   --checkpoint .pretrained_checkpoints/medical_pad_unfold/world_model
 ```
 
-Wait for `Cosmos3 world model ready at ...` and leave the terminal running. On Linux the service listens on
-`unix:///tmp/isaaclab-cosmos-world-model-<uid>.sock`, next to the Cosmos Transfer service's socket, and the demo
-connects to it there; with the service on the demo's machine and GPU, frames stay on the GPU (CUDA IPC). Check it
-from a second terminal with
-`uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync python -m isaaclab_cosmos_server.cli status --endpoint "unix:///tmp/isaaclab-cosmos-world-model-$(id -u).sock"`.
+Wait for `Cosmos3 world model ready at ...` and leave this terminal running; stop the server with Ctrl+C when you are
+done. Clearing `LD_LIBRARY_PATH` keeps CUDA libraries from another install, such as a system CUDA toolkit, from
+replacing the ones the Framework's PyTorch ships with. On Linux the server listens on
+`unix:///tmp/isaaclab-cosmos-world-model-<uid>.sock`, next to the Cosmos Transfer server's socket, and with the server
+on the demo's machine and GPU, frames stay on the GPU (CUDA IPC).
 
-## 5. Replay recorded controls
+## 5. Replay recorded controls in terminal 2
+
+Set the path variables, then check that the server is ready:
+
+```bash
+cd "$ISAACLAB_DEMOS_ROOT"
+uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync python -m isaaclab_cosmos_server.cli \
+  status --endpoint "unix:///tmp/isaaclab-cosmos-world-model-$(id -u).sock"
+```
 
 Replay the recorded controls of `assets/replay_actions.json` from the validation start frame, without the task, into
 `outputs/cosmos3/replay/generated.mp4`:
 
 ```bash
-cd "$ISAACLAB_DEMOS_ROOT"
 uv run --locked isaaclab-demos run --extra video medical-pad replay --output outputs/cosmos3/replay
 ```
 
 ## 6. Train in terminal 2
 
 ```bash
-cd "$ISAACLAB_DEMOS_ROOT"
 uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 ```
 
 The demo trains PPO with RSL-RL from the head camera's image and the joint positions; its arguments are those of
-Isaac Lab's `isaaclab train`, without `--task` and `--rl_library`. Runs log to
-`logs/rsl_rl/cosmos3_medical_pad_unfold/`.
+Isaac Lab's `isaaclab train`, without `--task` and `--rl_library`. With two environments, an iteration took about
+12 s on an RTX PRO 6000. An episode lasts up to 30 chunks of 16 steps, so in these 3 iterations no episode ends and
+the reward stays 0; train longer to see the policy learn. Runs log to `logs/rsl_rl/cosmos3_medical_pad_unfold/`.
 
-## 7. Play a trained policy
+## 7. Play a trained policy in terminal 2
 
-Start the demo's arguments with `play`:
+Start the demo's arguments with `play`, and pass a checkpoint the training saved:
 
 ```bash
 uv run --locked isaaclab-demos run medical-pad play --num_envs 1 \
   --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt
 ```
 
-Press Ctrl+C in terminal 1 when finished to stop the service and release the model.
+Play runs until you stop it with Ctrl+C. Then press Ctrl+C in terminal 1 to stop the server and release the model.
 
 ## The task
 
