@@ -54,9 +54,10 @@ brings the neural bridge, and download the
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv sync --locked --all-extras --group=cu130-train
-uv run --no-sync uv pip install --editable "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
-uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer --local-dir "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
+uvx --from uv==0.11.29 uv run --no-sync uv pip install --editable "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
+uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
+  --revision 45510d5b8cefa338b7abc01eb702cf1e9cdf6742 --local-dir "$COSMOS_CHECKPOINT"
 ```
 
 `uv run` uses the Framework environment without shell activation. Besides the two packages, the install adds only
@@ -79,7 +80,7 @@ to avoid conflicting host libraries, then start the server. For an eager inferen
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
 export LD_LIBRARY_PATH=
-uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT" --no-compile --warmup
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT" --no-compile --warmup
 ```
 
 Wait for `Cosmos ready at unix:///tmp/isaaclab-cosmos-<uid>.sock`, then leave this terminal running. The server
@@ -103,7 +104,7 @@ requests after model loading and warmup.
 
 The server sets no episode length or view count: each camera session requests its own frame budget (see
 [Episode frame budget](#episode-frame-budget)) and number of views (see [Several environments](#several-environments)).
-The equivalent module entrypoint is `uv run --no-sync python -m isaaclab_cosmos_server.worker` with the
+The equivalent module entrypoint is `uvx --from uv==0.11.29 uv run --no-sync python -m isaaclab_cosmos_server.worker` with the
 same arguments. Press Ctrl+C in the server terminal to stop the service and release the model.
 
 ### Connect Isaac Lab
@@ -112,7 +113,7 @@ In a second terminal, check readiness with the Framework environment, which has 
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv run --no-sync python -m isaaclab_cosmos_server.cli status
+uvx --from uv==0.11.29 uv run --no-sync python -m isaaclab_cosmos_server.cli status
 ```
 
 Then run a demo from this repository's checkout with `uv run --locked isaaclab-demos run <demo> --cosmos`. The demo
@@ -411,7 +412,7 @@ runtime). Omit `--warmup`: it compiles one `(480, 832)` view and keeps that memo
 or canvas compiles again on its first step.
 
 ```bash
-uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT"
 ```
 
 Keep the default history of 30 latent frames for quality. If the environments do not fit beside Isaac Sim, run the
@@ -564,7 +565,7 @@ Both processes must see both GPUs, so do not narrow `CUDA_VISIBLE_DEVICES` to on
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT" --device cuda:1
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT" --device cuda:1
 ```
 
 Isaac Lab keeps its own device, `cuda:0` by default. Set `env.cosmos.transport=cuda_ipc` (or
@@ -578,7 +579,7 @@ own terminal with its own GPU and endpoint; each loads its own copy of the model
 
 ```bash
 cd "$COSMOS_FRAMEWORK_ROOT"
-uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT" --device cuda:1 \
+uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$COSMOS_CHECKPOINT" --device cuda:1 \
   --endpoint unix:///tmp/isaaclab-cosmos-gpu1.sock
 ```
 

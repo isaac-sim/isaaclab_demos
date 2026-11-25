@@ -46,18 +46,23 @@ def main(args: list[str] | None = None) -> None:
     os.environ["COSMOS_TRAINING"] = "0"
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     os.environ.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "2")
-    serve(
-        lambda: CosmosInferenceModel(
-            options.checkpoint,
-            options.device,
-            use_compile=not options.no_compile,
-            kv_window=options.kv_window,
-            attention_sink=options.attention_sink,
-        ),
-        options.endpoint,
-        warmup=options.warmup,
-        name="Cosmos",
-    )
+    try:
+        serve(
+            lambda: CosmosInferenceModel(
+                options.checkpoint,
+                options.device,
+                use_compile=not options.no_compile,
+                kv_window=options.kv_window,
+                attention_sink=options.attention_sink,
+            ),
+            options.endpoint,
+            warmup=options.warmup,
+            name="Cosmos",
+        )
+    except KeyboardInterrupt:
+        # Ctrl+C is how the service is stopped; serve() has already closed its connections and endpoint.
+        logging.getLogger(__name__).info("Cosmos stopped.")
+        raise SystemExit(130) from None
 
 
 if __name__ == "__main__":

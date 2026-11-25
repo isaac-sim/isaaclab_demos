@@ -1479,6 +1479,20 @@ def test_worker_rejects_an_occupied_endpoint_before_loading_the_model(monkeypatc
             worker.main(["--checkpoint", "unused", "--endpoint", endpoint, "--warmup"])
 
 
+def test_ctrl_c_stops_the_worker_without_a_traceback(monkeypatch, caplog):
+    from isaaclab_cosmos_server import worker
+
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(worker, "serve", interrupted)
+    caplog.set_level("INFO")
+    with pytest.raises(SystemExit) as stopped:
+        worker.main(["--checkpoint", "unused"])
+    assert stopped.value.code == 130
+    assert "Cosmos stopped." in caplog.text
+
+
 def test_failed_model_loading_releases_the_reserved_endpoint():
     endpoint = _free_tcp_endpoint()
 
