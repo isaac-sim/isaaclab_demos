@@ -15,7 +15,7 @@ and server are the same ones used by `apple-pick-place` and `cube-reorient`.
 - Playback and training use separate GPUs for Isaac Lab/GR00T and Cosmos.
   The examples use GPU 0 and GPU 1, respectively; use an 80 GB GPU for Cosmos.
 - The Trocar asset pack, extracted with its `Robots/` and `Props/` directories intact.
-- For policy runs, a [Trocar policy checkpoint](https://huggingface.co/nvidia/Assemble_Trocar).
+- For policy runs, the updated GR00T N1.5 Trocar policy weights.
   Use a fine-tuned checkpoint for playback and the 100k SFT checkpoint for training.
   The checkpoint directory must contain `config.json`, model weights and `experiment_cfg/`.
 
@@ -54,7 +54,7 @@ Fetch the Isaac Lab revision pinned in `demo.json`:
 ```bash
 git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
 git -C "$ISAACLAB_ROOT" fetch origin pull/9148/head
-git -C "$ISAACLAB_ROOT" checkout 1253de28cccefa67a0de16b2a30bb064b8acd109
+git -C "$ISAACLAB_ROOT" checkout f83bd1844abef1a8ff815aed69ba2a48610d81d3
 ```
 
 Prepare GR00T N1.5 and RLinf using the **Installation** section in
