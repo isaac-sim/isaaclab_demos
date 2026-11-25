@@ -37,6 +37,7 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
 | `cube-reorient` | First set up and start Cosmos as [Run a demo with Cosmos](#run-a-demo-with-cosmos) describes; its last step runs the demo | The Cosmos server | [Cube reorientation](demos/cube_reorient/README.md) |
 | `apple-pick-place` | First start the GR00T policy server and Cosmos, in that order, as its guide describes; its last step runs the demo | A GR00T policy server and the Cosmos server | [Apple pick-and-place](demos/apple_pick_place/README.md) |
+| `medical-pad` | First set up the world model and start its server as its guide describes; its last steps replay, train and play | The Cosmos3 world-model server | [Medical-pad unfolding](demos/medical_pad/README.md) |
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
@@ -86,6 +87,8 @@ uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --
 
 `apple-pick-place --cosmos` also needs its GR00T policy server; its [guide](demos/apple_pick_place/README.md) sets that up. To put Cosmos on your own camera task, see the [Cosmos integration guide](packages/cosmos_transfer/README.md).
 
+The `medical-pad` demo does not use these steps. It trains a policy in the Cosmos3 world model instead of a physics engine, with its own Framework checkout, server and checkpoints, which come from a Hugging Face repository that is private for now; its guide covers them. [Neural backend](packages/neural/README.md) · [Medical-pad unfolding](demos/medical_pad/README.md)
+
 ## Conveyor showcases
 
 The racetrack transfer, warehouse sorting and suction sorting scenes include
@@ -106,7 +109,7 @@ uv run --locked isaaclab-demos run conveyor-suction --smoke
 ## Add a demo
 
 1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)
-2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
+2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. Optional `extras` names the Isaac Lab extras every run of the demo needs, such as `importers` for a URDF robot; the launcher adds them to the ones given with `--extra`. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
 3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
 
 Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. The tests in `tests/conveyor/` need the conveyor demos' pin, so CI runs the two groups separately on CPU:

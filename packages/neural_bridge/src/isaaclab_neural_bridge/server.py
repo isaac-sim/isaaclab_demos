@@ -20,9 +20,10 @@ from typing import TYPE_CHECKING, Protocol
 import numpy as np
 
 from .protocol import (
-    MAX_ARRAYS,
+    MAX_SOCKET_VIEWS,
     SEED_LIMIT,
     ProtocolError,
+    control_layout,
     disable_nagle,
     parse_endpoint,
     receive_message,
@@ -169,8 +170,9 @@ def _bind_private_unix_socket(listener: socket.socket, path: str) -> None:
 class _Stream(Protocol):
     """A generation session stepped with host arrays (socket) or CUDA views of the shared buffer (CUDA IPC).
 
-    Each step returns images of the same kind as its controls. ``episode`` holds the client's episode settings for
-    the views that reset, which the model checks.
+    Each step returns uint8 THWC images of the same kind as its controls, one chunk per view with the controls' frame
+    counts. ``episode`` holds the client's episode settings for the views that reset, which the model checks, and
+    ``reset_images``, a uint8 host array of their start images, when the client sends them.
     """
 
     def step(
@@ -188,8 +190,9 @@ class _Model(Protocol):
     """A model the service keeps resident.
 
     ``capabilities`` describes it to clients. The service reads ``device``, the model's ``cuda:N`` device for CUDA
-    IPC, and ``max_chunk_frames``, the most frames a view sends in one step (1 when absent). ``settings`` holds the
-    client's model settings, which the model checks.
+    IPC, ``max_chunk_frames``, the most frames a view sends in one step (1 when absent), and ``control``, the shape
+    and type of a control frame when the controls are not images (see :func:`~.protocol.control_layout`).
+    ``settings`` holds the client's model settings, which the model checks.
     """
 
     capabilities: dict
@@ -252,6 +255,7 @@ def _handle_connection(
     channel = None
     camera_released = False
     image_shape: tuple[int, int, int] | None = None
+    control: tuple[tuple[int, ...], str] | None = None
     num_views = 0
     try:
         while not state.stopping.is_set():
@@ -297,8 +301,8 @@ def _handle_connection(
                 if transport not in state.transports:
                     raise ValueError(f"This service does not offer the {transport} transport.")
                 arguments, settings = _open_arguments(metadata)
-                if transport == "socket" and arguments["num_views"] > MAX_ARRAYS:
-                    raise ValueError(f"The socket transport carries at most {MAX_ARRAYS} views; use CUDA IPC.")
+                if transport == "socket" and arguments["num_views"] > MAX_SOCKET_VIEWS:
+                    raise ValueError(f"The socket transport carries at most {MAX_SOCKET_VIEWS} views; use CUDA IPC.")
                 with state.ownership_lock:
                     if state.owner is not None:
                         raise RuntimeError(
@@ -309,30 +313,36 @@ def _handle_connection(
                     state.owner = token
                 stream = _run_inference(state, state.model.open_stream, **arguments, **settings)
                 image_shape = (arguments["height"], arguments["width"], 3)
+                control = control_layout(state.model.capabilities, image_shape)
                 num_views = arguments["num_views"]
                 reply = {"ok": True}
                 if transport == "cuda_ipc":
-                    channel = _run_inference(state, _open_channel, state.model, num_views, image_shape, handles)
+                    channel = _run_inference(
+                        state, _open_channel, state.model, num_views, image_shape, control, handles
+                    )
                     # The camera opens the generated-image buffer and event this service writes on its own GPU.
                     reply["ipc"] = channel.handles
                 send_message(connection, reply)
             elif operation == "step":
-                fields = {"op", "version", "reset_rows", "seeds"} | ({"episode"} if "episode" in metadata else set())
+                fields = {"op", "version", "reset_rows", "seeds"} | ({"episode", "reset_images"} & metadata.keys())
                 fields |= {"frames"} if channel is not None else set()
-                _check_fields(metadata, fields, arrays, allow_arrays=channel is None)
+                _check_fields(metadata, fields, arrays, allow_arrays=channel is None or "reset_images" in metadata)
                 if stream is None:
                     raise RuntimeError("Open a generation session before sending controls.")
                 resets, seeds = _reset_arguments(metadata, num_views)
                 episode = _episode_arguments(metadata)
+                arrays = _take_reset_images(metadata, arrays, episode, len(resets), image_shape, channel is not None)
                 if channel is not None:
                     frames = _channel_frames(metadata["frames"], num_views, _max_chunk_frames(state.model))
                     _run_inference(state, _step_channel, stream, channel, frames, resets, seeds, episode)
                     send_message(connection, {"ok": True})
                     continue
-                if len(arrays) != num_views or any(array.shape[1:] != image_shape for array in arrays):
-                    raise ValueError("Controls must hold one chunk per view at the configured image size.")
+                if len(arrays) != num_views or any(
+                    array.shape[1:] != control[0] or array.dtype.name != control[1] for array in arrays
+                ):
+                    raise ValueError("Controls must hold one chunk per view of the model's control frames.")
                 generated = _run_inference(state, stream.step, arrays, resets, seeds, **episode)
-                _check_generated(generated, arrays)
+                _check_generated(generated, arrays, image_shape)
                 send_message(connection, {"ok": True}, generated)
             elif operation == "close":
                 _check_fields(metadata, {"op", "version"}, arrays)
@@ -345,7 +355,7 @@ def _handle_connection(
                 with state.ownership_lock:
                     if state.owner is token:
                         state.owner = None
-                image_shape = None
+                image_shape = control = None
                 send_message(connection, {"ok": True})
             elif operation == "shutdown":
                 _check_fields(metadata, {"op", "version"}, arrays)
@@ -438,7 +448,13 @@ def _await_disconnect(connection: socket.socket, stopping: threading.Event) -> b
     return not stopping.is_set()
 
 
-def _open_channel(model: _Model, num_views: int, image_shape: tuple[int, int, int], handles: object):
+def _open_channel(
+    model: _Model,
+    num_views: int,
+    image_shape: tuple[int, int, int],
+    control: tuple[tuple[int, ...], str],
+    handles: object,
+):
     """Create the output buffer and event on the model's GPU and open the camera's (inference thread).
 
     Buffers hold one row per view. The camera's controls stay on its GPU, which can be another GPU with direct
@@ -463,7 +479,14 @@ def _open_channel(model: _Model, num_views: int, image_shape: tuple[int, int, in
         )
     if not ipc.can_access_peer(camera, device.index or 0):
         raise ValueError("The camera's GPU and the service's GPU cannot access each other's memory directly.")
-    channel = ipc.SharedChannel(device, (num_views, _max_chunk_frames(model), *image_shape), writes="output")
+    frames = _max_chunk_frames(model)
+    channel = ipc.SharedChannel(
+        device,
+        (num_views, frames, *image_shape),
+        writes="output",
+        control_shape=(num_views, frames, *control[0]),
+        control_dtype=control[1],
+    )
     try:
         channel.open(torch.device("cuda", camera), {name: handles[name] for name in ("control", "control_ready")})
     except Exception:
@@ -487,8 +510,8 @@ def _step_channel(stream: _Stream, channel, frames: list[int], resets, seeds, ep
         or any(
             not isinstance(images, torch.Tensor)
             or images.dtype != torch.uint8
-            or tuple(images.shape) != tuple(control.shape)
-            for images, control in zip(generated, controls)
+            or tuple(images.shape) != (count, *channel.output.shape[2:])
+            for images, count in zip(generated, frames)
         )
     ):
         raise ValueError("The model must return uint8 THWC RGB matching each view's control chunk.")
@@ -516,6 +539,35 @@ def _episode_arguments(metadata: dict) -> dict:
     return episode
 
 
+def _take_reset_images(
+    metadata: dict,
+    arrays: list[np.ndarray],
+    episode: dict,
+    count: int,
+    image_shape: tuple[int, int, int],
+    shared: bool,
+) -> list[np.ndarray]:
+    """Move a step's start images, its last array, into ``episode`` as ``reset_images`` and return its controls.
+
+    A step that sends start images has one uint8 image per view that resets. A CUDA IPC step (``shared``) sends no
+    other arrays through the socket.
+    """
+    if "reset_images" in metadata:
+        if (
+            metadata["reset_images"] is not True
+            or not count
+            or not arrays
+            or arrays[-1].dtype != np.uint8
+            or arrays[-1].shape != (count, *image_shape)
+        ):
+            raise ValueError("A step's start images hold one uint8 image of the session's size per view that resets.")
+        episode["reset_images"] = arrays[-1]
+        arrays = arrays[:-1]
+    if shared and arrays:
+        raise ProtocolError("A CUDA IPC step sends only start images through the socket.")
+    return arrays
+
+
 def _channel_frames(frames: object, num_views: int, limit: int) -> list[int]:
     """Return one frame count per view of a CUDA IPC step."""
     if (
@@ -527,12 +579,14 @@ def _channel_frames(frames: object, num_views: int, limit: int) -> list[int]:
     return frames
 
 
-def _check_generated(generated: object, arrays: list[np.ndarray]) -> None:
+def _check_generated(generated: object, arrays: list[np.ndarray], image_shape: tuple[int, int, int]) -> None:
     if (
         not isinstance(generated, list)
         or len(generated) != len(arrays)
         or any(
-            not isinstance(images, np.ndarray) or images.dtype != np.uint8 or images.shape != array.shape
+            not isinstance(images, np.ndarray)
+            or images.dtype != np.uint8
+            or images.shape != (array.shape[0], *image_shape)
             for images, array in zip(generated, arrays)
         )
     ):

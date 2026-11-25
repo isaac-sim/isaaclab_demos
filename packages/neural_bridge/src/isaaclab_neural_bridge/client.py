@@ -12,7 +12,7 @@ import socket
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, NamedTuple
 
-from .protocol import ProtocolError, check_reply, connect, receive_message, send_message
+from .protocol import ProtocolError, check_reply, connect, control_layout, receive_message, send_message
 
 if TYPE_CHECKING:
     import numpy as np
@@ -34,11 +34,12 @@ class SentStep(NamedTuple):
 class BridgeSession:
     """One generation session with a model service: its connection, transport, and shared GPU buffers.
 
-    Controls are one uint8 THWC chunk per view, and the generated images come back with the same shapes on the
-    controls' device. With CUDA IPC they stay on the GPU: the session writes the controls into a buffer it shares
-    with the service, reads the images from the service's buffer, and interprocess events order the two processes'
-    streams. Otherwise they travel through host memory in the socket messages. The model's settings pass through
-    the session unread.
+    Controls are one chunk per view: uint8 THWC images, or frames of the shape and type the model declares (see
+    :func:`~.protocol.control_layout`). The generated images come back as one uint8 THWC chunk per view, with the
+    controls' frame counts, on the controls' device. With CUDA IPC they stay on the GPU: the session writes the
+    controls into a buffer it shares with the service, reads the images from the service's buffer, and interprocess
+    events order the two processes' streams. Otherwise they travel through host memory in the socket messages. The
+    model's settings pass through the session unread.
 
     A failed exchange leaves the service's generation state unknown, so the caller releases the session instead of
     retrying it.
@@ -62,6 +63,9 @@ class BridgeSession:
         self._channel = None
         self._service_device: torch.device | None = None
         self._max_chunk_frames = 1
+        self._capabilities: dict = {}
+        self._copied = None
+        """CUDA event recorded after the last copy out of the service's buffer, which the next step overwrites."""
         self._shape: tuple[int, int, int] | None = None
 
     @property
@@ -88,7 +92,8 @@ class BridgeSession:
             device: Device of the controls.
             num_views: Number of views the session generates as one batch.
             seeds: Opening seed of each view.
-            image_shape: Control image shape ``(height, width, 3)``.
+            image_shape: Generated image shape ``(height, width, 3)``, also the control shape of a model whose
+                controls are images.
             settings: The model's settings, which the service passes to the model.
 
         Raises:
@@ -108,8 +113,14 @@ class BridgeSession:
         if self.transport == "cuda_ipc":
             from . import ipc
 
-            shape = (num_views, self._max_chunk_frames, *image_shape)
-            self._channel = ipc.SharedChannel(device, shape, writes="control")
+            control_shape, control_dtype = control_layout(self._capabilities, image_shape)
+            self._channel = ipc.SharedChannel(
+                device,
+                (num_views, self._max_chunk_frames, *image_shape),
+                writes="control",
+                control_shape=(num_views, self._max_chunk_frames, *control_shape),
+                control_dtype=control_dtype,
+            )
             # The service opens the controls on this GPU, which it finds by its UUID.
             handles = {**self._channel.handles, "gpu_uuid": ipc.gpu_uuid(device.index or 0)}
             message.update(transport="cuda_ipc", ipc=handles)
@@ -134,14 +145,17 @@ class BridgeSession:
         reset_rows: tuple[int, ...],
         seeds: tuple[int, ...],
         episode: dict | None = None,
+        reset_images: torch.Tensor | None = None,
     ) -> SentStep:
         """Send one chunk per view without waiting for the reply; :meth:`receive` returns the images.
 
         Args:
-            controls: One uint8 THWC chunk per view, on one device, at the session's image size.
+            controls: One chunk of controls per view, on one device.
             reset_rows: Views starting a new episode, in increasing order.
             seeds: The seed of each view in ``reset_rows``.
             episode: The model's settings for the views that reset, such as a new prompt.
+            reset_images: Start image of each view in ``reset_rows``, uint8 ``(len(reset_rows), height, width, 3)``,
+                for a model that starts episodes from images, such as a world model.
 
         Raises:
             ValueError: If a CUDA IPC chunk holds more frames than the model declared.
@@ -155,6 +169,11 @@ class BridgeSession:
             if max(frames) > self._max_chunk_frames:
                 raise ValueError(f"The model takes at most {self._max_chunk_frames} frames per view and step.")
             # Controls and images stay on the GPU, one buffer row per view; events order the processes.
+            if self._copied is not None:
+                import torch
+
+                # The last images may still be copying on another stream; the service overwrites them after this step.
+                torch.cuda.current_stream(self._channel.control.device).wait_event(self._copied)
             for view, (chunk, count) in enumerate(zip(controls, frames)):
                 self._channel.control.tensor[view, :count].copy_(chunk)
             self._channel.control_ready.record()
@@ -162,11 +181,16 @@ class BridgeSession:
         else:
             # Images cross the process boundary through host memory and the socket.
             arrays = [chunk.detach().cpu().numpy() for chunk in controls]
+        if reset_images is not None:
+            # Start images go through host memory with either transport; only resetting views send them.
+            message["reset_images"] = True
+            arrays.append(reset_images.detach().cpu().numpy())
         send_message(self._socket, message, arrays)
         return SentStep(frames, controls[0].device)
 
     def receive(self, sent: SentStep) -> list[torch.Tensor]:
         """Wait for the reply to a step from :meth:`send` and return its images on the controls' device."""
+        import numpy as np
         import torch
 
         reply, generated = receive_message(self._socket)
@@ -176,12 +200,16 @@ class BridgeSession:
                 raise ProtocolError("The service returned images through the socket in a CUDA IPC session.")
             self._channel.output_ready.wait()
             # From the service's GPU, the images copy directly to this one.
-            return [
+            images = [
                 self._channel.output.tensor[view, :count].to(sent.device, copy=True)
                 for view, count in enumerate(sent.frames)
             ]
+            self._copied = torch.cuda.Event()
+            self._copied.record(torch.cuda.current_stream(sent.device))
+            return images
         if len(generated) != len(sent.frames) or any(
-            images.shape != (count, *self._shape) for images, count in zip(generated, sent.frames)
+            images.dtype != np.uint8 or images.shape != (count, *self._shape)
+            for images, count in zip(generated, sent.frames)
         ):
             raise ProtocolError("The service returned images that do not match the control chunks.")
         return [torch.from_numpy(view).to(device=sent.device) for view in generated]
@@ -207,6 +235,9 @@ class BridgeSession:
             if self._socket is not None:
                 try:
                     if self._channel is not None:
+                        if self._copied is not None:
+                            # The last copy out of the service's output buffer finishes before the mapping goes.
+                            self._copied.synchronize()
                         # Release the service's output buffer before the service frees it when the session closes.
                         self._channel.close_opened()
                     if notify:
@@ -222,6 +253,7 @@ class BridgeSession:
             if self._channel is not None:
                 self._channel.close(peer_released=released)
                 self._channel = None
+            self._copied = None
 
     def _select_transport(self, device: torch.device) -> str:
         """Choose CUDA IPC or the socket, as requested.
@@ -229,7 +261,7 @@ class BridgeSession:
         CUDA IPC needs the service on this machine, on this GPU or on another one this process can see and that
         can access this GPU's memory directly, and the service must see this GPU. GPU UUIDs are unique across
         machines, so a service that sees this GPU runs on this machine. Choosing it records this process's index of
-        the service's GPU and the model's chunk limit, which sizes the shared buffers.
+        the service's GPU and the model's capabilities: its chunk limit and control layout size the shared buffers.
         """
         import torch
 
@@ -242,6 +274,7 @@ class BridgeSession:
             from . import ipc
 
             capabilities = self.exchange({"op": "status"})[0].get("capabilities", {})
+            self._capabilities = capabilities
             if not ipc.available():
                 reason = "CUDA IPC is not available on this platform"
             elif "cuda_ipc" not in capabilities.get("transports", ()):
