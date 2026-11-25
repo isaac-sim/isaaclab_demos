@@ -1,13 +1,9 @@
 # Shadow Hand cube reorientation
 
 Train the Shadow Hand camera task to turn a cube to a goal pose, from the camera image alone, on images that
-Cosmos3-Nano-Sim-Transfer generates from the camera's depth. Steps 1 to 4 set up and start Cosmos, and step 5 trains:
-
-```bash
-uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --num_envs 1
-```
-
-It uses the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework) and the public
+Cosmos3-Nano-Sim-Transfer generates from the camera's depth. Follow the steps in order: steps 1 to 4 set up and start
+Cosmos, and step 5 trains with `--cosmos`; it fails if the Cosmos server is not running. It uses the public
+[Cosmos Framework](https://github.com/NVIDIA/cosmos-framework) and the public
 [nvidia/Cosmos3-Nano-Sim-Transfer](https://huggingface.co/nvidia/Cosmos3-Nano-Sim-Transfer) checkpoint. Without
 `--cosmos`, the demo trains Isaac Lab's `Isaac-Reorient-Cube-Shadow-Camera-Direct` on the rendered image instead.
 
