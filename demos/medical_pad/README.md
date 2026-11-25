@@ -60,8 +60,7 @@ Download the world-model checkpoint, action normalization statistics and reward 
 
 | Files | Hugging Face link | Local directory |
 | --- | --- | --- |
-| World-model checkpoint | [Safetensors export](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/world-model/cosmos3/yiwei-h2-adaptation-step40000/hf_ema) | `world_model/` |
-| Action normalization statistics | [Resources](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/world-model/cosmos3/yiwei-h2-adaptation-step40000/resources) | `resources/` |
+| World-model checkpoint and action normalization statistics | [World model](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/world-model/cosmos3/yiwei-h2-adaptation-step40000) (`hf_ema/` and `resources/`) | `world_model/` and `resources/` |
 | Five-class reward classifier and inference config | [Classifier](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/rl/classifiers/medpad-v5) | `classifier/` |
 
 The local directories above are relative to `.pretrained_checkpoints/medical_pad_unfold`. For a fresh setup, download
