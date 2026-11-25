@@ -17,6 +17,5 @@ for task_id, config in ((TASK, "G1AssembleTrocarCosmosEnvCfg"), (EVAL_TASK, "G1A
         disable_env_checker=True,
         kwargs={
             "env_cfg_entry_point": f"{__name__}.assemble_trocar_cosmos_env_cfg:{config}",
-            "rlinf_runner_context": f"{__name__}.assemble_trocar_rlinf:cosmos_rollout_residency",
         },
     )

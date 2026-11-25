@@ -50,14 +50,17 @@ This advances PhysX/RTX cameras through the Cosmos transport using an echo model
 then checks finite observations and three nonempty `320 x 240` RGB images.
 It does not require Cosmos or GR00T weights and does not measure policy success.
 
+The RLinf training recipe selects its Cosmos residency context with `runner.isaaclab_context`;
+Gym task registration contains only environment configuration.
+
 ## Policy setup
 
 Fetch the Isaac Lab revision pinned in `demo.json`:
 
 ```bash
 git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
-git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261125-review
-git -C "$ISAACLAB_ROOT" checkout 515a5594954c5de601071bf8c69778c2143982eb
+git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261125-context
+git -C "$ISAACLAB_ROOT" checkout 000053f0a5cabfcc385ae93e21d5643933771c2c
 ```
 
 Prepare GR00T N1.5 and RLinf using the **Installation** section in

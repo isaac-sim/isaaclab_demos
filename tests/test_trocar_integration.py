@@ -40,6 +40,14 @@ from isaaclab.app import sim_launcher
 sim_launcher.validate_launch(cfg, {})
 for camera in (cfg.scene.front_camera, cfg.scene.left_wrist_camera, cfg.scene.right_wrist_camera):
     assert camera.renderer_cfg.semantic_segmentation_mapping["class:robot"] == (255, 255, 255, 255)
+from dataclasses import replace
+class StrictEnv(gym.Env):
+    def __init__(self, cfg, env_cfg_entry_point=None, render_mode=None):
+        self.cfg = cfg
+        self.render_mode = render_mode
+spec = replace(gym.spec(task), entry_point=StrictEnv, order_enforce=False, disable_env_checker=True)
+with gym.make(spec, cfg="strict-config") as env:
+    assert env.unwrapped.cfg == "strict-config"
 """
     result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=120, check=False)
     assert result.returncode == 0, result.stderr[-3000:]
@@ -168,15 +176,19 @@ def test_trocar_chunks_preserve_global_view_prompts_and_partial_resets(cosmos_se
 
 
 def test_trocar_rlinf_pages_services_between_rollout_and_update(cosmos_services, monkeypatch):
-    from gymnasium.envs.registration import load_env_creator, registry
-    from isaaclab_demos.assemble_trocar import tasks  # noqa: F401
+    from pathlib import Path
+
+    from isaaclab_demos.assemble_trocar import tasks
+    from omegaconf import OmegaConf
 
     from isaaclab.utils import instantiate
+    from isaaclab.utils.string import string_to_callable
 
     from isaaclab_tasks.utils import parse_env_cfg
 
     task = "IsaacDemo-Assemble-Trocar-G129-Dex3-Cosmos"
-    context = load_env_creator(registry[task].kwargs["rlinf_runner_context"])
+    recipe = OmegaConf.load(Path(tasks.__file__).parent / "config/trocar_cosmos.yaml")
+    context = string_to_callable(recipe.runner.isaaclab_context)
     overrides = [f"env.cosmos.endpoint={json.dumps([s.endpoint for s in cosmos_services])}"]
     cfg = SimpleNamespace(env=SimpleNamespace(train=SimpleNamespace(init_params=SimpleNamespace(id=task))), runner={})
     finished = threading.Event()

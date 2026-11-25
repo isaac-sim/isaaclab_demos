@@ -29,6 +29,7 @@ weight_syncer:
       bucket_size: 134217728
 
 runner:
+  isaaclab_context: isaaclab_demos.assemble_trocar.tasks.assemble_trocar_rlinf:cosmos_rollout_residency
   task_type: embodied
   logger:
     log_path: "../results"
