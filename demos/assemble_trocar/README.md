@@ -59,8 +59,8 @@ Fetch the Isaac Lab revision pinned in `demo.json`:
 
 ```bash
 git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
-git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261125-context
-git -C "$ISAACLAB_ROOT" checkout 000053f0a5cabfcc385ae93e21d5643933771c2c
+git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261125-validation
+git -C "$ISAACLAB_ROOT" checkout 233ad280b9948c38be0dc15252553aada68e73be
 ```
 
 Prepare GR00T N1.5 and RLinf using the **Installation** section in
@@ -136,15 +136,18 @@ cd "$ISAACLAB_ROOT"
 uv run --no-sync python -m isaaclab_demos.assemble_trocar train \
   --model_path "$GR00T_CHECKPOINT" --max_iterations 2 \
   physics=isaacsim_physx renderer=isaacsim_rtx \
-  "env.cosmos.endpoint=$COSMOS_ENDPOINT"
+  "env.cosmos.endpoint=$COSMOS_ENDPOINT" \
+  env.cosmos_offload_during_update=false
 ```
 
 The starter recipe uses four environments, 256 steps per rollout, global batch 4
 and micro batch 2. It saves every two iterations. For another scale, copy
 `src/isaaclab_demos/assemble_trocar/tasks/config/trocar_cosmos.yaml` and pass
 `--config_path` and `--config_name`; adjust environment counts, batches, GPU
-placement and service endpoints together. The task pages Cosmos weights to CPU
-between rollout collection and PPO updates.
+placement and service endpoints together. The command keeps Cosmos on its dedicated
+GPU. If Cosmos shares a GPU with the policy, set
+`env.cosmos_offload_during_update=true` to move its weights to CPU between rollout
+collection and PPO updates.
 
 The policy receives front and wrist images plus 28 joint positions. The demo
 packs three depth views into a `640 x 640` grid, generates one background per
