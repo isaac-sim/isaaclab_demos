@@ -8,6 +8,7 @@ members = [
     "isaaclab-cosmos-transfer",
     "isaaclab-demos",
     "isaaclab-demos-apple-pick-place",
+    "isaaclab-demos-assemble-trocar",
     "isaaclab-demos-coffee",
     "isaaclab-demos-conveyor",
     "isaaclab-demos-conveyor-franka",
@@ -96,6 +97,17 @@ requires-dist = [
     { name = "msgpack", specifier = "==1.2.3" },
     { name = "pyzmq", specifier = "==27.2.0" },
 ]
+
+[[package]]
+name = "isaaclab-demos-assemble-trocar"
+version = "0.1.0"
+source = { editable = "demos/assemble_trocar" }
+dependencies = [
+    { name = "isaaclab-cosmos-transfer" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "isaaclab-cosmos-transfer", editable = "packages/cosmos_transfer" }]
 
 [[package]]
 name = "isaaclab-demos-coffee"

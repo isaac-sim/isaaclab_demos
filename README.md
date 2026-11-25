@@ -32,6 +32,8 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 The `apple-pick-place` and `cube-reorient` demos run with or without Cosmos3-Nano-Sim-Transfer. With `--cosmos`, Cosmos generates a camera's image; it runs as a separate server in the Cosmos Framework environment and needs about 47 GB of GPU memory, so start it first, as each demo's README describes. [Cosmos integration](packages/cosmos_transfer/README.md) · [Apple pick-and-place](demos/apple_pick_place/README.md) · [Cube reorientation](demos/cube_reorient/README.md)
 
+`assemble-trocar` uses the same Cosmos service with a three-camera grid and foreground preservation for G1/Dex3 trocar assembly. It supports GR00T N1.5 playback and RLinf training with separately supplied assets and policy weights. See `demos/assemble_trocar/README.md` for setup, camera smoke checks and policy commands.
+
 ## Conveyor showcases
 
 The racetrack transfer, warehouse sorting and suction sorting scenes include
@@ -53,13 +55,14 @@ uv run --locked isaaclab-demos run conveyor-suction --smoke
 
 1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)
 2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
-3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
+3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. CI discovers each demo and runs its smoke check. Use the optional `smoke_args` array for additional demo arguments. Declare optional `smoke_extras` such as `["isaacsim"]` when the smoke check needs a pinned Lab extra; the catalog smoke runner installs these before launching the demo. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
 
-Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. The tests in `tests/conveyor/` need the conveyor demos' pin, so CI runs the two groups separately on CPU:
+Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. Conveyor and trocar tests use their own demos' pins, so CI runs the three groups separately on CPU:
 
 ```bash
-uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor
+uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor --ignore=tests/test_trocar_integration.py
 uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
+uv run --locked python tools/run_tests.py assemble-trocar tests/test_trocar_integration.py
 ```
 
 To update a demo's Isaac Lab version, change only its `isaaclab_commit`, then run its smoke check and full sequence against the new revision. Other demos keep their own pins.

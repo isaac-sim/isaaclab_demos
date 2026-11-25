@@ -1,0 +1,19 @@
+{
+  "isaaclab_commit": "4054773b895ad6da033a04d9418ad1c110ca6b37",
+  "title": "G1 trocar assembly with Cosmos Transfer",
+  "description": "G1 trocar assembly with a shared three-camera Cosmos depth grid and preserved simulated foreground.",
+  "tags": [
+    "g1",
+    "gr00t",
+    "cosmos",
+    "medical",
+    "reinforcement-learning"
+  ],
+  "smoke_args": [
+    "physics=isaacsim_physx",
+    "renderer=isaacsim_rtx"
+  ],
+  "smoke_extras": [
+    "isaacsim"
+  ]
+}
