@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Grid and single-view prompts for the 24 operating-room appearances used for trocar co-training."""
+"""Grid and single-view prompts for the 24 operating-room appearances used for trocar augmentation."""
 
 _SINGLE_VIEW = (
     "A robot-mounted camera observes two three-finger robot hands assembling a surgical trocar over a tray. "

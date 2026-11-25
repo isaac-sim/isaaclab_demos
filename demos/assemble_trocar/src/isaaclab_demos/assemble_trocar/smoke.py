@@ -84,7 +84,7 @@ def run(args):
                 if not all(value.isfinite().all().item() for value in obs["policy"].values()):
                     raise RuntimeError("Trocar smoke test found nonfinite policy observations.")
                 if model.frames < 1:
-                    raise RuntimeError("Trocar smoke test received no image through the new bridge.")
+                    raise RuntimeError("Trocar smoke test received no image through the Cosmos bridge.")
                 for name in ("front_camera", "left_wrist_camera", "right_wrist_camera"):
                     image = env.unwrapped.scene[name].data.output["rgb"].torch
                     if tuple(image.shape) != (1, 240, 320, 3) or not image.any().item():

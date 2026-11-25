@@ -10,10 +10,9 @@ from contextlib import ExitStack, contextmanager
 
 from isaaclab_cosmos_transfer import CosmosTransferClient as CosmosModel
 from isaaclab_cosmos_transfer import CosmosTransferClientCfg as CosmosModelCfg
+from isaaclab_cosmos_transfer.cosmos_transfer_client import service_endpoints
 
 from isaaclab_tasks.utils import parse_env_cfg
-
-from .assemble_trocar_grid import service_endpoints
 
 
 @contextmanager

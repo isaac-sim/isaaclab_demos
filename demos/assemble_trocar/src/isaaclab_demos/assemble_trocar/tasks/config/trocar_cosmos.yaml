@@ -136,7 +136,7 @@ env:
       # Task description for language conditioning
       task_description: "install trocar from tray"
 
-      # Crop the calibrated 320 x 240 camera images before passing them to GR00T.
+      # Crop the 320 x 240 camera images before passing them to GR00T.
       gpu_resize_height: 224
       gpu_resize_width: 224
       gpu_crop_scale: 0.05

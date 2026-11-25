@@ -45,7 +45,7 @@ def _trocar_depth_to_control(
     near: float = 0.1,
     far: float = 2.0,
 ) -> torch.Tensor:
-    """Use rl2real's per-image robust depth mapping, or the native metric mapping with ``quantiles=None``.
+    """Use per-image quantiles for robust depth mapping, or the native metric mapping with ``quantiles=None``.
 
     Camera controls are NHWC uint8; statistics use only finite positive depths in each image. No image is
     copied to the host. Quantile selection has a per-image synchronization cost, unlike fixed metric bounds.
@@ -134,7 +134,7 @@ def _cosmos_scene() -> AssembleTrocarSceneCfg:
 class G1AssembleTrocarCosmosEnvCfg(G1AssembleTrocarEnvCfg):
     """The trocar policy consumes generated RGB through its existing camera observations.
 
-    Uses rl2real's 30 Hz control and 25-second horizon. AR shares one service across cameras.
+    Uses 30 Hz control and a 25-second horizon. AR shares one service across cameras.
     Single-frame mode tiles all three cameras on one canvas and restores their semantic foreground.
     """
 

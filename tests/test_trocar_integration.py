@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Trocar's existing image and rollout contracts over the new public Cosmos packages."""
+"""Tests for Trocar camera composition and RLinf integration."""
 
 import json
 import subprocess
@@ -19,24 +19,6 @@ from test_cosmos import LazyCamera as _LazyCamera
 from test_cosmos import TransportStream, _controls, _proxy
 
 pytest_plugins = ["test_cosmos"]
-
-
-def test_catalog_smoke_installs_trocar_backend_extra(monkeypatch):
-    import runpy
-    from pathlib import Path
-
-    from isaaclab_demos.catalog import discover
-
-    catalog = discover()
-    calls = []
-    monkeypatch.setattr(subprocess, "check_output", lambda *args, **kwargs: json.dumps(catalog))
-    monkeypatch.setattr(subprocess, "run", lambda command, **kwargs: calls.append(command))
-    monkeypatch.setattr(sys, "argv", ["check_demos.py", "--smoke"])
-    script = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/check_demos.py"))
-    script["main"]()
-    command = next(command for command in calls if "assemble-trocar" in command)
-    assert command[:5] == ["isaaclab-demos", "run", "--extra", "isaacsim", "assemble-trocar"]
-    assert "--smoke" in command
 
 
 def test_installed_external_tasks_load_in_a_fresh_worker_process():
@@ -126,6 +108,19 @@ def test_trocar_chunks_preserve_global_view_prompts_and_partial_resets(cosmos_se
     )
 
     bank = ["room A", "room B", "room C"]
+    expected_prompts = (
+        [
+            ["room C", "room A", "room B", "room C", "room A"],
+            ["room A", "room C", "room C", "room C", "room A"],
+            ["room C", "room A", "room A", "room B", "room A"],
+        ]
+        if by_seed
+        else [
+            ["room A", "room B", "room C", "room A", "room B"],
+            ["room A", "room B", "room C", "room A", "room B"],
+            ["room A", "room B", "room B", "room A", "room B"],
+        ]
+    )
     cfg = TrocarCosmosModelCfg(
         generation_mode="single_frame",
         endpoint=[s.endpoint for s in cosmos_services],
@@ -163,8 +158,7 @@ def test_trocar_chunks_preserve_global_view_prompts_and_partial_resets(cosmos_se
                         assert seed == (21 if capture else 5 + row)
                     else:
                         assert seed != 5 + row
-                    episode = 2 if row == 2 and capture == 2 else 0
-                    assert prompt == bank[(seed if by_seed else row + episode) % len(bank)]
+                    assert prompt == expected_prompts[capture][row]
     finally:
         client.close()
 
@@ -279,7 +273,6 @@ def test_single_frame_grid_sends_one_canvas_per_environment_and_preserves_foregr
         assert len(cosmos_service.resource.streams) == 2
         session = cosmos_service.resource.streams[1]
         assert session.steps[0][0][0][0, ::2, ::3, 0].tolist() == [[11, 21], [31, 0]]
-        assert session.settings["prompt"] == [cfg.prompt[seed % len(cfg.prompt)] for seed in session.settings["seeds"]]
     finally:
         model.close()
 

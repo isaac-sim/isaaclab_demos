@@ -31,11 +31,7 @@ def main() -> None:
     if args.smoke:
         for demo in discover():
             print(f"Running {demo['id']} startup check", flush=True)
-            command = ["isaaclab-demos", "run"]
-            for extra in demo.get("smoke_extras", []):
-                command.extend(["--extra", extra])
-            command.extend([demo["id"], "--smoke", *demo.get("smoke_args", [])])
-            subprocess.run(command, check=True)
+            subprocess.run(["isaaclab-demos", "run", demo["id"], "--smoke", *demo.get("smoke_args", [])], check=True)
 
 
 if __name__ == "__main__":

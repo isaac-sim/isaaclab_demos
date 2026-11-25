@@ -21,31 +21,13 @@ import warp as wp
 from isaaclab_cosmos_transfer import CosmosTransferClient as CosmosModel
 from isaaclab_cosmos_transfer import CosmosTransferClientCfg as CosmosModelCfg
 from isaaclab_cosmos_transfer import CosmosTransferProcessor, CosmosTransferProcessorCfg
+from isaaclab_cosmos_transfer.cosmos_transfer_client import service_endpoints, split_views
 from isaaclab_cosmos_transfer.prompt_files import read_prompt_files
 from isaaclab_neural_bridge.protocol import SEED_LIMIT
 
 from isaaclab.sim import BackendCfg, SimulationContext
 from isaaclab.utils import configclass
 from isaaclab.utils.warp import ProxyArray
-
-
-def service_endpoints(endpoint):
-    """Normalize the task's service addresses."""
-    return [endpoint] if isinstance(endpoint, str) else list(endpoint)
-
-
-def split_views(num_views, num_services):
-    """Assign contiguous environment shares to distinct services."""
-    if num_services < 1 or num_views < num_services:
-        raise ValueError("Trocar needs at least one environment per service.")
-    size, extra = divmod(num_views, num_services)
-    shares, start = [], 0
-    for index in range(num_services):
-        stop = start + size + (index < extra)
-        shares.append(range(start, stop))
-        start = stop
-    return shares
-
 
 TROCAR_COSMOS_CAMERAS = ("front_camera", "left_wrist_camera", "right_wrist_camera")
 

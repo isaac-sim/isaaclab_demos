@@ -27,7 +27,6 @@ class Demo(TypedDict):
     description: str
     tags: list[str]
     smoke_args: NotRequired[list[str]]
-    smoke_extras: NotRequired[list[str]]
     video: NotRequired[str]
     poster: NotRequired[str]
     launch_args: NotRequired[list[str]]
