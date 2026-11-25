@@ -365,7 +365,12 @@ def main(args: list[str] | None = None) -> None:
         output_dir=options.output_dir,
         mode=options.mode,
     )
-    serve(lambda: Cosmos3WorldModel(settings, options.device), options.endpoint, name="Cosmos3 world model")
+    try:
+        serve(lambda: Cosmos3WorldModel(settings, options.device), options.endpoint, name="Cosmos3 world model")
+    except KeyboardInterrupt:
+        # Ctrl+C is how the service is stopped; serve() has already closed its connections and endpoint.
+        logging.getLogger(__name__).info("Cosmos3 world model stopped.")
+        raise SystemExit(130) from None
 
 
 if __name__ == "__main__":

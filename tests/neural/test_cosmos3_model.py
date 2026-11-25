@@ -301,3 +301,17 @@ def test_chunks_reach_the_simulation_device_through_cuda_ipc():
         with suppress(OSError):
             protocol.request(endpoint, {"op": "shutdown"}, timeout=2)
         service.wait(timeout=30)
+
+
+def test_ctrl_c_stops_the_world_model_server_without_a_traceback(monkeypatch, caplog):
+    from isaaclab_cosmos_server import world_model
+
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(world_model, "serve", interrupted)
+    caplog.set_level("INFO")
+    with pytest.raises(SystemExit) as stopped:
+        world_model.main(["--checkpoint", "unused"])
+    assert stopped.value.code == 130
+    assert "Cosmos3 world model stopped." in caplog.text
