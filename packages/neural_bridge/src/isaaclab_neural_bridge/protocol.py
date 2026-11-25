@@ -5,9 +5,10 @@
 
 """Bounded messages between Isaac Lab and a model served by its own process.
 
-Messages consist of a fixed network-order header, UTF-8 JSON metadata, and contiguous uint8
-THWC arrays. Array descriptors carry their shape and byte count; no executable serialization
-or compressed payloads are accepted. This protocol is intended for trusted local connections.
+Messages consist of a fixed network-order header, UTF-8 JSON metadata, and contiguous uint8 or
+float32 arrays, such as THWC images or action chunks. Array descriptors carry their shape, type and
+byte count; no executable serialization or compressed payloads are accepted. This protocol is
+intended for trusted local connections.
 """
 
 from __future__ import annotations
@@ -34,12 +35,19 @@ DEFAULT_TIMEOUT_S = 600.0
 MAX_METADATA_BYTES = 64 * 1024
 """Largest JSON metadata of one message [bytes]. Model settings such as text prompts are its longest fields; a longer
 message is rejected."""
-MAX_ARRAYS = 16
-"""Most image arrays in one message. A step sends one array per view, so the socket transport carries at most
-this many views; larger batches need CUDA IPC, which sends no arrays."""
+MAX_SOCKET_VIEWS = 16
+"""Most views of a session on the socket transport, which sends one array of controls per view and step; larger
+batches need CUDA IPC, which sends no controls through the socket."""
+MAX_ARRAYS = MAX_SOCKET_VIEWS + 1
+"""Most arrays in one message: the controls of :data:`MAX_SOCKET_VIEWS` views, and the start images of the views a
+step resets, for a model that starts episodes from images."""
 MAX_ARRAY_BYTES = 256 * 1024 * 1024
-"""Largest image payload of one message [bytes], checked before any buffer is allocated. :data:`MAX_ARRAYS` views
-of four 832 x 480 frames need 79 MB."""
+"""Largest array payload of one message [bytes], checked before any buffer is allocated. :data:`MAX_SOCKET_VIEWS`
+views of four 832 x 480 frames need 79 MB."""
+_DTYPES = {"uint8": np.dtype(np.uint8), "float32": np.dtype(np.float32)}
+"""Array types the protocol carries: images are uint8, and a model's controls uint8 or float32."""
+_MAX_DIMS = 4
+"""Most dimensions of one array, enough for a chunk of THWC images."""
 _HEADER = struct.Struct("!4sIQ")
 _MAGIC = b"ILCS"
 
@@ -127,7 +135,7 @@ def parse_endpoint(endpoint: str) -> tuple[socket.AddressFamily, str | tuple[str
 
 
 def send_message(sock: socket.socket, metadata: dict, arrays: Sequence[np.ndarray] = ()) -> None:
-    """Send validated metadata and uint8 THWC arrays, bounded to one message's size limit."""
+    """Send validated metadata and uint8 or float32 arrays, bounded to one message's size limit."""
     if not isinstance(metadata, dict) or "arrays" in metadata:
         raise ProtocolError("Message metadata must be a dictionary without an 'arrays' field.")
     if metadata.get("version", PROTOCOL_VERSION) != PROTOCOL_VERSION:
@@ -139,16 +147,15 @@ def send_message(sock: socket.socket, metadata: dict, arrays: Sequence[np.ndarra
     for array in arrays:
         if (
             not isinstance(array, np.ndarray)
-            or array.dtype != np.uint8
-            or array.ndim != 4
-            or array.shape[-1] != 3
+            or array.dtype.name not in _DTYPES
+            or not 1 <= array.ndim <= _MAX_DIMS
             or any(size <= 0 for size in array.shape)
         ):
-            raise ProtocolError("Arrays must be nonempty uint8 THWC images with three channels.")
+            raise ProtocolError(f"Arrays must be nonempty uint8 or float32 arrays of 1 to {_MAX_DIMS} dimensions.")
         body_size += array.nbytes
         if body_size > MAX_ARRAY_BYTES:
             raise ProtocolError("The array payload exceeds the message size limit.")
-        descriptors.append({"shape": list(array.shape), "dtype": "uint8", "nbytes": array.nbytes})
+        descriptors.append({"shape": list(array.shape), "dtype": array.dtype.name, "nbytes": array.nbytes})
     envelope = {**metadata, "version": PROTOCOL_VERSION, "arrays": descriptors}
     try:
         encoded = json.dumps(envelope, separators=(",", ":"), allow_nan=False).encode("utf-8")
@@ -163,7 +170,7 @@ def send_message(sock: socket.socket, metadata: dict, arrays: Sequence[np.ndarra
 
 
 def receive_message(sock: socket.socket) -> tuple[dict, list[np.ndarray]]:
-    """Receive a bounded message, validating all descriptors before allocating image buffers."""
+    """Receive a bounded message, validating all descriptors before allocating array buffers."""
     magic, metadata_size, body_size = _HEADER.unpack(_receive_exact(sock, _HEADER.size))
     if magic != _MAGIC:
         raise ProtocolError("Invalid neural bridge message header.")
@@ -182,28 +189,33 @@ def receive_message(sock: socket.socket) -> tuple[dict, list[np.ndarray]]:
         raise ProtocolError("Invalid array descriptor list.")
     sizes = []
     shapes = []
+    dtypes = []
     for descriptor in descriptors:
         if not isinstance(descriptor, dict) or set(descriptor) != {"shape", "dtype", "nbytes"}:
             raise ProtocolError("Invalid array descriptor.")
         shape = descriptor["shape"]
         size = descriptor["nbytes"]
+        dtype = _DTYPES.get(descriptor["dtype"]) if isinstance(descriptor["dtype"], str) else None
         if (
-            descriptor["dtype"] != "uint8"
+            dtype is None
             or not isinstance(shape, list)
-            or len(shape) != 4
+            or not 1 <= len(shape) <= _MAX_DIMS
             or any(type(dimension) is not int or dimension <= 0 for dimension in shape)
-            or shape[-1] != 3
             or type(size) is not int
-            or size != math.prod(shape)
+            or size != math.prod(shape) * dtype.itemsize
             or size > MAX_ARRAY_BYTES
         ):
-            raise ProtocolError("Arrays must be bounded nonempty uint8 THWC images.")
+            raise ProtocolError(
+                f"Arrays must be bounded nonempty uint8 or float32 arrays of 1 to {_MAX_DIMS} dimensions."
+            )
         sizes.append(size)
         shapes.append(tuple(shape))
+        dtypes.append(dtype)
     if sum(sizes) != body_size:
         raise ProtocolError("Array descriptors do not match the payload size.")
     arrays = [
-        np.frombuffer(_receive_exact(sock, size), dtype=np.uint8).reshape(shape) for size, shape in zip(sizes, shapes)
+        np.frombuffer(_receive_exact(sock, size), dtype=dtype).reshape(shape)
+        for size, shape, dtype in zip(sizes, shapes, dtypes)
     ]
     return metadata, arrays
 
@@ -215,6 +227,32 @@ def request(endpoint: str, metadata: dict, timeout: float = DEFAULT_TIMEOUT_S) -
         reply, arrays = receive_message(sock)
     check_reply(reply)
     return reply, arrays
+
+
+def control_layout(capabilities: dict, image_shape: tuple[int, int, int]) -> tuple[tuple[int, ...], str]:
+    """Return the shape and type of one frame of a model's controls.
+
+    A model declares them as ``capabilities["control"] = {"shape": [...], "dtype": "float32"}``, for example the
+    actions of a world model. Without it, a control frame is a uint8 image of the session's size, as for Cosmos
+    Transfer.
+
+    Raises:
+        ProtocolError: If the declared shape and type are not ones the protocol carries.
+    """
+    control = capabilities.get("control")
+    if control is None:
+        return tuple(image_shape), "uint8"
+    shape = control.get("shape") if isinstance(control, dict) else None
+    if (
+        not isinstance(shape, list | tuple)
+        or not 1 <= len(shape) < _MAX_DIMS
+        or any(type(size) is not int or size <= 0 for size in shape)
+        or control.get("dtype") not in _DTYPES
+    ):
+        raise ProtocolError(
+            f"A model's control frame needs 1 to {_MAX_DIMS - 1} positive dimensions and a uint8 or float32 dtype."
+        )
+    return tuple(shape), control["dtype"]
 
 
 def check_reply(reply: dict) -> None:

@@ -17,9 +17,10 @@ def launch(demo: Demo, extras: list[str], args: list[str]) -> Never:
     """Replace the catalog process with uv running the demo at its pinned Lab revision.
 
     The demo's folder and the workspace packages it depends on are installed, editable, on top of the pinned
-    environment; every other import comes from that environment.
+    environment; every other import comes from that environment. The Isaac Lab extras the demo's manifest names are
+    installed with the ones given.
     """
-    features = sorted({re.sub(r"[-_.]+", "-", extra).lower() for extra in extras})
+    features = sorted({re.sub(r"[-_.]+", "-", extra).lower() for extra in [*demo.get("extras", []), *extras]})
     if any(not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", feature) for feature in features):
         raise ValueError("Expected an Isaac Lab extra name such as ovrtx or video.")
     lab = checkout(demo["isaaclab_commit"])

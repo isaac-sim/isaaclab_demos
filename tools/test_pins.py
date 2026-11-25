@@ -49,7 +49,7 @@ def check_pins(root: Path, tmp: Path) -> None:
         module = demo / "src" / "isaaclab_demos" / demo_id
         module.mkdir(parents=True)
         (demo / "pyproject.toml").write_text(
-            '[build-system]\nrequires = ["uv_build>=0.12.6,<0.13"]\nbuild-backend = "uv_build"\n'
+            '[build-system]\nrequires = ["uv_build>=0.12.6,<0.14"]\nbuild-backend = "uv_build"\n'
             f'[project]\nname = "isaaclab-demos-{demo_id}"\nversion = "0.1.0"\n'
             f'[tool.uv.build-backend]\nmodule-name = "isaaclab_demos.{demo_id}"\n'
         )

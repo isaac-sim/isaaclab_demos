@@ -272,11 +272,26 @@ def test_wire_rejects_oversized_headers_before_receiving_the_body(metadata_size,
     [
         ({"shape": [1, 1, 1, 3], "dtype": "object", "nbytes": 3}, 3, "uint8"),
         ({"shape": [1, 1, 1, 3], "dtype": "uint8", "nbytes": 3}, 6, "payload size"),
+        # A float32 element is four bytes, so its byte count must say so.
+        ({"shape": [2, 3], "dtype": "float32", "nbytes": 6}, 6, "float32"),
     ],
 )
 def test_wire_rejects_unsafe_or_inconsistent_descriptors(descriptor, body_size, error):
     with pytest.raises(protocol.ProtocolError, match=error):
         _receive_packet({"version": protocol.PROTOCOL_VERSION, "arrays": [descriptor]}, claimed_body_size=body_size)
+
+
+def test_wire_carries_float32_controls_next_to_uint8_images():
+    sender, receiver = socket.socketpair()
+    controls = np.linspace(-1, 1, 2 * 16 * 59, dtype=np.float32).reshape(2, 16, 59)
+    images = np.arange(2 * 3 * 3, dtype=np.uint8).reshape(1, 2, 3, 3)
+    with sender, receiver:
+        protocol.send_message(sender, {"op": "step"}, [controls, images])
+        _, (received_controls, received_images) = protocol.receive_message(receiver)
+    assert received_controls.dtype == np.float32 and np.array_equal(received_controls, controls)
+    assert received_images.dtype == np.uint8 and np.array_equal(received_images, images)
+    with pytest.raises(protocol.ProtocolError, match="uint8 or float32"):
+        protocol.send_message(sender, {"op": "step"}, [controls.astype(np.float64)])
 
 
 def test_wire_requires_a_complete_binary_image():
@@ -1047,7 +1062,7 @@ def test_cuda_ipc_channel_releases_the_other_process_buffer_first_and_its_own_on
                 released.append(self)
 
     class Buffer(Resource):
-        def __init__(self, device, shape, handle=None):
+        def __init__(self, device, shape, handle=None, *, dtype="uint8"):
             self.device, self.handle = device, handle or "control"
             acquired.append(self)
 
@@ -1100,7 +1115,9 @@ def test_a_service_rejects_a_camera_gpu_it_cannot_reach_directly(monkeypatch, ca
     monkeypatch.setattr(ipc, "can_access_peer", lambda index, peer_index: peer)
     handles = {"gpu_uuid": _CAMERA_GPU, "control": "unused", "control_ready": "unused"}
     with pytest.raises(ValueError, match=message):
-        service._open_channel(SimpleNamespace(capabilities={"device": "cuda:1"}), 1, (4, 6, 3), handles)
+        service._open_channel(
+            SimpleNamespace(capabilities={"device": "cuda:1"}), 1, (4, 6, 3), ((4, 6, 3), "uint8"), handles
+        )
 
 
 @pytest.mark.parametrize("failure", [None, "close", "step"])
@@ -1156,7 +1173,7 @@ def test_a_rejected_open_frees_the_control_buffer_and_a_dropped_one_keeps_it(
     class Channel:
         handles = {"control": "control", "control_ready": "control_ready"}
 
-        def __init__(self, device, shape, writes):
+        def __init__(self, device, shape, writes, **control):
             pass
 
         def close_opened(self):
@@ -1404,13 +1421,24 @@ def test_a_failing_service_closes_every_session_of_the_camera(cosmos_services, f
     client.close()
 
 
-def test_the_service_accepts_only_distinct_ordered_resets_of_opened_views(cosmos_service):
+@pytest.mark.parametrize(
+    "resets,dtype,error",
+    [
+        ([2], np.uint8, "distinct opened views"),
+        # The wire also carries float32 arrays; Cosmos Transfer, which declares no control layout, takes uint8 images.
+        ([], np.float32, "control frames"),
+    ],
+)
+def test_the_service_accepts_only_distinct_ordered_resets_and_uint8_controls(cosmos_service, resets, dtype, error):
+    controls = _controls().numpy().astype(dtype)
     with protocol.connect(cosmos_service.endpoint, timeout=2) as connection:
         protocol.send_message(connection, _open_request(num_views=2, seeds=[1, 2]))
         protocol.check_reply(protocol.receive_message(connection)[0])
-        protocol.send_message(connection, {"op": "step", "reset_rows": [2], "seeds": [5]}, [_controls().numpy()] * 2)
+        protocol.send_message(
+            connection, {"op": "step", "reset_rows": resets, "seeds": [5] * len(resets)}, [controls] * 2
+        )
         reply, _ = protocol.receive_message(connection)
-    assert not reply["ok"] and "distinct opened views" in reply["error"]
+    assert not reply["ok"] and error in reply["error"]
 
 
 def test_small_messages_leave_in_one_write_and_tcp_sends_them_without_delay(cosmos_service):
@@ -1449,6 +1477,20 @@ def test_worker_rejects_an_occupied_endpoint_before_loading_the_model(monkeypatc
         endpoint = f"tcp://127.0.0.1:{occupied.getsockname()[1]}"
         with pytest.raises(OSError):
             worker.main(["--checkpoint", "unused", "--endpoint", endpoint, "--warmup"])
+
+
+def test_ctrl_c_stops_the_worker_without_a_traceback(monkeypatch, caplog):
+    from isaaclab_cosmos_server import worker
+
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(worker, "serve", interrupted)
+    caplog.set_level("INFO")
+    with pytest.raises(SystemExit) as stopped:
+        worker.main(["--checkpoint", "unused"])
+    assert stopped.value.code == 130
+    assert "Cosmos stopped." in caplog.text
 
 
 def test_failed_model_loading_releases_the_reserved_endpoint():
