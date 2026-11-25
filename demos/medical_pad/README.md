@@ -12,7 +12,9 @@ controls, train and play. Each of those needs the server running.
 
 The demo is Linux only and needs an NVIDIA GPU. With two environments, the world-model server used about 35 GB of GPU
 memory and Isaac Lab about 1 GB more. Window mode, the default, generates the environments one after the other, about
-3 s per environment per chunk of 16 steps, so start with a few environments and iterations.
+3 s per environment per chunk of 16 steps, so start with a few environments and iterations. It also needs about
+55 GB of disk: 33 GB for the checkpoints (world model 29 GB, Wan2.2 VAE 2.7 GB, classifier and text tokenizer under
+50 MB), 13 GB for the Framework environment, and 8.5 GB for the Isaac Lab environment with the `importers` extra.
 
 The world model and the reward classifier come from the Hugging Face repository `nvidia/s2r_models_dev`, which is
 private for now; step 3 logs in to download them. The text tokenizer (`Qwen/Qwen3-VL-8B-Instruct`) and the video
@@ -56,7 +58,8 @@ uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/
 Keep `--no-sync` on later Framework commands, so the separately installed server stays; after another `uv sync`,
 repeat the install.
 
-While `nvidia/s2r_models_dev` is private, log in once with a Hugging Face token that can read it:
+While `nvidia/s2r_models_dev` is private, log in once with a Hugging Face token that can read it; ask the Isaac Lab
+team for access if you do not have it:
 
 ```bash
 uvx --from uv==0.11.29 uv run --no-sync hf auth login
@@ -72,7 +75,7 @@ uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync \
   python demos/medical_pad/prepare_medical_pad.py --download
 ```
 
-Without `--download`, it only checks the files. The task reads the checkpoints relative to the repository root, so run
+Without `--download`, it only checks that the files are there; it does not verify their checksums. The task reads the checkpoints relative to the repository root, so run
 every later command from there as well.
 
 ## 4. Start the world-model server in terminal 1
@@ -120,11 +123,12 @@ the reward stays 0; train longer to see the policy learn. Runs log to `logs/rsl_
 
 ## 7. Play a trained policy in terminal 2
 
-Start the demo's arguments with `play`, and pass a checkpoint the training saved:
+Start the demo's arguments with `play`, and pass a checkpoint the training saved. `RUN` is the latest training run,
+and `model_2.pt` its checkpoint after the third iteration:
 
 ```bash
-uv run --locked isaaclab-demos run medical-pad play --num_envs 1 \
-  --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt
+RUN=$(ls -td logs/rsl_rl/cosmos3_medical_pad_unfold/*/ | head -1)
+uv run --locked isaaclab-demos run medical-pad play --num_envs 1 --checkpoint "${RUN}model_2.pt"
 ```
 
 Play runs until you stop it with Ctrl+C. Then press Ctrl+C in terminal 1 to stop the server and release the model.
