@@ -21,3 +21,13 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:MedicalPadPPORunnerCfg",
     },
 )
+
+TASK_GR00T = "Isaac-Cosmos3-Medical-Pad-Unfold-GR00T-v0"
+"""The same task with raw RGB, named state and classifier-success observations for GR00T/GRPO."""
+
+gym.register(
+    id=TASK_GR00T,
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={"env_cfg_entry_point": f"{__name__}.gr00t_env_cfg:MedicalPadGR00TEnvCfg"},
+)

@@ -1,10 +1,10 @@
 {
-  "isaaclab_commit": "5c40dd797baac01eb0dd3d0022eea6873db852d3",
+  "isaaclab_commit": "cc1a203f9da5b034b1a1fd48f9e22f8be3d13ed3",
   "title": "H2 medical-pad unfolding in a world model",
-  "description": "Train both Sharpa hands of an H2 robot to unfold a medical nursing pad in the Cosmos3 world model instead of a physics engine: Cosmos3 predicts the head camera's frames from the joint targets, and a classifier rewards them. Start the Cosmos3 world-model server first; its checkpoints come from a private Hugging Face repository.",
+  "description": "Train H2 Sharpa hands to unfold a medical pad with PPO or GR00T/GRPO inside the Cosmos3 world model. A five-class reward classifier scores the generated frames. Start the world-model service before running the demo.",
   "poster": "poster.jpg",
   "video": "preview.mp4",
-  "tags": ["h2", "sharpa", "manipulation", "camera", "reinforcement-learning", "cosmos", "world-model"],
+  "tags": ["h2", "sharpa", "manipulation", "camera", "reinforcement-learning", "cosmos", "world-model", "gr00t", "grpo"],
   "extras": ["importers"],
   "launch_args": ["--num_envs", "2", "--max_iterations", "3"]
 }

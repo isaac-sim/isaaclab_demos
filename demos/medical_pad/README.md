@@ -11,15 +11,13 @@ Follow the steps in order: steps 1 to 4 set up the world model and start its ser
 controls, train and play. Each of those needs the server running.
 
 The demo is Linux only and needs an NVIDIA GPU. With two environments, the world-model server used about 35 GB of GPU
-memory and Isaac Lab about 1 GB more. Window mode, the default, generates the environments one after the other, about
-3 s per environment per chunk of 16 steps, so start with a few environments and iterations. It also needs about
-55 GB of disk: 33 GB for the checkpoints (world model 29 GB, Wan2.2 VAE 2.7 GB, classifier and text tokenizer under
-50 MB), 13 GB for the Framework environment, and 8.5 GB for the Isaac Lab environment with the `importers` extra.
+memory and Isaac Lab about 1 GB more. Window mode, the default, generates environments sequentially, so start with
+a few environments and iterations. It also needs about
+55 GB of disk for model weights, cached dependencies, the Framework environment and the Isaac Lab environment
+with the `importers` extra.
 
-The world model and the reward classifier come from the Hugging Face repository `nvidia/s2r_models_dev`, which is
-private for now; step 3 logs in to download them. The text tokenizer (`Qwen/Qwen3-VL-8B-Instruct`) and the video
-tokenizer (`Wan-AI/Wan2.2-TI2V-5B`) are public. `src/isaaclab_demos/medical_pad/assets/artifacts.json` lists each
-file with its repository and revision.
+The world model and reward classifier are available from `nvidia/s2r_models_dev`; download links and commands are
+listed in step 3 below.
 
 The robot is a URDF, so every run installs Isaac Lab's `importers` extra, which `demo.json` names.
 
@@ -58,25 +56,33 @@ uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/
 Keep `--no-sync` on later Framework commands, so the separately installed server stays; after another `uv sync`,
 repeat the install.
 
-While `nvidia/s2r_models_dev` is private, log in once with a Hugging Face token that can read it; ask the Isaac Lab
-team for access if you do not have it:
+Download the world-model checkpoint, action normalization statistics and reward classifier:
 
-```bash
-uvx --from uv==0.11.29 uv run --no-sync hf auth login
-```
+| Files | Hugging Face link | Local directory |
+| --- | --- | --- |
+| World-model checkpoint | [Safetensors export](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/world-model/cosmos3/yiwei-h2-adaptation-step40000/hf_ema) | `world_model/` |
+| Action normalization statistics | [Resources](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/world-model/cosmos3/yiwei-h2-adaptation-step40000/resources) | `resources/` |
+| Five-class reward classifier and inference config | [Classifier](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/rl/classifiers/medpad-v5) | `classifier/` |
 
-Then download the files of `artifacts.json` into `.pretrained_checkpoints/medical_pad_unfold`. The script also points
-the world model's saved configuration at the local tokenizers and copies the Framework's action statistics, which the
-task's joint mapping reads:
+The local directories above are relative to `.pretrained_checkpoints/medical_pad_unfold`. For a fresh setup, download
+only the selected model folders into the HF cache and link them into that layout; this avoids duplicating the large
+weight files. If the files are already in those local directories, skip the download/link commands.
 
 ```bash
 cd "$ISAACLAB_DEMOS_ROOT"
-uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync \
-  python demos/medical_pad/prepare_medical_pad.py --download
+export MODEL_DIR="$ISAACLAB_DEMOS_ROOT/.pretrained_checkpoints/medical_pad_unfold"
+WM_PREFIX=yunl/world-model/cosmos3/yiwei-h2-adaptation-step40000
+CLASSIFIER_PREFIX=yunl/rl/classifiers/medpad-v5
+MODEL_SNAPSHOT="$(uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync \
+  hf download nvidia/s2r_models_dev --quiet --revision a04d100ab150c8a2fd39f61eda03958509870640 \
+  --include "$WM_PREFIX/hf_ema/*" "$WM_PREFIX/resources/global_asinh.json" "$CLASSIFIER_PREFIX/reward_model.pt" "$CLASSIFIER_PREFIX/classifier.yaml")"
+mkdir -p "$MODEL_DIR"
+ln -s "$MODEL_SNAPSHOT/$WM_PREFIX/hf_ema" "$MODEL_DIR/world_model"
+ln -s "$MODEL_SNAPSHOT/$WM_PREFIX/resources" "$MODEL_DIR/resources"
+ln -s "$MODEL_SNAPSHOT/$CLASSIFIER_PREFIX" "$MODEL_DIR/classifier"
 ```
 
-Without `--download`, it only checks that the files are there; it does not verify their checksums. The task reads the checkpoints relative to the repository root, so run
-every later command from there as well.
+Run later task commands from the repository root.
 
 ## 4. Start the world-model server in terminal 1
 
@@ -116,10 +122,10 @@ uv run --locked isaaclab-demos run --extra video medical-pad replay --output out
 uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 ```
 
-The demo trains PPO with RSL-RL from the head camera's image and the joint positions; its arguments are those of
-Isaac Lab's `isaaclab train`, without `--task` and `--rl_library`. With two environments, an iteration took about
-12 s on an RTX PRO 6000. An episode lasts up to 30 chunks of 16 steps, so in these 3 iterations no episode ends and
-the reward stays 0; train longer to see the policy learn. Runs log to `logs/rsl_rl/cosmos3_medical_pad_unfold/`.
+PPO trains a CNN policy from scratch with RSL-RL, using the head camera image and joint positions. Arguments follow
+Isaac Lab's `isaaclab train`, without `--task` and `--rl_library`. The command above is a short training check;
+increase `--max_iterations` for a longer run. Logs and policy checkpoints are saved to
+`logs/rsl_rl/cosmos3_medical_pad_unfold/`.
 
 ## 7. Play a trained policy in terminal 2
 
@@ -155,3 +161,63 @@ frame by frame:
 
 The task, its joint mapping and its classifier are in `src/isaaclab_demos/medical_pad/`. The tests in
 `tests/test_medical_pad_env.py` run the task end to end without Kit or weights.
+
+## GR00T action chunks and GRPO
+
+The default command above trains the CNN policy with RSL-RL PPO. Selecting `--rl_library rlinf` uses a GR00T N1.7
+policy and RLinf GRPO on the same task, backend and classifier. Its task variant,
+`Isaac-Cosmos3-Medical-Pad-Unfold-GR00T-v0`, exposes named joint positions, raw uint8 HWC RGB and classifier success.
+Each policy call produces **16 distinct 58-dimensional absolute joint targets**. RLinf executes that chunk as 16
+environment steps with `decimation=1`; the next policy observation arrives with the next generated camera chunk.
+
+Download the [GR00T medical-pad SFT export](https://huggingface.co/nvidia/s2r_models_dev/tree/main/yunl/sft/h2/medical_pad/teleop1103-b64-10k)
+into `.pretrained_checkpoints/medical_pad_unfold/policy`, or use `--model_path` / `MEDICAL_PAD_POLICY_CHECKPOINT` to point
+to an existing export. This optional policy adds about 7 GB; PPO does not need it.
+
+Create the pinned Isaac Lab environment with the RLinf and video dependencies:
+
+```bash
+uv run --locked isaaclab-demos run --extra rlinf --extra video medical-pad --rl_library rlinf --help
+LAB_COMMIT=$(uv run --locked python -c 'import json; print(json.load(open("demos/medical_pad/demo.json"))["isaaclab_commit"])')
+export RLINF_PYTHON="${XDG_CACHE_HOME:-$HOME/.cache}/isaaclab-demos/environments/$LAB_COMMIT/importers+rlinf+video/bin/python"
+uv pip install --python "$RLINF_PYTHON" --no-deps --no-sources \
+  "git+https://github.com/RLinf/RLinf.git@0f9ea98c7a6d9e3ade24e8f4846c64d3b135dbcc" \
+  "git+https://github.com/NVIDIA/Isaac-GR00T.git@1a1837f20538b7d7e21f977a11a5aee14f99803c" \
+  "transformers==4.57.3" "tokenizers>=0.22,<0.23" "huggingface-hub>=0.34,<1.0"
+uv pip install --python "$RLINF_PYTHON" \
+  "tyro==0.9.17" "msgpack-numpy==0.4.8" "lmdb==1.7.5" "jsonlines==4.0.0" "termcolor==3.2.0"
+uv pip install --python "$RLINF_PYTHON" --no-deps --no-sources \
+  -e demos/medical_pad -e packages/neural -e packages/neural_bridge -e packages/robots
+```
+
+Use this interpreter for RLinf commands to retain the model dependencies installed above. Use an independent local
+Ray instance for this single-node demo. With the Cosmos service running separately, launch training or evaluation:
+
+```bash
+export RAY_ADDRESS=local
+export RAY_TMPDIR="/tmp/isaaclab-medical-pad-ray-$(id -u)"
+"$RLINF_PYTHON" -I -m isaaclab_demos.medical_pad --rl_library rlinf --num_envs 4 --max_iterations 10
+"$RLINF_PYTHON" -I -m isaaclab_demos.medical_pad play --rl_library rlinf --num_envs 4 --video
+```
+
+The recipe in `src/isaaclab_demos/medical_pad/agents/medical_pad_grpo.yaml` places the environment on GPU 0,
+FSDP actors on GPUs 1–2 and rollout on GPU 3. Run the Cosmos service on the environment's GPU for CUDA IPC.
+Edit the recipe to change GPU placement, optimization settings or split-specific environment overrides. Keep each
+GRPO group on one actor rank: the training environment count must be divisible by the group size times the actor
+data-parallel size.
+Training groups share reset records; evaluation uses independent validation starts. Success metrics use the task's
+classifier-success observation, so failure terminations do not count as wins.
+
+The demo delegates training and evaluation to Isaac Lab's RLinf entrypoints. To evaluate an RL-finetuned policy,
+pass `--checkpoint /path/to/global_step_N` to `play`; use the same option when training to resume full state.
+The pretrained GR00T export is still required as `--model_path` in both cases. Training and evaluation run separately
+because a Cosmos service owns one client session. CLI environment overrides are appended to each split's settings.
+
+Check the GR00T task's observation layout, camera and classifier wiring without RLinf or checkpoint downloads:
+
+```bash
+HEADLESS=1 uv run --locked isaaclab-demos run medical-pad --rl_library rlinf --smoke
+```
+
+This smoke check holds the recorded pose on stand-in dynamics. It does not execute a GR00T policy or a GRPO update.
+Compare fixed validation starts, classifier settings and seeds when assessing training improvement.

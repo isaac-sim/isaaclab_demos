@@ -41,7 +41,7 @@ from .h2_robot import H2_JOINT_NAMES, recorded_joints_urdf
 
 ASSETS = Path(__file__).with_name("assets")
 MODEL_DIR = ".pretrained_checkpoints/medical_pad_unfold"
-"""Where ``prepare_medical_pad.py`` puts the checkpoints, relative to the working directory."""
+"""Default checkpoint directory, relative to the working directory; see the demo README for download links."""
 
 CHUNK = 16
 """Frames the world model generates, and joint targets it consumes, per model step."""
@@ -51,14 +51,15 @@ IMAGE_SIZE = (480, 640)
 
 CLASSIFIER = {
     "checkpoint": f"{MODEL_DIR}/classifier/reward_model.pt",
-    "config_file": str(ASSETS / "classifier.yaml"),
+    "config_file": f"{MODEL_DIR}/classifier/classifier.yaml",
     "success_class": 4,
     "failure_class": 0,
     "streak_frames": 30,
 }
 """The reward model and the judgement of an episode, shared by the reward and the terminations.
 
-The classes are ordered from worst to best (rewards -2 to 2). An episode succeeds (fails) at the frame that completes
+The classes are ordered from worst to best; rewards come from the classifier's inference config. An episode succeeds
+(fails) at the frame that completes
 ``streak_frames`` consecutive frames of the best (worst) class.
 """
 
@@ -74,7 +75,7 @@ class MedicalPadPhysicsCfg(PresetCfg):
     default: NeuralCfg = NeuralCfg(
         model_cfg=Cosmos3Cfg(
             joint_mapping=H2JointMappingCfg(
-                global_stats_path=f"{MODEL_DIR}/world_model/resources/global_asinh_v1_backward_anchored_gripper_metric.json"
+                global_stats_path=f"{MODEL_DIR}/resources/global_asinh.json"
             )
         ),
         reset_manifest=str(ASSETS / "resets.json"),

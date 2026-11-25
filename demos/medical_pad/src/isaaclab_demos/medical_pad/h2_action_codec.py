@@ -198,9 +198,8 @@ class H2JointMappingCfg(JointMappingCfg):
     """The mesh-free H2 description whose forward kinematics give the wrist and fingertip poses."""
 
     global_stats_path: str = MISSING
-    """Normalization statistics of the Cosmos Framework (``global_asinh_v1_backward_anchored_gripper_metric.json``).
-    The Framework runs in the service's environment, so ``prepare_medical_pad.py`` copies the file next to the
-    checkpoints."""
+    """Global-asinh statistics matching the world-model checkpoint, downloaded from its resources folder.
+    See the demo README for the resource link and local directory layout."""
 
 
 class H2JointMapping:

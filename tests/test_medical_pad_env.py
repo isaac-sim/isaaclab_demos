@@ -15,6 +15,7 @@ import json
 import numpy as np
 import pytest
 import torch
+from isaaclab_demos.medical_pad.gr00t_env_cfg import MedicalPadGR00TEnvCfg
 from isaaclab_demos.medical_pad.h2_robot import H2_JOINT_NAMES
 from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import (
     CHUNK,
@@ -116,9 +117,9 @@ def make_env(tmp_path, monkeypatch):
     )
     envs = []
 
-    def make(success_class=4, failure_class=0, streak_frames=3, extra_termination=None):
+    def make(success_class=4, failure_class=0, streak_frames=3, extra_termination=None, gr00t=False):
         BrightnessModel.chunks = 0
-        cfg = resolve_presets(MedicalPadUnfoldEnvCfg())
+        cfg = resolve_presets(MedicalPadGR00TEnvCfg() if gr00t else MedicalPadUnfoldEnvCfg())
         cfg.scene.num_envs = N
         cfg.scene.robot.spawn = sim_utils.UsdFileCfg(usd_path=str(robot))
         cfg.scene.camera.height, cfg.scene.camera.width = H, W
@@ -133,6 +134,8 @@ def make_env(tmp_path, monkeypatch):
         }
         for term in (cfg.rewards.progress, cfg.terminations.success, cfg.terminations.failure):
             term.params["classifier"] = classifier
+        if gr00t:
+            cfg.observations.metrics.success.params["classifier"] = classifier
         if extra_termination is not None:
             cfg.terminations.extra = extra_termination
         envs.append(ManagerBasedRLEnv(cfg))
@@ -141,6 +144,20 @@ def make_env(tmp_path, monkeypatch):
     yield make
     for env in envs:
         env.close()
+
+
+def test_gr00t_observations_preserve_raw_images_and_terminal_success(make_env):
+    env = make_env(gr00t=True)
+    obs, _ = env.reset()
+    assert obs["policy"]["joint_pos"].shape == (N, JOINTS)
+    assert obs["camera_images"]["rgb"].shape == (N, H, W, 3)
+    assert obs["camera_images"]["rgb"].dtype == torch.uint8
+    assert (obs["camera_images"]["rgb"] == 20).all()
+    for _ in range(4 * CHUNK):
+        obs, _, terminated, _, _ = env.step(torch.zeros(N, JOINTS))
+    assert terminated.all() and obs["metrics"]["success"].all()
+    obs, _, _, _, _ = env.step(torch.zeros(N, JOINTS))
+    assert not obs["metrics"]["success"].any()
 
 
 def run(env, steps):
