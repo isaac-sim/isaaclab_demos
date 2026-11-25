@@ -53,8 +53,8 @@ Fetch the Isaac Lab revision pinned in `demo.json`:
 
 ```bash
 git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
-git -C "$ISAACLAB_ROOT" fetch origin pull/9148/head
-git -C "$ISAACLAB_ROOT" checkout f83bd1844abef1a8ff815aed69ba2a48610d81d3
+git -C "$ISAACLAB_ROOT" fetch origin pull/9148/head pull/9217/head
+git -C "$ISAACLAB_ROOT" checkout b33dd0ef2a65128f2905c843f2f575cb7fe630e2
 ```
 
 Prepare GR00T N1.5 and RLinf using the **Installation** section in

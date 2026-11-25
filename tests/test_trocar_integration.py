@@ -36,6 +36,10 @@ assert cfg.cosmos.max_batch_chunk == 2
 assert cfg.cosmos_seed == 5641
 assert type(cfg.cosmos).__module__.startswith("isaaclab_demos.assemble_trocar.tasks")
 assert cfg.cosmos.single_frame_prompt_by_seed
+from isaaclab.app import sim_launcher
+sim_launcher.validate_launch(cfg, {})
+for camera in (cfg.scene.front_camera, cfg.scene.left_wrist_camera, cfg.scene.right_wrist_camera):
+    assert camera.renderer_cfg.semantic_segmentation_mapping["class:robot"] == (255, 255, 255, 255)
 """
     result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=120, check=False)
     assert result.returncode == 0, result.stderr[-3000:]

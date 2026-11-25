@@ -197,10 +197,14 @@ class G1AssembleTrocarCosmosEnvCfg(G1AssembleTrocarEnvCfg):
                     [renderer]
                     if hasattr(renderer, "renderer_type")
                     else [
-                        getattr(renderer, name) for name in ("default", "isaacsim_rtx", "newton_warp", "newton_optix")
+                        getattr(renderer, name)
+                        for name in ("default", "rtx", "ovrtx", "isaacsim_rtx", "newton_warp", "newton_optix")
                     ]
                 )
                 for backend in renderers:
+                    if backend.renderer_type == "auto_rtx":
+                        # The launcher forwards the camera palette after selecting a concrete RTX runtime.
+                        backend = camera
                     if not hasattr(backend, "semantic_segmentation_mapping"):
                         raise ValueError(
                             f"Renderer {backend.renderer_type!r} needs semantic color mapping for trocar foreground "
