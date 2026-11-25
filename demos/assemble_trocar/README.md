@@ -14,10 +14,13 @@ and server are the same ones used by `apple-pick-place` and `cube-reorient`.
 - Linux and an NVIDIA GPU for the camera smoke check.
 - Playback and training use separate GPUs for Isaac Lab/GR00T and Cosmos.
   The examples use GPU 0 and GPU 1, respectively; use an 80 GB GPU for Cosmos.
-- The Trocar asset pack, extracted with its `Robots/` and `Props/` directories intact.
+- The [Trocar asset pack](https://drive.google.com/file/d/1EDkToctifZRvdCVy8lZyYBGauUn36i_w/view?usp=sharing), extracted with its `Robots/` and `Props/` directories intact.
 - For policy runs, the updated GR00T N1.5 Trocar policy weights.
-  Use a fine-tuned checkpoint for playback and the 100k SFT checkpoint for training.
+  Use a fine-tuned checkpoint for playback and the [100k SFT checkpoint](https://huggingface.co/nvidia/s2r_models_dev/tree/main/mingxinz/sft/g1/trocar_install_segfixed/rot_0_10_320ep_sim_78ep_real_8gpu_100k) for training or as a playback baseline.
   The checkpoint directory must contain `config.json`, model weights and `experiment_cfg/`.
+
+The checkpoint and assets are currently shared privately; public release is pending.
+The updated robot, scene and instruments align the simulation with the real setup.
 
 ## Paths
 
