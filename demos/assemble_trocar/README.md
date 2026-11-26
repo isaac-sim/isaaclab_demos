@@ -59,8 +59,8 @@ Fetch the Isaac Lab revision pinned in `demo.json`:
 
 ```bash
 git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
-git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261125-validation
-git -C "$ISAACLAB_ROOT" checkout 233ad280b9948c38be0dc15252553aada68e73be
+git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261126-image-processing
+git -C "$ISAACLAB_ROOT" checkout 806b6f1fa82dbef9dd73fc93c3d158ed5e76752f
 ```
 
 Prepare GR00T N1.5 and RLinf using the **Installation** section in
@@ -152,4 +152,5 @@ collection and PPO updates.
 The policy receives front and wrist images plus 28 joint positions. The demo
 packs three depth views into a `640 x 640` grid, generates one background per
 selected environment, restores semantic foreground pixels, and returns three
-`320 x 240` images. RLinf crops and resizes them to `224 x 224` at 30 Hz control.
+`320 x 240` images. The task crops policy observations by 5% using GPU observation processors;
+RLinf resizes them to `224 x 224` at 30 Hz control. Training uses random crops and evaluation uses center crops.

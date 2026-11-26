@@ -67,8 +67,17 @@ def test_demo_recipe_uses_native_joint_targets_for_training_and_evaluation():
     assert cfg.env.eval.init_params.id == tasks.EVAL_TASK
     from isaaclab_tasks.utils import parse_env_cfg
 
-    for task in (tasks.TASK, tasks.EVAL_TASK):
-        action = parse_env_cfg(task).actions.joint_pos
+    for split in ("train", "eval"):
+        section = cfg.env[split]
+        task_cfg = parse_env_cfg(section.init_params.id, overrides=list(section.init_params.env_overrides))
+        task_cfg.validate()
+        assert task_cfg.policy_crop_scale == 0.05
+        assert task_cfg.policy_crop_random is (split == "train")
+        for name in ("front_camera", "left_wrist_camera", "right_wrist_camera"):
+            processors = getattr(task_cfg.observations.camera_images, name).tensor_processors
+            assert len(processors) == 1
+            assert processors[0].params == {"scale": 0.05, "random_crop": split == "train"}
+        action = task_cfg.actions.joint_pos
         assert action.scale == 1.0
         assert action.offset == 0.0
         assert action.use_default_offset is False

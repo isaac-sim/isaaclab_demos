@@ -174,6 +174,7 @@ class G1AssembleTrocarCosmosEnvCfg(G1AssembleTrocarEnvCfg):
 
     def validate_config(self):
         """Apply final overrides to all cameras and size their shared session for the episode."""
+        super().validate_config()
         cameras = [getattr(self.scene, name) for name in TROCAR_COSMOS_CAMERAS]
         if any(camera.update_period != cameras[0].update_period for camera in cameras[1:]):
             raise ValueError("Trocar Cosmos cameras sharing a session must have the same update_period.")
