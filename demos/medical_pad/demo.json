@@ -1,5 +1,5 @@
 {
-  "isaaclab_commit": "574349b7792d73047d8837538c557f702c7a0279",
+  "isaaclab_commit": "b46e12a9ab14bc0c20105c49ba93e682508740b3",
   "title": "H2 medical-pad unfolding in a world model",
   "description": "Train H2 Sharpa hands to unfold a medical pad with PPO or GR00T/GRPO inside the Cosmos3 world model. A five-class reward classifier scores the generated frames. Start the world-model service before running the demo.",
   "poster": "poster.jpg",
