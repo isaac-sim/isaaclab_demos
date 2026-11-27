@@ -210,7 +210,8 @@ classifier-success observation, so failure terminations do not count as wins.
 The demo delegates training and evaluation to Isaac Lab's RLinf entrypoints. To evaluate an RL-finetuned policy,
 pass `--checkpoint /path/to/global_step_N` to `play`; use the same option when training to resume full state.
 The pretrained GR00T export is still required as `--model_path` in both cases. Training and evaluation run separately
-because a Cosmos service owns one client session. CLI environment overrides are appended to each split's settings.
+because a Cosmos service owns one client session. CLI environment overrides take precedence over matching recipe
+settings while preserving each split's other settings.
 
 Check the GR00T task's observation layout, camera and classifier wiring without RLinf or checkpoint downloads:
 
