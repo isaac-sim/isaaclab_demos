@@ -136,7 +136,16 @@ RUN=$(ls -td logs/rsl_rl/cosmos3_medical_pad_unfold/*/ | head -1)
 uv run --locked isaaclab-demos run medical-pad play --num_envs 1 --checkpoint "${RUN}model_2.pt"
 ```
 
-Play runs until you stop it with Ctrl+C. Then press Ctrl+C in terminal 1 to stop the server and release the model.
+Play runs until you stop it with Ctrl+C.
+
+To record the world-model camera, select it as the video source:
+
+```bash
+uv run --locked isaaclab-demos run --extra video medical-pad play \
+  --num_envs 1 --checkpoint "${RUN}model_2.pt" --video sensor:camera:rgb --video_length 32
+```
+
+When finished, press Ctrl+C in terminal 1 to stop the server and release the model.
 
 ## The task
 
