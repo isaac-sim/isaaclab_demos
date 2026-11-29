@@ -39,6 +39,8 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `apple-pick-place` | First start the GR00T policy server and Cosmos, in that order, as its guide describes; its last step runs the demo | A GR00T policy server and the Cosmos server | [Apple pick-and-place](demos/apple_pick_place/README.md) |
 | `medical-pad` | First set up the world model and start its server as its guide describes; its last steps replay, train and play | The Cosmos3 world-model server | [Medical-pad unfolding](demos/medical_pad/README.md) |
 
+The standalone [Hydra Sim drawer demo](demos/hydra_sim/README.md) renders a recorded drawer-closing action sequence through Hydra-1 and provides a Viser scene/video viewer. Its guide covers the separate Isaac and inference environments and direct script commands.
+
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
 The filter matches demos with **all** requested tags. Add `--json` to `list` to see the full commit and metadata for each result. Arguments after the demo ID go to the demo, including `--help`.

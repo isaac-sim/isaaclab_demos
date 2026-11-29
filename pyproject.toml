@@ -10,6 +10,8 @@ package = false
 
 [tool.uv.workspace]
 members = ["demos/*", "packages/*"]
+# Standalone scripts use separate Isaac and Hydra inference environments.
+exclude = ["demos/hydra_sim"]
 
 [tool.uv.sources]
 isaaclab-demos = { workspace = true }
