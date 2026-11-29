@@ -5,7 +5,7 @@ mask and flow conditions from live Isaac physics, and render an autoregressive
 Hydra-1 video. Run these scripts directly in the environments below.
 
 - `hydra_drawer.py`: load the scene USD, step the calibrated controller and
-  physics, and call `hydra_sim.Hydra1` for five 16-frame appends. Save an 81-frame,
+  physics, and run `HydraWorldModel` through `NeuralManager` for five 16-frame appends. Save an 81-frame,
   24 FPS, 832×480 MP4 and a JSON sidecar with model identity and timing.
 - `hydra_drawer_viewer.py`: view the same scene replay beside a saved video in
   Viser, with synchronized playback, frame scrubbing, orbit and reference camera.
@@ -41,6 +41,7 @@ export DRAWER_ASSETS=/path/to/00-48-01-hydra-drawer-0007-ep185107-package
 export HYDRA_BUNDLE=/path/to/download/bundle.json
 
 uv pip install --python "$ISAAC_PYTHON" \
+  ./packages/neural_bridge ./packages/neural \
   "$HYDRA_SIM_ROOT/packages/hydra_sim" 'av>=18,<19' 'viser==1.1.1'
 ```
 
@@ -88,12 +89,18 @@ done
 Both devices default to `cuda:0`. Add `--device cuda:1 --model-device cuda:0` to
 separate simulation and inference. Isaac owns the scene, controller and captures;
 the `hydra_sim` package owns numeric flow processing and persistent model inference.
+`HydraWorldModel` implements the shared `WorldModel` interface. A standalone
+`NeuralManager` runs beside Newton at 24 Hz, owns resets and input dispatch, and
+publishes each 16-frame RGB-D chunk through its frame buffers. Newton continues
+stepping physical simulation at 400 Hz. The model loads on the first completed chunk.
 Each append supplies masks and visible surface-point tracks for Isaac-owned entities.
 The first real RGB frame and aligned depth seed generation. Later conditions use
 live simulated poses; saved future poses and real RGB are withheld.
 Each video has a JSON sidecar containing the solver choice and the model's selected
 track IDs, plus a `.conditions/` directory containing the submitted numeric controls.
 Use `--conditions` to change that directory.
+The sidecar records the manager's reset seed separately from the effective model
+sampling seed, following the shared manager's episode seed schedule.
 
 ## View the scene and video
 

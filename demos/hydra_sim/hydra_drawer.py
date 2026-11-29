@@ -44,6 +44,49 @@ def make_flow(drawer, object_solver: str):
     )
 
 
+def make_manager(args, drawer, flow, rgb, context: ExitStack):
+    """Bind the shared model manager beside the independent physical simulation."""
+    import torch
+    from PIL import Image
+    from isaaclab_neural.models.hydra import HydraModelCfg, condition_buffers
+    from isaaclab_neural.physics import NeuralCfg, NeuralManager
+
+    reset_dir = Path(
+        context.enter_context(tempfile.TemporaryDirectory(prefix="hydra-reset-"))
+    )
+    Image.fromarray(rgb).save(reset_dir / "rgb.png")
+    np.save(reset_dir / "depth.npy", flow.first_depth[..., None])
+    manifest = reset_dir / "reset.json"
+    manifest.write_text(
+        json.dumps(
+            [
+                dict(
+                    image={"camera": {"rgb": "rgb.png", "depth": "depth.npy"}},
+                    state=drawer.anchor_q.tolist(),
+                    prompt=INSTRUCTION,
+                    split="validation",
+                )
+            ]
+        )
+    )
+    cfg = NeuralCfg(
+        model_cfg=HydraModelCfg(
+            bundle=str(args.bundle),
+            model_python=str(args.model_python),
+            model_device=args.model_device,
+        ),
+        reset_manifest=str(manifest),
+        split="validation",
+        seed=42,
+    )
+    manager = NeuralManager(cfg)
+    context.callback(manager.close)
+    buffers = condition_buffers(flow.initial_condition, device=args.device)
+    manager.bind(1, len(drawer.anchor_q), device=args.device, inputs=buffers)
+    manager.reset_envs(torch.ones(1, dtype=torch.bool, device=args.device))
+    return manager, buffers
+
+
 def physics_tick(time_s: float) -> int:
     """Round recorded events and camera requests forward to the 400 Hz clock."""
     return math.ceil(time_s / DT - 1e-9)
@@ -450,7 +493,8 @@ def main() -> None:
         parser.error("--bundle and --model-python are required for Hydra rendering")
     if not args.smoke:
         import av
-    from hydra_sim import Hydra1
+        import torch
+        from isaaclab_neural.models.hydra import write_condition
     from hydra_sim.contracts import save_arrays
 
     conditions = args.conditions or (
@@ -537,7 +581,7 @@ def main() -> None:
             ),
             flush=True,
         )
-        hydra = None
+        manager = None
         if not args.smoke:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             video_dir = Path(
@@ -560,22 +604,22 @@ def main() -> None:
                         movie.mux(packet)
 
             display([rgb])
-            hydra = context.enter_context(
-                Hydra1(args.bundle, python=args.model_python, device=args.model_device)
-            )
-            hydra.reset(
-                initial_rgb=rgb,
-                first_depth=flow.first_depth,
-                condition=first,
-                instruction=INSTRUCTION,
-                dataset="droid_raw",
-                camera="ext1",
-            )
+            manager, buffers = make_manager(args, drawer, flow, rgb, context)
         for segment in range(5):
             snapshots = []
             for frame in range(1 + 16 * segment, 17 + 16 * segment):
                 drawer.advance(drawer.anchor_time + frame / 24)
                 snapshots.append(drawer.capture())
+                if manager is not None:
+                    manager.joint_target[0].copy_(
+                        torch.as_tensor(
+                            drawer.clock.target[:7],
+                            device=args.device,
+                            dtype=manager.joint_target.dtype,
+                        )
+                    )
+                    if frame % 16:
+                        manager.step()
             poses, depths, ids = [
                 np.stack(part) for part in zip(*snapshots, strict=True)
             ]
@@ -584,9 +628,14 @@ def main() -> None:
                 save_arrays(
                     conditions / f"segment-{segment}.npz", condition.to_arrays()
                 )
-            if hydra is not None:
-                result = hydra.step(condition)
-                display(result.rgb)
+            if manager is not None:
+                write_condition(buffers, condition)
+                manager.step()
+                if not manager.new_frames:
+                    raise RuntimeError(
+                        "neural manager did not complete the control chunk"
+                    )
+                display(manager.frames().frames[0].cpu().numpy())
             print(
                 f"{'Checked' if args.smoke else 'Rendered'} frames {condition.start}-{condition.start + 15}",
                 flush=True,
@@ -601,7 +650,15 @@ def main() -> None:
             for packet in stream.encode():
                 movie.mux(packet)
             movie.close()
+            capture.update(
+                seed=manager.model.identity["sampling_seed"],
+                manager_seed=42,
+                orchestration="NeuralManager / HydraWorldModel",
+            )
             if conditions_output is not None:
+                (conditions / "capture.json").write_text(
+                    json.dumps(capture, indent=2) + "\n"
+                )
                 backup = recording_dir / "previous"
                 if conditions_output.exists():
                     conditions_output.replace(backup)
@@ -616,9 +673,9 @@ def main() -> None:
                 json.dumps(
                     {
                         **capture,
-                        "model": hydra.identity,
-                        "model_startup_seconds": hydra.startup_seconds,
-                        "generation_seconds": hydra.generation_seconds,
+                        "model": manager.model.identity,
+                        "model_startup_seconds": manager.model.startup_seconds,
+                        "generation_seconds": manager.model.generation_seconds,
                         "initial_state": "provided row-140 portable body/joint snapshot",
                         "body_velocity": "backward difference of rows 139-140 COM poses; recorded arm velocity",
                     },

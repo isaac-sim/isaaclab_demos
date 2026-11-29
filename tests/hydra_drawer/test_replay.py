@@ -170,7 +170,7 @@ def test_failed_rerender_preserves_existing_video_and_controls(tmp_path, monkeyp
     import json
     from types import SimpleNamespace
 
-    hydra_sim = pytest.importorskip("hydra_sim")
+    pytest.importorskip("hydra_sim")
     poses = np.eye(4)[None]
     drawer = SimpleNamespace(
         initial_rgb=np.zeros((480, 832, 3), np.uint8),
@@ -209,7 +209,7 @@ def test_failed_rerender_preserves_existing_video_and_controls(tmp_path, monkeyp
 
     monkeypatch.setattr(demo, "Drawer", lambda *args: drawer)
     monkeypatch.setattr(demo, "make_flow", lambda *args: flow)
-    monkeypatch.setattr(hydra_sim, "Hydra1", unavailable_model)
+    monkeypatch.setattr(demo, "make_manager", unavailable_model)
     monkeypatch.setitem(
         sys.modules,
         "av",

@@ -89,8 +89,19 @@ class NeuralManager(PhysicsManager):
         self._cursor: torch.Tensor
         self._scene_data: SceneDataBackend
 
-    def bind(self, num_envs: int, num_joints: int) -> None:
-        """Size the manager for a scene and build the model. Called by the articulation when it initializes.
+    def bind(
+        self,
+        num_envs: int,
+        num_joints: int,
+        *,
+        device: str | None = None,
+        inputs: dict[str, torch.Tensor] | None = None,
+    ) -> None:
+        """Size the manager and build its model; an articulation calls this in a neural scene.
+
+        With no simulation context, pass device explicitly and call step once per model frame.
+        Optional inputs are caller-owned buffers, filled in place before the chunk's final step.
+        They name additional WorldModelSpec inputs and remain valid until the step returns.
 
         Raises:
             ValueError: If a second articulation binds in the same initialization, or the scene does not match the
@@ -98,6 +109,26 @@ class NeuralManager(PhysicsManager):
         """
         if self._bound:
             raise ValueError("The world-model backend drives one articulation, but the scene has more than one.")
+        if self._sim is None:
+            if device is None:
+                raise ValueError("Standalone NeuralManager.bind requires an explicit device.")
+            self._device = str(torch.device(device))
+        elif device is not None:
+            raise ValueError("An initialized manager takes its device from the simulation.")
+        external = dict(inputs or {})
+        builtins = {attribute.value for attribute in WorldModelAttribute}
+        if builtins.intersection(external):
+            raise ValueError("External inputs cannot replace manager-owned joint buffers.")
+        expected_device = torch.empty(0, device=self._device).device
+        for name, value in external.items():
+            if (
+                not isinstance(name, str)
+                or not isinstance(value, torch.Tensor)
+                or value.ndim < 1
+                or value.shape[0] != num_envs
+                or value.device != expected_device
+            ):
+                raise ValueError("External inputs need named tensors with one row per environment on its device.")
         if num_envs % self._cfg.envs_per_reset_record:
             raise ValueError(f"envs_per_reset_record={self._cfg.envs_per_reset_record} must divide num_envs={num_envs}")
         lengths = {len(record.joint_state) for record in self._split_records}
@@ -116,18 +147,21 @@ class NeuralManager(PhysicsManager):
             raise ValueError(
                 f"The world model serves at most {self.spec.max_envs} environments, but the scene has {num_envs}."
             )
-        if not math.isclose(self._sim.cfg.dt, 1.0 / self.spec.fps):
+        if self._sim is not None and not math.isclose(self._sim.cfg.dt, 1.0 / self.spec.fps):
             raise ValueError(f"sim.dt must equal 1 / fps = {1.0 / self.spec.fps} s, got {self._sim.cfg.dt}")
         for names, what in ((self.spec.views, "views"), (self.spec.outputs, "outputs")):
             if not names or len(set(names)) != len(names):
                 raise ValueError(f"A world model names one or more distinct {what}, got {names}.")
-        provided = [attribute.value for attribute in WorldModelAttribute]
+        provided = [*builtins, *external]
         if not set(self.spec.inputs) <= set(provided):
             raise ValueError(
                 f"The neural backend provides the inputs {provided}, but the world model needs"
                 f" {list(self.spec.inputs)}."
             )
+        if set(external) - set(self.spec.inputs):
+            raise ValueError("External inputs must be requested by the world model spec.")
         self.num_envs, self.num_joints = num_envs, num_joints
+        self._scene_data = _EmptySceneData(self._device)
         device = self._device
         self.joint_state = torch.zeros((num_envs, num_joints), device=device)
         self.joint_target = torch.zeros_like(self.joint_state)
@@ -149,6 +183,7 @@ class NeuralManager(PhysicsManager):
         buffers = {
             WorldModelAttribute.JOINT_TARGETS: self._targets,
             WorldModelAttribute.START_JOINT_STATE: self._chunk_start,
+            **external,
         }
         self._inputs = {name: buffers[name] for name in self.spec.inputs}
         self._env_record = torch.zeros(num_envs, dtype=torch.int64, device=device)
@@ -247,6 +282,11 @@ class NeuralManager(PhysicsManager):
 
     def forward(self) -> None:
         pass
+
+    def get_physics_dt(self) -> float:
+        if self._sim is None and self.spec is not None:
+            return 1.0 / self.spec.fps
+        return super().get_physics_dt()
 
     def get_scene_data_backend(self) -> SceneDataBackend:
         return self._scene_data

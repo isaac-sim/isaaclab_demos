@@ -25,6 +25,33 @@ Isaac Lab loads a physics backend's assets from the package `isaaclab_<backend n
 | `Articulation` | Virtual articulation. Shares the manager's joint state and targets, so the task's joint observation and action terms work unchanged. Its reset starts an episode from a reset record. Everything that needs a body raises. |
 | `at_chunk_boundary` | Termination term that lets a condition fire only where environments can reset. |
 | `Cosmos3Cfg`, `Cosmos3Model` | Client of the Cosmos3 world-model service (`isaaclab_neural.models.cosmos3`). |
+| `HydraModelCfg`, `HydraWorldModel` | Optional adapter of the standalone `hydra-sim` package, consuming simulated masks/tracks and predicting RGB-D. |
+
+## Use a model beside physical simulation
+
+`NeuralManager` can manage a model while the scene keeps its physical backend. Construct
+it with a `NeuralCfg` and reset manifest, then call
+`manager.bind(num_envs, num_joints, device="cuda:0", inputs=buffers)` without attaching
+it to a simulation context. It advances on its model's frame clock. The physical
+simulation keeps its own timestep and lifecycle.
+
+`buffers` names additional tensor inputs declared by `WorldModelSpec.inputs`. Each
+tensor has one row per environment on the manager's device. Fill these buffers in
+place before the final step of each chunk; the manager passes them through
+`WorldModel.write` before prediction. Built-in joint inputs remain manager-owned,
+and missing, unused or incompatible external buffers are rejected at binding.
+Read generated chunks through `manager.frames(view, output).frames` and close the
+manager when finished. This standalone use does not select a new scene backend.
+
+The [Hydra drawer demo](../../demos/hydra_sim/README.md) uses this path with
+`HydraWorldModel(WorldModel)`, while Newton advances Franka at 400 Hz. The optional
+`hydra-sim` lightweight client is installed separately; its model worker runs in
+the pinned inference environment. `condition_buffers` allocates fixed anchor/chunk
+inputs, and `write_condition` fills validated 16-frame chunks. The adapter supports
+one environment/view, 24 Hz, 480×832, and RGB plus metric depth. It uses the existing
+reset/seed interface and preserves weights across episode resets. The neural
+renderer still binds to a scene using `NeuralCfg`; this demo reads frame buffers
+directly beside its Newton backend.
 
 ## Using a task's configuration
 

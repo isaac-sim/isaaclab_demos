@@ -42,7 +42,7 @@ class WorldModelSpec:
     """Static properties a model declares to the manager."""
 
     chunk_length: int
-    """Frames predicted by one :meth:`WorldModel.step`, and joint targets it consumes."""
+    """Frames predicted by one :meth:`WorldModel.step`, and conditioning frames per chunk."""
 
     fps: int
     """Frame rate of the predicted frames [Hz]."""
@@ -58,8 +58,10 @@ class WorldModelSpec:
     :attr:`~isaaclab_neural.renderers.NeuralRendererCfg.view`."""
 
     inputs: tuple[str, ...] = (WorldModelAttribute.JOINT_TARGETS, WorldModelAttribute.START_JOINT_STATE)
-    """Inputs the model needs, from :class:`WorldModelAttribute`. The manager writes each with
-    :meth:`WorldModel.write` before every step, and rejects a model that needs an input the backend does not provide."""
+    """Built-in WorldModelAttribute names and any explicitly bound external tensor inputs.
+
+    The manager writes each with WorldModel.write before prediction and rejects missing inputs.
+    """
 
     outputs: tuple[str, ...] = ("rgb",)
     """Camera outputs the model predicts for each view, named as camera data types
@@ -109,11 +111,12 @@ def load_reset_records(manifest: str | Path) -> list[ResetRecord]:
 
 
 class WorldModel(ABC):
-    """Interface of a learned model that predicts camera outputs from an articulation's joint targets.
+    """Interface of a learned model that predicts camera outputs from declared controls.
 
     It covers action-conditioned models whose predictions are camera outputs, such as video world models; each
-    implementation maps the joint targets to its own action space. Models that predict state instead, and policies,
-    are not world models of this kind. The model owns only visual dynamics; it never outputs joint state.
+    implementation maps joint targets or explicitly bound tensors to its own controls. Models that predict state
+    instead, and policies, are not world models of this kind. The model owns only visual dynamics; it never outputs
+    joint state.
 
     An implementation is built as ``class_type(cfg, num_envs, device)`` and keeps what it needs of those.
     Construction is cheap and weights load on the first call. Joint targets and frames are torch tensors on the
@@ -146,7 +149,7 @@ class WorldModel(ABC):
         """Set one of the model's :attr:`~WorldModelSpec.inputs` for the next :meth:`step`.
 
         Args:
-            name: A :class:`WorldModelAttribute` the model lists in its spec.
+            name: A built-in WorldModelAttribute or explicitly bound input named by the model's spec.
             value: The input of every environment, on the simulation device. It is the manager's buffer, valid until
                 the step returns.
         """
