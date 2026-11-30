@@ -77,7 +77,7 @@ env:
       env_overrides:
       - env.sim.physics.envs_per_reset_record=${algorithm.group_size}
       - env.sim.physics.split=train
-    isaaclab:
+    isaaclab: &medical_pad_observations
       task_description: unfold the medical nursing pad
       main_images: rgb
       states:
@@ -144,47 +144,7 @@ env:
       env_overrides:
       - env.sim.physics.envs_per_reset_record=1
       - env.sim.physics.split=validation
-    isaaclab:
-      task_description: unfold the medical nursing pad
-      main_images: rgb
-      states:
-      - key: joint_pos
-      success_observation:
-        group: metrics
-        key: success
-      gr00t_mapping:
-        video:
-          main_images: video.high
-        state:
-        - gr00t_key: state.left_arm
-          slice:
-          - 0
-          - 7
-        - gr00t_key: state.right_arm
-          slice:
-          - 7
-          - 14
-        - gr00t_key: state.left_hand
-          slice:
-          - 14
-          - 36
-        - gr00t_key: state.right_hand
-          slice:
-          - 36
-          - 58
-        language: annotation.human.task_description
-      action_mapping:
-        keys:
-        - left_arm
-        - right_arm
-        - left_hand
-        - right_hand
-        prefix_pad: 0
-        suffix_pad: 0
-      obs_converter_type: isaaclab_medical_pad
-      embodiment_tag: new_embodiment
-      embodiment_tag_id: 10
-      hold_pose_on_midchunk_reset: false
+    isaaclab: *medical_pad_observations
     enable_offload: false
     rollout_epoch: 1
 reward:
@@ -302,36 +262,5 @@ rollout:
     top_k: 50
     top_p: 1.0
     repetition_penalty: 1.0
-  model:
-    model_type: gr00t_n1d7
-    precision: ${actor.model.precision}
-    trust_remote_code: true
-    is_lora: false
-    action_dim: 58
-    num_action_chunks: 16
-    denoising_steps: 4
-    obs_converter_type: isaaclab_medical_pad
-    embodiment_tag: new_embodiment
-    add_value_head: true
-    # The pinned RLinf GR00T rollout reads values; GRPO does not use them to estimate advantages.
-    rl_head_config:
-      joint_logprob: false
-      noise_method: flow_sde
-      ignore_last: false
-      safe_get_logprob: false
-      noise_anneal: false
-      noise_params:
-      - 0.7
-      - 0.3
-      - 400
-      noise_level: 0.3
-      action_noise_scale: 0.0
-      add_value_head: true
-      chunk_critic_input: false
-      detach_critic_input: true
-      disable_dropout: true
-      use_vlm_value: false
-      value_vlm_mode: mean_token
-      padding_value: 570
-    num_steps: 4
-    model_path: ${oc.env:MEDICAL_PAD_POLICY_CHECKPOINT,.pretrained_checkpoints/medical_pad_unfold/policy}
+  # Isaac Lab merges actor.model into this mapping before RLinf validation.
+  model: {}

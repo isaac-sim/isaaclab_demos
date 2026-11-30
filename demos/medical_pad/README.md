@@ -198,14 +198,31 @@ uv pip install --python "$RLINF_PYTHON" --no-deps --no-sources \
   -e demos/medical_pad -e packages/neural -e packages/neural_bridge -e packages/robots
 ```
 
-Use this interpreter for RLinf commands to retain the model dependencies installed above. Use an independent local
-Ray instance for this single-node demo. With the Cosmos service running separately, launch training or evaluation:
+Use this interpreter for RLinf commands to retain the model dependencies installed above. With the Cosmos service
+running separately, set up an independent local Ray instance for this single-node demo:
 
 ```bash
 export RAY_ADDRESS=local
 export RAY_TMPDIR="/tmp/isaaclab-medical-pad-ray-$(id -u)"
+```
+
+To train GR00T with GRPO:
+
+```bash
 "$RLINF_PYTHON" -I -m isaaclab_demos.medical_pad --rl_library rlinf --num_envs 4 --max_iterations 10
-"$RLINF_PYTHON" -I -m isaaclab_demos.medical_pad play --rl_library rlinf --num_envs 4 --video
+```
+
+To evaluate the original SFT policy without an RL checkpoint:
+
+```bash
+"$RLINF_PYTHON" -I -m isaaclab_demos.medical_pad play --rl_library rlinf --num_envs 1 --video
+```
+
+To evaluate an RL-finetuned policy, point to the checkpoint saved by training:
+
+```bash
+"$RLINF_PYTHON" -I -m isaaclab_demos.medical_pad play --rl_library rlinf --num_envs 1 \
+  --checkpoint /path/to/global_step_N --video
 ```
 
 The recipe in `src/isaaclab_demos/medical_pad/agents/medical_pad_grpo.yaml` places the environment on GPU 0,
@@ -213,12 +230,21 @@ FSDP actors on GPUs 1–2 and rollout on GPU 3. Run the Cosmos service on the en
 Edit the recipe to change GPU placement, optimization settings or split-specific environment overrides. Keep each
 GRPO group on one actor rank: the training environment count must be divisible by the group size times the actor
 data-parallel size.
-Training groups share reset records; evaluation uses independent validation starts. Success metrics use the task's
-classifier-success observation, so failure terminations do not count as wins.
+The bundled `assets/resets.json` contains one training start and one validation start. With four training environments
+and `group_size=2`, there are two groups of two environments; each group shares a reset record. Evaluation uses
+`group_size=1` and samples validation records independently. With the bundled data, all environments in a split start
+from the same record; increasing the environment count adds rollouts rather than distinct dataset starts.
 
-The demo delegates training and evaluation to Isaac Lab's RLinf entrypoints. To evaluate an RL-finetuned policy,
-pass `--checkpoint /path/to/global_step_N` to `play`; use the same option when training to resume full state.
-The pretrained GR00T export is still required as `--model_path` in both cases. Training and evaluation run separately
+Evaluation reports `eval/return`, the mean final valid classifier score across completed episodes (range -2 to 2),
+and `eval/success_once`, the fraction that satisfy the task's success condition. The classifier scores generated frames,
+and the task accumulates score changes, so the episode return equals the score at its last valid frame. Success requires
+30 consecutive frames of the highest class. Metrics use the completed episode's pre-reset data; failure terminations
+do not count as wins, and a trailing reset image in the video is not the episode's final scored frame.
+
+The demo delegates training and evaluation to Isaac Lab's RLinf entrypoints. Pass `--checkpoint /path/to/global_step_N`
+when training to resume full state.
+Both training and evaluation need the pretrained GR00T export at the default path or supplied with `--model_path`.
+Training and evaluation run separately
 because a Cosmos service owns one client session. CLI environment overrides take precedence over matching recipe
 settings while preserving each split's other settings.
 

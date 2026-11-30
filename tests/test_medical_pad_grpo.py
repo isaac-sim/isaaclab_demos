@@ -45,7 +45,8 @@ def test_grpo_config_groups_starts_and_uses_sixteen_frame_policy_chunks(monkeypa
     monkeypatch.setenv("MEDICAL_PAD_POLICY_CHECKPOINT", "/test/policy")
     cfg = OmegaConf.load(Path(agents.__file__).parent / "medical_pad_grpo.yaml")
     OmegaConf.resolve(cfg)
-    assert cfg.actor.model.num_action_chunks == cfg.rollout.model.num_action_chunks == 16
+    rollout_model = OmegaConf.merge(cfg.actor.model, cfg.rollout.model)
+    assert cfg.actor.model.num_action_chunks == rollout_model.num_action_chunks == 16
     assert cfg.actor.model.action_dim == 58
     assert cfg.algorithm.adv_type == "grpo"
     assert cfg.env.train.total_num_envs % cfg.algorithm.group_size == 0
