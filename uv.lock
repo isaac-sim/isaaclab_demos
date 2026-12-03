@@ -16,6 +16,7 @@ members = [
     "isaaclab-demos-conveyor-warehouse",
     "isaaclab-demos-cube-reorient",
     "isaaclab-demos-medical-pad",
+    "isaaclab-demos-microduck",
     "isaaclab-demos-rj45",
     "isaaclab-demos-robots",
     "isaaclab-demos-water-pouring",
@@ -186,6 +187,11 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "isaaclab-neural", editable = "packages/neural" }]
+
+[[package]]
+name = "isaaclab-demos-microduck"
+version = "0.1.0"
+source = { editable = "demos/microduck" }
 
 [[package]]
 name = "isaaclab-demos-rj45"
