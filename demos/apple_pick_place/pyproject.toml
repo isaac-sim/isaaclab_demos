@@ -9,7 +9,7 @@ description = "A GR00T policy on a Unitree G1 picks an apple onto a plate, optio
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
+license-files = ["licenses/*.txt"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins. The GR00T client of Isaac Lab's
 # locomanipulation example needs msgpack and pyzmq, which that environment does not have.

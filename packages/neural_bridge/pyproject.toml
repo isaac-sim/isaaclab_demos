@@ -9,7 +9,6 @@ description = "Connects Isaac Lab to a model served by its own process: messages
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Both processes install this package: Isaac Lab for its client side, and the model's own environment, which has its
 # own Torch and CUDA stack, for the service. It imports neither Isaac Lab nor a model framework. It needs NumPy,

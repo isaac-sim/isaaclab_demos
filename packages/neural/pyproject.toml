@@ -9,7 +9,6 @@ description = "Learned world models (neural simulators) as an Isaac Lab physics 
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins. The Cosmos3 client reaches its
 # service through the neural bridge.

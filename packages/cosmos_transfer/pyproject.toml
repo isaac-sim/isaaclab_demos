@@ -9,7 +9,6 @@ description = "Cosmos Transfer on Isaac Lab cameras: the camera client and image
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab, Torch and Warp come from the Isaac Lab environment the demo pins.
 dependencies = ["isaaclab-neural-bridge"]

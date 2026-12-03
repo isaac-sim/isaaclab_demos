@@ -123,6 +123,11 @@ To update a demo's Isaac Lab version, change only its `isaaclab_commit`, then ru
 
 The repository provides the package scaffold from Isaac Lab's **External → Blank** template. Coffee, RJ45 and water pouring share the Sharpa robot configuration and keep their controllers local. [Shared robot configuration](packages/robots/src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution policy, DCO sign-off instructions,
+and requirements for third-party material.
+
 ## Assets and licensing
 
-The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. Project-specific source code is licensed under [Apache-2.0](LICENSE); inherited BSD material retains the notices in [NOTICE](NOTICE). This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset and media notices](ASSET_NOTICES.md) · [Source license](LICENSE)
+The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. Project-specific source code is licensed under [Apache-2.0](LICENSE); inherited BSD material retains the notices in [NOTICE](NOTICE). External assets, model weights, and proprietary NVIDIA products retain their own licenses and terms. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset and media notices](ASSET_NOTICES.md) · [Source license](LICENSE)
