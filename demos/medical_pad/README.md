@@ -21,7 +21,7 @@ private for now; step 3 logs in to download them. The text tokenizer (`Qwen/Qwen
 tokenizer (`Wan-AI/Wan2.2-TI2V-5B`) are public. `src/isaaclab_demos/medical_pad/assets/artifacts.json` lists each
 file with its repository and revision.
 
-The robot is a URDF, so every run installs Isaac Lab's `importers` extra, which `demo.json` names.
+The robot is a URDF, so every run installs Isaac Lab's `importers` extra, which `demo.json` names. The robot description ships with the [Unitree H2](licenses/unitree-h2-license.txt) and [Sharpa Wave](licenses/sharpa-wave-license.txt) notices.
 
 ## 1. Set paths
 
