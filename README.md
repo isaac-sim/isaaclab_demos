@@ -125,4 +125,4 @@ The repository provides the package scaffold from Isaac Lab's **External → Bla
 
 ## Assets and licensing
 
-The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. The source code is BSD-licensed. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset notices](https://github.com/isaac-sim/IsaacLab/tree/892354c283df78fabf2ff4661902a3a1504b3c82/docs/licenses/assets) · [Source license](LICENSE)
+The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. The source code is BSD-licensed. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset and media notices](ASSET_NOTICES.md) · [Source license](LICENSE)

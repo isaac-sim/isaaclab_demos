@@ -9,6 +9,7 @@ description = "Shadow Hand cube reorientation from camera images, optionally gen
 readme = "README.md"
 requires-python = ">=3.12"
 license = "BSD-3-Clause"
+license-files = ["licenses/*.txt"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
 dependencies = ["isaaclab-cosmos-transfer"]
