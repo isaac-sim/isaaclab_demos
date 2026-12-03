@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Both H2 hands learn to unfold a medical pad in the Cosmos3 world model instead of a physics engine"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "BSD-3-Clause"
+license = "Apache-2.0 AND BSD-3-Clause"
 license-files = ["licenses/*.txt"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins, with its importers extra for the
