@@ -1,6 +1,6 @@
 # Asset and media notices
 
-The MicroDuck demo is [Apache-2.0](demos/microduck/licenses/microduck-apache-license.txt) and includes its [upstream notices](demos/microduck/licenses/microduck-notice.txt). The [repository license](LICENSE) covers the other original demo code. The entries below identify the sources and terms we could trace for assets shipped with the demos or used in their previews. The robot and Utah Teapot notices come from [Isaac Lab’s asset licenses at the reviewed revision](https://github.com/isaac-sim/IsaacLab/tree/ccd75adfa1cba1d136196e3e040291cedfacdca4/docs/licenses/assets).
+The [Apache-2.0 repository license](LICENSE) covers project-specific code. The MicroDuck package includes its [upstream notices](demos/microduck/licenses/microduck-notice.txt). The entries below identify the sources and terms we could trace for assets shipped with the demos or used in their previews. The robot and Utah Teapot notices come from [Isaac Lab’s asset licenses at the reviewed revision](https://github.com/isaac-sim/IsaacLab/tree/ccd75adfa1cba1d136196e3e040291cedfacdca4/docs/licenses/assets).
 
 ## Bundled robot description
 
