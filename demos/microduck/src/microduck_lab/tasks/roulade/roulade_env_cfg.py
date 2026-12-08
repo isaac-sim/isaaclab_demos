@@ -151,9 +151,9 @@ class MicroDuckRouladePhysicsCfg(PresetCfg):
             # Reserve contact capacity for ground and body contacts during recovery.
             njmax=160,
             nconmax=32,
-            # Flat-ground solver settings.
-            iterations=10,
-            ls_iterations=20,
+            # Same iteration limits as the rough-terrain tasks; lower ones flood the log with MuJoCo Warp warnings.
+            iterations=30,
+            ls_iterations=50,
             cone="pyramidal",
             impratio=1.0,
             integrator="implicitfast",
