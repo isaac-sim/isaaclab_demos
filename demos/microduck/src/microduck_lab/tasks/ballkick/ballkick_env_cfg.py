@@ -152,9 +152,9 @@ class MicroDuckBallKickPhysicsCfg(PresetCfg):
             # Reserve contact capacity for robot-ground, ball-ground, and robot-ball contacts.
             njmax=128,
             nconmax=36,
-            # Flat-ground solver settings.
-            iterations=10,
-            ls_iterations=20,
+            # Same iteration limits as the rough-terrain tasks; lower ones flood the log with MuJoCo Warp warnings.
+            iterations=30,
+            ls_iterations=50,
             cone="pyramidal",
             impratio=1.0,
             integrator="implicitfast",

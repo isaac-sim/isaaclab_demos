@@ -147,7 +147,7 @@ class MicroDuckSitStandPhysicsCfg(PresetCfg):
             # Reserve contact capacity for ground and body contacts during recovery.
             njmax=128,
             nconmax=32,
-            # Dense seated contacts require additional solver and line-search iterations.
+            # Dense seated contacts need these solver and line-search iterations.
             iterations=30,
             ls_iterations=50,
             cone="pyramidal",

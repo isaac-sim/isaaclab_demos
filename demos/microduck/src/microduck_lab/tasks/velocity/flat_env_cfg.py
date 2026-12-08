@@ -21,9 +21,6 @@ class MicroDuckVelocityFlatEnvCfg(MicroDuckVelocityRoughEnvCfg):
         newton_mjwarp = self.sim.physics.newton_mjwarp
         newton_mjwarp.solver_cfg.njmax = 64
         newton_mjwarp.solver_cfg.nconmax = 10
-        # Flat-ground solver settings.
-        newton_mjwarp.solver_cfg.iterations = 10
-        newton_mjwarp.solver_cfg.ls_iterations = 20
         self.sim.physics.default = newton_mjwarp
 
         # scene

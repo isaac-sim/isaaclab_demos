@@ -348,5 +348,3 @@ class MicroDuckVelStandFlatEnvCfg(MicroDuckVelStandRoughEnvCfg):
         self.scene.terrain.terrain_type = "plane"
         self.scene.terrain.terrain_generator = None
         self.curriculum.terrain_levels = None
-        self.sim.physics.newton_mjwarp.solver_cfg.iterations = 10
-        self.sim.physics.newton_mjwarp.solver_cfg.ls_iterations = 20
