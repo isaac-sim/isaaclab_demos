@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""PPO and frozen-teacher training configuration for MicroDuck VelStand."""
+"""Native PPO training configuration for MicroDuck VelStand."""
 
 from isaaclab.utils.configclass import configclass
 
@@ -12,22 +12,18 @@ from isaaclab_rl.rsl_rl import RslRlPpoAlgorithmCfg
 from microduck_lab.tasks.backlash import backlash_agent_preset
 from microduck_lab.tasks.velocity.agents.rsl_rl_ppo_cfg import MicroDuckPPORunnerCfg
 
-from .bc_config import default_bc_cfg
-
 
 @configclass
 class MicroDuckVelStandAlgorithmCfg(RslRlPpoAlgorithmCfg):
-    """PPO plus source-compatible post-PPO BC and checkpoint lifecycle settings."""
+    """PPO with explicit warm starts and same-domain checkpoint resumption."""
 
     class_name = "microduck_lab.tasks.velstand.agents.ppo:MicroDuckVelStandPPO"
-    bc_cfg: dict | None = default_bc_cfg()
     checkpoint_mode: str = "auto"
-    artifact_cache_dir: str | None = None
 
 
 @configclass
 class MicroDuckVelStandPPORunnerCfg(MicroDuckPPORunnerCfg):
-    """6000 added iterations from the pinned walk, with both original frozen teachers."""
+    """Walking and recovery with optional native checkpoint initialization."""
 
     experiment_name = "microduck_velstand_flat"
     max_iterations = 6000

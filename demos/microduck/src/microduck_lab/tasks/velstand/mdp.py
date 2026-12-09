@@ -81,7 +81,7 @@ class StandingGatedPoseCommand(shared.ZeroablePoseDeltaCommand):
 
 @configclass
 class StandingGatedPoseCommandCfg(shared.ZeroablePoseDeltaCommandCfg):
-    """Standing-only pose command, with a tilt-only sub-bucket for the stand teacher."""
+    """Standing-only pose command with a tilt-only sub-bucket."""
 
     class_type = StandingGatedPoseCommand
     twist_command_name: str = "base_velocity"

@@ -1,7 +1,5 @@
 # MicroDuck attribution
 
-The policy guide link was updated for the Isaac Lab demos port.
-
 The task configurations and MDP terms derive from Pollen Robotics'
 Apache-2.0-licensed [`microduck_rl`](https://github.com/pollen-robotics/microduck_rl):
 
@@ -18,6 +16,6 @@ Robot geometry is copyright Pollen Robotics. The [asset attribution](../assets/A
 describes the model license, contact properties and serial gearbox-play approximation.
 The full upstream Apache license is retained in [`assets/LICENSE-UPSTREAM`](../assets/LICENSE-UPSTREAM).
 
-VelStand training resolves teacher weights into a private cache and verifies their SHA256 hashes.
-Those teacher weights are not bundled with this package. The pretrained VelStand Flat policy was
-trained in Isaac Lab from our walking checkpoint; see the [policy guide](velstand/README.md).
+VelStand uses native PPO without external teacher downloads. The existing VelStand Flat policy
+was trained in Isaac Lab from our walking checkpoint with a Pollen standing teacher; see the
+[policy guide](velstand/README.md) for its provenance and the current training configuration.

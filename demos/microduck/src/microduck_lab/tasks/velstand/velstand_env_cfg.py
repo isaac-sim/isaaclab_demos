@@ -5,8 +5,7 @@
 
 """Walking and standing recovery on flat or rough terrain.
 
-Training adds 6000 iterations from a walking checkpoint with two frozen teachers. Select
-``presets=backlash`` for output-side encoders and the serial gearbox-play asset.
+Select ``presets=backlash`` for output-side encoders and the serial gearbox-play asset.
 """
 
 import math
