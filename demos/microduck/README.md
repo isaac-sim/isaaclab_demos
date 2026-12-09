@@ -35,7 +35,7 @@ uv run --locked isaaclab-demos run microduck play --rl_library rsl_rl --task Isa
 For recording, add `--extra video` before `microduck` and `--video` to `play`.
 The launcher also forwards `random_agent`, `train_multigpu`, and `benchmark` to
 Isaac Lab. See the [VelStand training and playback guide](src/microduck_lab/tasks/velstand/README.md) for its
-teacher artifacts, checkpoint, and evaluation details.
+PPO configuration, checkpoint, and evaluation details.
 
 ## Assets
 

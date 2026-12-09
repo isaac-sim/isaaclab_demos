@@ -1,7 +1,5 @@
 # VelStand walking and recovery
 
-The playback command was updated for the Isaac Lab demos launcher.
-
 The task IDs are `IsaacMicroDuck-VelStand-Flat-MicroDuck` and
 `IsaacMicroDuck-VelStand-Rough-MicroDuck`. Select `presets=backlash` for serial ±1°
 gearbox play and firmware/output-encoder feedback. The actor has 61
@@ -9,9 +7,10 @@ observations and 14 HOME-relative joint actions; the privileged critic has 76 in
 
 ## Pretrained checkpoint
 
-The VelStand Flat checkpoint is trained in Isaac Lab using our walking policy for the
-student initialization and frozen walking anchor. It has 6000 additional updates, seed 42,
-and checkpoint iteration 5999. It is for flat terrain without backlash.
+The existing VelStand Flat checkpoint was trained in Isaac Lab using our walking policy for
+the student initialization and frozen walking anchor, together with Pollen's standing teacher.
+It has 6000 additional updates, seed 42, and checkpoint iteration 5999. It is for flat terrain
+without backlash. Its weights and recorded training provenance are unchanged.
 
 | Artifact | SHA256 |
 | --- | --- |
@@ -23,32 +22,45 @@ Its upload filename is
 Select the Flat task without `presets=backlash`; this checkpoint does not replace the
 separately trained Rough or backlash variants.
 
-Play the local checkpoint with training teachers disabled:
+Play the local checkpoint:
 
 ```bash
 uv run --locked isaaclab-demos run microduck play --rl_library rsl_rl --task IsaacMicroDuck-VelStand-Flat-MicroDuck \
     --checkpoint /absolute/path/IsaacMicroDuck-VelStand-Flat-MicroDuck_newtonmjwarp_none_rsl_rl.pt \
-    --num_envs 16 agent.algorithm.bc_cfg=null
+    --num_envs 16
 ```
 
 After the checkpoint is published to the Isaac Lab asset library, use
-`--checkpoint pretrained` with the same task and `agent.algorithm.bc_cfg=null`.
-Playback loads the selected policy without downloading either training teacher.
-Terrain, backlash selection and observation-contract checks remain active. Resuming training
-with behavior cloning also verifies the checkpoint's teacher provenance.
+`--checkpoint pretrained` with the same task. Playback loads the selected policy without
+training teachers or a behavior-cloning override. Terrain, backlash selection and
+observation-contract checks remain active.
 
 ## Training formulation
 
-VelStand retains native PPO followed by the actor-only two-teacher imitation pass.
-The Flat checkpoint above uses our walking initialization and anchor without the yaw remap
-used by the original walking expert. The standing teacher is unchanged. Training provenance,
-including the teacher hashes, is recorded in the checkpoint.
+VelStand trains with native RSL-RL PPO and per-rollout-step observation normalization.
+Training and playback do not download teacher weights or run an imitation pass. Without
+`--checkpoint`, training starts from randomly initialized actor and critic models:
 
-The actor has 61 observations and 14 HOME-relative actions; the privileged critic has 76 inputs.
-Normalization updates once per next rollout observation. Environment and runner counters
-start at zero for a new run. The retained training defaults resolve pinned teacher artifacts
-into a private cache and verify their hashes. Disabling `bc_cfg` is intended for playback;
-it does not reproduce the two-teacher training recipe.
+```bash
+uv run --locked isaaclab-demos run microduck train --rl_library rsl_rl --task IsaacMicroDuck-VelStand-Flat-MicroDuck \
+    --num_envs 4096 --max_iterations 6000 --seed 42
+```
+
+To initialize from a compatible local walking or VelStand checkpoint, explicitly select a
+warm start:
+
+```bash
+uv run --locked isaaclab-demos run microduck train --rl_library rsl_rl --task IsaacMicroDuck-VelStand-Flat-MicroDuck \
+    --checkpoint /absolute/path/walking-or-velstand.pt \
+    agent.algorithm.checkpoint_mode=warm_start
+```
+
+A warm start loads actor and critic weights, including their observation normalizers, with
+a fresh optimizer and zeroed iteration and curriculum counters. Loading a same-domain
+VelStand checkpoint with the default `checkpoint_mode=auto` restores its PPO optimizer,
+iteration and curriculum counter. Further training uses PPO only, including when loading
+a checkpoint originally trained with imitation. The existing checkpoint above does not
+validate the PPO-only training configuration.
 
 ## Physical and task details
 
