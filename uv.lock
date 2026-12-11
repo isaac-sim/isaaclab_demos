@@ -17,6 +17,7 @@ members = [
     "isaaclab-demos-cube-reorient",
     "isaaclab-demos-medical-pad",
     "isaaclab-demos-microduck",
+    "isaaclab-demos-raspberry-picking",
     "isaaclab-demos-rj45",
     "isaaclab-demos-robots",
     "isaaclab-demos-water-pouring",
@@ -192,6 +193,11 @@ requires-dist = [{ name = "isaaclab-neural", editable = "packages/neural" }]
 name = "isaaclab-demos-microduck"
 version = "0.1.0"
 source = { editable = "demos/microduck" }
+
+[[package]]
+name = "isaaclab-demos-raspberry-picking"
+version = "0.1.0"
+source = { editable = "demos/raspberry_picking" }
 
 [[package]]
 name = "isaaclab-demos-rj45"
