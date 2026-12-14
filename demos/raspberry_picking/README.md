@@ -86,6 +86,11 @@ uv run --locked isaaclab-demos run raspberry-picking --smoke --tissue_solver vbd
 
 The Newton visualizer displays the RTX scene camera in the live window.
 
+The camera pipelines rendering with one capture of image latency and orders image reads on the CUDA stream.
+MPM grid-status flags are copied to pinned host memory asynchronously and checked when ready; grid failures may
+therefore be reported on a later physics step. Reset, shutdown, debug checks, and `--smoke` still check them synchronously.
+Action-finiteness checks also run asynchronously on the GPU.
+
 The berries, container, dishes, and room are declared once in `cfg.scene.visuals`. The task publishes tissue-driven
 Gaussian buffers through `SceneDataProvider.register_gaussian_field()`. Isaac Lab's renderer handles scene updates.
 When configuring a Warp camera for this scene, set `enable_particles=False` and

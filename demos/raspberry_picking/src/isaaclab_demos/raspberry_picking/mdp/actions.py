@@ -32,8 +32,7 @@ class WorkspaceIKAction(DifferentialInverseKinematicsAction):
         return position[0].cpu().numpy(), orientation[0].cpu().numpy()
 
     def process_actions(self, actions):
-        if not torch.isfinite(actions).all():
-            raise ValueError("Nonfinite IK command")
+        torch._assert_async(torch.isfinite(actions).all(), "Nonfinite IK command")
         pos, _ = self._compute_frame_pose()
         limited = actions.clone()
         limited[:, :3] = (pos + actions[:, :3]).clamp(self._lower, self._upper) - pos
@@ -71,8 +70,7 @@ class GripperApertureAction(ActionTerm):
         return self._target
 
     def process_actions(self, actions):
-        if not torch.isfinite(actions).all():
-            raise ValueError("Nonfinite grasp command")
+        torch._assert_async(torch.isfinite(actions).all(), "Nonfinite grasp command")
         self._raw[:] = actions.clamp(-1, 1)
         self._target[:] = (self._raw + 1) * 0.02
 

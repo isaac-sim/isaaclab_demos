@@ -203,6 +203,9 @@ class SolverGraspMPM(SolverImplicitMPM):
         device = model.device
         count = model.particle_count
         self._damage_parameters = DamageParameters()
+        self._status_host = None
+        self._status_event = None
+        self._status_pending = False
         parameters = self._damage_parameters
         parameters.yielding_fraction = 0.9
         parameters.strain_rate_scale = 0.25
@@ -283,6 +286,12 @@ class SolverGraspMPM(SolverImplicitMPM):
         mpm_model.notify_collider_changed(body_mass)
 
     def reset(self, state, world_mask=None, flags=None):
+        # Reset is an explicit synchronization boundary. Finish any write into the
+        # pinned snapshot before reusing it, and discard the pre-reset status.
+        if self._status_pending:
+            wp.synchronize_event(self._status_event)
+            self.check_sparse_grid_rebuild_status()
+            self._status_pending = False
         super().reset(state, world_mask=world_mask, flags=flags)
         # Damage is part of the particles' history.
         for array in (self.history, self.damage, self.tear, self.dose):
@@ -294,6 +303,36 @@ class SolverGraspMPM(SolverImplicitMPM):
             outputs=[self.model.mpm.yield_stress, self.model.mpm.tensile_yield_ratio],
             device=self.model.device,
         )
+
+    def poll_sparse_grid_status(self) -> None:
+        """Check completed status snapshots without waiting for the current physics batch.
+
+        Newton accumulates failures until reset, so a busy snapshot can be polled
+        again later without losing failures from intervening steps. Error reporting
+        is delayed until the copy completes; debug and smoke checks remain blocking.
+        """
+        if not self.model.device.is_cuda:
+            self.check_sparse_grid_rebuild_status()
+            return
+        if self._grid_status is None:
+            return
+        if self._status_host is None:
+            self._status_host = wp.zeros(2, dtype=int, device="cpu", pinned=True)
+            self._status_event = wp.Event(self.model.device)
+        if self._status_pending:
+            if not self._status_event.is_complete:
+                return
+            self._status_pending = False
+            if np.any(self._status_host.numpy()):
+                # Preserve Newton's detailed exception on the failure path.
+                self.check_sparse_grid_rebuild_status()
+                raise RuntimeError("MPM sparse-grid rebuild failed in a completed physics batch")
+        with wp.ScopedDevice(self.model.device):
+            wp.copy(self._status_host, self._grid_status, dest_offset=0, count=1)
+            if self._grid_accumulated_status is not None:
+                wp.copy(self._status_host, self._grid_accumulated_status, dest_offset=1, count=1)
+            wp.record_event(self._status_event)
+        self._status_pending = True
 
     def step(self, state_in, state_out, control, contacts, dt):
         model = self.model
@@ -336,3 +375,9 @@ class GraspMPMSolver(MPMSolver):
 
     solver_class = SolverGraspMPM
     separate_worlds: bool = True
+
+    def check_step(self, debug: bool) -> None:
+        if debug:
+            super().check_step(debug)
+        else:
+            self.native.poll_sparse_grid_status()

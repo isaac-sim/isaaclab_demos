@@ -80,6 +80,8 @@ def _smoke_check(env) -> None:
     env.step(torch.zeros((env.num_envs, env.action_manager.total_action_dim), device=env.device))
     if env.sim.get_physics_step_count() <= physics_step:
         raise RuntimeError("The raspberry smoke check did not advance physics.")
+    # Live MPM status polling is asynchronous; smoke checks must surface failures now.
+    env.sim.backend_manager.backend.solver_ops.check_step(debug=True)
     fields = env.sim.get_scene_data_provider().get_gaussian_fields()
     if len(fields) != len(env.berries):
         raise RuntimeError("Expected one Gaussian field per raspberry.")
@@ -130,7 +132,15 @@ def main() -> None:
         from .rendering.camera import camera_view, place_camera
 
         env = BerryPickEnv(cfg=cfg)
-        resources.callback(env.close)
+
+        def close_env():
+            try:
+                # Surface the final asynchronous physics status even if there is no next frame.
+                env.sim.backend_manager.backend.solver_ops.check_step(debug=True)
+            finally:
+                env.close()
+
+        resources.callback(close_env)
         env.reset()
         if args.smoke:
             _smoke_check(env)
