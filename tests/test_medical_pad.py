@@ -12,7 +12,7 @@ from isaaclab_demos.medical_pad import TASK
 from isaaclab_demos.medical_pad.classifier import MedicalPadClassifier
 from isaaclab_demos.medical_pad.h2_action_codec import H2JointMappingCfg
 from isaaclab_demos.medical_pad.h2_robot import H2_JOINT_NAMES
-from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import ASSETS, CHUNK, IMAGE_SIZE
+from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import CHUNK, CLASSIFIER, IMAGE_SIZE
 from isaaclab_demos.medical_pad.stand_in import (
     StillWorldModel,
     stand_in_service,
@@ -56,9 +56,8 @@ def test_the_stand_in_service_returns_the_start_image_for_mapped_controls(tmp_pa
 
 
 def test_the_stand_in_classifier_loads_into_the_task_classifier(tmp_path):
-    config_file = str(ASSETS / "classifier.yaml")
-    checkpoint = write_stand_in_classifier(tmp_path / "classifier.pt", config_file)
-    classifier = MedicalPadClassifier(str(checkpoint), config_file, "cpu")
+    checkpoint = write_stand_in_classifier(tmp_path / "classifier.pt", CLASSIFIER["config_file"])
+    classifier = MedicalPadClassifier(str(checkpoint), CLASSIFIER["config_file"], "cpu")
     scores, probabilities = classifier.score_frames(torch.zeros(1, 2, 48, 64, 3, dtype=torch.uint8))
     assert scores.shape == (1, 2) and probabilities.shape == (1, 2, 5)
     assert torch.allclose(probabilities.sum(-1), torch.ones(1, 2))

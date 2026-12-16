@@ -70,7 +70,7 @@ def smoke(args: list[str], task_id: str = TASK) -> None:
     Args:
         args: Launcher arguments and Hydra overrides of the task.
     """
-    from .medical_pad_unfold_env_cfg import ASSETS, CHUNK
+    from .medical_pad_unfold_env_cfg import CHUNK, CLASSIFIER
     from .stand_in import stand_in_service, write_stand_in_classifier, write_stand_in_stats
 
     parser = argparse.ArgumentParser(description="Step the task through one chunk.")
@@ -83,7 +83,7 @@ def smoke(args: list[str], task_id: str = TASK) -> None:
         model_cfg = env_cfg.sim.physics.model_cfg
         model_cfg.endpoint = endpoint
         model_cfg.joint_mapping.global_stats_path = str(write_stand_in_stats(directory / "stats.json"))
-        checkpoint = write_stand_in_classifier(directory / "classifier.pt", str(ASSETS / "classifier.yaml"))
+        checkpoint = write_stand_in_classifier(directory / "classifier.pt", CLASSIFIER["config_file"])
         classifier_terms = [
             env_cfg.rewards.progress,
             env_cfg.terminations.success,
@@ -92,11 +92,7 @@ def smoke(args: list[str], task_id: str = TASK) -> None:
         if hasattr(env_cfg.observations, "metrics"):
             classifier_terms.append(env_cfg.observations.metrics.success)
         for term in classifier_terms:
-            term.params["classifier"] = {
-                **term.params["classifier"],
-                "checkpoint": str(checkpoint),
-                "config_file": str(ASSETS / "classifier.yaml"),
-            }
+            term.params["classifier"] = {**term.params["classifier"], "checkpoint": str(checkpoint)}
         stack.enter_context(launch_simulation(env_cfg, launcher_args))
         env = gym.make(task_id, cfg=env_cfg)
         stack.callback(env.close)

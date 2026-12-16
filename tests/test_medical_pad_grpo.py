@@ -59,7 +59,9 @@ def test_grpo_config_groups_starts_and_uses_sixteen_frame_policy_chunks():
     assert evaluation.sim.physics.envs_per_reset_record == 1 and evaluation.sim.physics.split == "validation"
 
 
-def test_grpo_has_no_distributed_task_policy_default():
+def test_grpo_policy_path_is_explicit_and_shared():
     cfg = OmegaConf.load(Path(agents.__file__).parent / "medical_pad_grpo.yaml")
-    OmegaConf.resolve(cfg)
     assert cfg.actor.model.model_path is None
+    assert cfg.rollout.model.model_path is None
+    cfg.rollout.model.model_path = "/test/policy"
+    assert cfg.actor.model.model_path == "/test/policy"

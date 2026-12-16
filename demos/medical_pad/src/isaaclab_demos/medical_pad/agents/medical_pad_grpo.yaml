@@ -209,7 +209,7 @@ actor:
       value_vlm_mode: mean_token
       padding_value: 570
     num_steps: 4
-    model_path: null
+    model_path: ${rollout.model.model_path}
   fsdp_config:
     strategy: fsdp
     sharding_strategy: full_shard
@@ -263,4 +263,5 @@ rollout:
     top_p: 1.0
     repetition_penalty: 1.0
   # Isaac Lab merges actor.model into this mapping before RLinf validation.
-  model: {}
+  model:
+    model_path: null
