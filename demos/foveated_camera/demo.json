@@ -1,0 +1,8 @@
+{
+  "isaaclab_commit": "feeca5b220ec902a73260d88156055fb2bea1566",
+  "title": "MicroDuck search and pursuit with a foveated camera",
+  "description": "A MicroDuck biped is told which household object to reach. It decides where to walk and where to look through a foveated camera on its head.",
+  "tags": ["biped", "foveated-camera", "microduck", "newton", "reinforcement-learning"],
+  "extras": ["fovi", "rsl-rl"],
+  "launch_args": ["--smoke"]
+}

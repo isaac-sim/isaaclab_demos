@@ -1,0 +1,34 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-foveated-camera"
+version = "0.1.0"
+description = "Foveated-camera tasks: a robot sees through a foveated camera and decides where to look as well as how to move"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab, RSL-RL, the foveated camera and the fovi library come from the demo's pinned runtime, through the extras
+# in demo.json. The fovi library's models refuse to import without accelerate and timm, which Isaac Lab's fovi extra
+# leaves out, so the demo brings the two. Both depend on PyTorch. The launcher resolves what is listed here on top of
+# the pinned runtime and keeps the versions it finds there, except PyTorch's, whose build is not on PyPI. So PyTorch
+# is pinned to the versions Isaac Lab locks at the commit in demo.json, from the same index: change the two together.
+# tests/test_runtime.py fails if they drift apart.
+dependencies = ["accelerate", "timm", "torch==2.11.0", "torchvision==0.26.0"]
+
+[project.entry-points."isaaclab.tasks"]
+foveated_camera = "isaaclab_demos.foveated_camera"
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+
+[tool.uv.build-backend]
+module-name = "isaaclab_demos.foveated_camera"

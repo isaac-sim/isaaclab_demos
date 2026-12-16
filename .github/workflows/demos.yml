@@ -55,8 +55,8 @@ jobs:
         run: uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
       - name: Check MicroDuck task registration and presets on CPU
         run: uv run --locked python tools/run_tests.py microduck demos/microduck/tests
-      - name: Check active-vision task registration on CPU
-        run: uv run --locked python tools/run_tests.py active-vision demos/active_vision/tests
+      - name: Check foveated-camera task registration on CPU
+        run: uv run --locked python tools/run_tests.py foveated-camera demos/foveated_camera/tests
 
   startup:
     needs: package
