@@ -7,19 +7,52 @@ is an ordinary manager-based task on the [neural backend](../../packages/neural/
 
 ![Start frame of a validation episode](src/isaaclab_demos/medical_pad/assets/validation_initial.png)
 
-Follow the steps in order: steps 1 to 4 set up the world model and start its server, and steps 5 to 7 replay recorded
-controls, train and play. Each of those needs the server running.
+## Checkpoint availability
 
-The demo is Linux only and needs an NVIDIA GPU. With two environments, the world-model server used about 35 GB of GPU
-memory and Isaac Lab about 1 GB more. Window mode, the default, generates the environments one after the other, about
-3 s per environment per chunk of 16 steps, so start with a few environments and iterations. It also needs about
-55 GB of disk: 33 GB for the checkpoints (world model 29 GB, Wan2.2 VAE 2.7 GB, classifier and text tokenizer under
-50 MB), 13 GB for the Framework environment, and 8.5 GB for the Isaac Lab environment with the `importers` extra.
+The following pretrained medical-pad checkpoints are **not released or available for download**:
 
-The world model and the reward classifier come from the Hugging Face repository `nvidia/s2r_models_dev`, which is
-private for now; step 3 logs in to download them. The text tokenizer (`Qwen/Qwen3-VL-8B-Instruct`) and the video
-tokenizer (`Wan-AI/Wan2.2-TI2V-5B`) are public. `src/isaaclab_demos/medical_pad/assets/artifacts.json` lists each
-file with its repository and revision.
+- `Cosmos3-Nano_Medical_Pad_40k`: the task-specific world model.
+- `ResNet18_Medical_Pad_Reward`: the task-specific reward classifier.
+- `GR00T-N1.7-3B_Medical_Pad`: the task-specific policy.
+
+For best task performance, use a world model and reward classifier fine-tuned for medical-pad unfolding, and a
+policy trained for this task. The reference checkpoints above cannot be supplied with this example, so the released
+code alone does not reproduce the demonstrated results. The current example trains and plays an RSL-RL PPO policy;
+it does not load the GR00T checkpoint or include a GR00T policy-server integration.
+
+## Minimal run without pretrained checkpoints
+
+On Linux with an NVIDIA GPU and a CUDA 13-compatible driver, install Git and
+[uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
+```bash
+git clone https://github.com/isaac-sim/isaaclab_demos.git
+cd isaaclab_demos
+HEADLESS=1 uv run --locked isaaclab-demos run medical-pad --smoke
+```
+
+The launcher installs the pinned Isaac Lab environment on the first run. This startup check steps the task through
+one chunk using stand-ins for Cosmos3, the reward classifier and action statistics. It needs no model downloads,
+Cosmos Framework checkout or running server. It checks task wiring and finite observations and rewards; it does not
+simulate learned cloth dynamics, train a useful policy or reproduce the preview.
+
+## Full workflow with user-supplied checkpoints
+
+Continue only if you already have compatible medical-pad world-model and reward-classifier weights, or have trained
+your own. Public base models are not validated replacements for these task-specific weights. Training those models
+is outside this example's instructions. The bundled `assets/artifacts.json` records the reference export's file
+layout and provenance, including private sources; it is not a public download catalog. Do not use the preparation
+script's `--download` option as a public setup path.
+
+Follow steps 1 to 4 to set up the world model and start its server, then steps 5 to 7 to replay recorded controls,
+train and play. Each of those needs the server running. Replay requires the world model and its tokenizers;
+training and playing also require the reward classifier. Playing uses a PPO checkpoint you produce in step 6.
+
+The full workflow is Linux only and needs an NVIDIA GPU. With two environments, the world-model server used about
+35 GB of GPU memory and Isaac Lab about 1 GB more. Window mode, the default, generates the environments one after
+the other, about 3 s per environment per chunk of 16 steps, so start with a few environments and iterations. The
+reference setup used about 55 GB of disk: 33 GB for model files, 13 GB for the Framework environment, and 8.5 GB for
+the Isaac Lab environment with the `importers` extra. These measurements apply to the reference setup.
 
 The robot is a URDF, so every run installs Isaac Lab's `importers` extra, which `demo.json` names. The robot description ships with the [Unitree H2](licenses/unitree-h2-license.txt) and [Sharpa Wave](licenses/sharpa-wave-license.txt) notices.
 
@@ -44,7 +77,7 @@ git clone https://github.com/NVIDIA/cosmos-framework.git "$COSMOS_FRAMEWORK_ROOT
 git -C "$COSMOS_FRAMEWORK_ROOT" checkout 3a84cd3b67f60520f523e184fa7b82011bc75cb4
 ```
 
-## 3. Install the server and download the checkpoints
+## 3. Install the server and prepare local checkpoints
 
 The Framework commands run uv 0.11.29 through `uvx`, which this Framework commit needs. Create the Framework
 environment and install this repository's Cosmos server, with the neural bridge, into it:
@@ -58,25 +91,31 @@ uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/
 Keep `--no-sync` on later Framework commands, so the separately installed server stays; after another `uv sync`,
 repeat the install.
 
-While `nvidia/s2r_models_dev` is private, log in once with a Hugging Face token that can read it; ask the Isaac Lab
-team for access if you do not have it:
+Place your compatible model files under `.pretrained_checkpoints/medical_pad_unfold/` in the demos repository:
 
-```bash
-uvx --from uv==0.11.29 uv run --no-sync hf auth login
-```
+- `world_model/`: the Framework-compatible export, including `config.json`, the safetensors index and model shards.
+- `classifier/reward_model.pt`: a classifier matching `assets/classifier.yaml`, with five classes ordered from
+  worst to best (rewards -2 to 2).
+- `tokenizer/`: `merges.txt`, `vocab.json` and `tokenizer_config.json` for `Qwen/Qwen3-VL-8B-Instruct`.
+- `vae/Wan2.2_VAE.pth`: the video tokenizer from `Wan-AI/Wan2.2-TI2V-5B`.
 
-Then download the files of `artifacts.json` into `.pretrained_checkpoints/medical_pad_unfold`. The script also points
-the world model's saved configuration at the local tokenizers and copies the Framework's action statistics, which the
-task's joint mapping reads:
+The tokenizers are public; their pinned revisions and filenames are in `assets/artifacts.json`. The preparation
+script expects every filename listed in that manifest, including the reference world's seven model shards. If your
+export uses a different layout, adapt the manifest and configuration to it first. The world model must support the
+H2 action mapping, reset images and prompts described below.
+
+Check the local files and prepare the saved configuration **without `--download`**:
 
 ```bash
 cd "$ISAACLAB_DEMOS_ROOT"
 uvx --from uv==0.11.29 uv run --project "$COSMOS_FRAMEWORK_ROOT" --no-sync \
-  python demos/medical_pad/prepare_medical_pad.py --download
+  python demos/medical_pad/prepare_medical_pad.py
 ```
 
-Without `--download`, it only checks that the files are there; it does not verify their checksums. The task reads the checkpoints relative to the repository root, so run
-every later command from there as well.
+The script checks file presence, not checksums or model compatibility. It points the saved configuration at the local
+tokenizers and copies the Framework's action statistics, which the task's joint mapping reads. If files are missing,
+supply them locally; the script's generic suggestion to use `--download` does not make the unreleased checkpoints
+available. The task reads checkpoints relative to the repository root, so run every later command from there.
 
 ## 4. Start the world-model server in terminal 1
 
