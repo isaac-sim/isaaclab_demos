@@ -8,20 +8,17 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import threading
-from collections.abc import Callable
 from contextlib import closing
 from dataclasses import MISSING
 from itertools import count
-from typing import Any
 
 import torch
 import warp as wp
 from isaaclab_cosmos_transfer import CosmosTransferClient as CosmosModel
 from isaaclab_cosmos_transfer import CosmosTransferClientCfg as CosmosModelCfg
 from isaaclab_cosmos_transfer import CosmosTransferProcessor, CosmosTransferProcessorCfg
-from isaaclab_cosmos_transfer.cosmos_transfer_client import service_endpoints, split_views
+from isaaclab_cosmos_transfer.cosmos_transfer_client import _CameraGroup, service_endpoints, split_views
 from isaaclab_cosmos_transfer.prompt_files import read_prompt_files
 from isaaclab_neural_bridge.protocol import SEED_LIMIT
 
@@ -145,13 +142,6 @@ class TrocarCosmosModel:
         self._cfg = cfg
         self._closed = False
         self._grid_streams = set()
-        worker = "RLINF_CONFIG_FILE" in os.environ and "WORKER_NAME" in os.environ
-        if cfg.generation_mode == "single_frame" and worker and int(os.environ["WORLD_SIZE"]) > 1:
-            endpoints = service_endpoints(cfg.endpoint)
-            rank = int(os.environ["RANK"])
-            if len(endpoints) < int(os.environ["WORLD_SIZE"]):
-                raise ValueError("Provide a distinct Cosmos endpoint for every RLinf environment worker.")
-            self._cfg = self._cfg.replace(endpoint=endpoints[rank])
         if type(cfg.max_batch_chunk) is not int or cfg.max_batch_chunk < 1:
             raise ValueError("Trocar max_batch_chunk must be a positive integer.")
         if cfg.prompt_files:
@@ -268,6 +258,7 @@ class _GridBatches:
                         transport=self._cfg.transport,
                         timeout=self._cfg.timeout,
                     )
+                    # A service has one owner: release each bounded batch before the next batch or residency hook.
                     with closing(CosmosModel(settings)) as client:
                         stream = client.open_stream(len(rows), tuple(image_seeds[row] for row in rows))
                         generated = stream.step([controls[row] for row in rows], (), ())
@@ -279,174 +270,6 @@ class _GridBatches:
                 self.close()
                 raise
 
-
-def _scene_cameras():
-    sim = SimulationContext.instance()
-    return sim.get_scene_data_provider().get_camera_sensors() if sim is not None else {}
-
-
-class _CameraGroup:
-    """Cameras that share one session; every capture generates all their environments as one batch.
-
-    Each camera's processor queues its own controls and steps its :class:`_CameraStream` once its chunk is complete.
-    The camera that adds the last chunk of a capture runs the batched step, and every camera gets its own views of
-    it. A camera that steps before the others reads their data, which renders them and runs their processors, unless
-    they were already rendered for this capture, as an eager scene update renders every camera before running any
-    processor: their processors then add their chunks next, and the last one publishes the earlier cameras' images.
-    All cameras thus publish images of the same capture, so they must capture at the same steps. A camera whose
-    images are published later must have its Cosmos processor last, since its own later processors already ran. A
-    failure closes the session for every camera.
-    """
-
-    def __init__(self, model: CosmosModel, cameras: tuple[str, ...]):
-        self._model = model
-        self._cameras = cameras
-        self._num_views: int | None = None
-        self._streams: list[_CameraStream | None] = [None] * len(cameras)
-        self._session = None
-        self._chunks: dict[int, tuple[list[torch.Tensor], tuple[int, ...], tuple[int, ...]]] = {}
-        self._images: dict[int, list[torch.Tensor]] | None = None
-        # Cameras that stepped before the cameras rendered with them added their chunks; they get their images later.
-        self._waiting: set[int] = set()
-        self._closed = False
-
-    def join(self, num_views: int, seeds: tuple[int, ...]) -> _CameraStream:
-        """Return a camera's stream into the shared session; its camera binds it later."""
-        if self._num_views is None:
-            self._num_views = num_views
-        elif num_views != self._num_views:
-            raise ValueError("Cameras sharing a Cosmos session need the same number of environments.")
-        return _CameraStream(self, seeds)
-
-    def bind(self, stream: _CameraStream, name: str) -> None:
-        """Assign ``stream`` the views of the scene camera ``name``."""
-        if name not in self._cameras:
-            raise ValueError(
-                f"Camera {name!r} is not one of the cameras sharing this Cosmos session {list(self._cameras)}."
-            )
-        index = self._cameras.index(name)
-        if self._streams[index] not in (None, stream):
-            raise ValueError(f"Camera {name!r} already joined its Cosmos session.")
-        self._streams[index] = stream
-        stream.index = index
-
-    def step(
-        self, stream: _CameraStream, controls: list[torch.Tensor], reset_rows: tuple[int, ...], seeds: tuple[int, ...]
-    ) -> list[torch.Tensor] | None:
-        """Add a camera's chunk and return this camera's images, or None if they are published later.
-
-        Cameras that have not added their chunk are updated by reading their data, unless they were rendered with
-        this camera; this camera then waits, and the camera adding the last chunk publishes its images.
-        """
-        if self._closed:
-            raise RuntimeError("The Cosmos session shared by these cameras is closed or failed.")
-        if stream.index is None:
-            raise RuntimeError("A camera sharing a Cosmos session must be bound to its camera before it steps.")
-        if stream.index in self._chunks:
-            raise RuntimeError("A camera stepped twice before every camera of its Cosmos session added its chunk.")
-        self._chunks[stream.index] = (controls, reset_rows, seeds)
-        try:
-            cameras = _scene_cameras()
-            if self._session is None:
-                periods = {name: cameras[name].cfg.update_period for name in self._cameras if name in cameras}
-                if len(set(periods.values())) > 1:
-                    raise ValueError(f"Cameras sharing a Cosmos session need the same update period, got {periods}.")
-            for index, name in enumerate(self._cameras):
-                if self._images is not None or index in self._chunks:
-                    continue
-                camera = cameras.get(name)
-                if camera is None:
-                    raise ValueError(f"Scene camera {name!r} of the Cosmos session does not exist.")
-                if stream.publish is not None and self._rendered_together(cameras, stream.index, camera):
-                    # Its processors add its chunk after this camera's; reading its data would render it again.
-                    continue
-                # Reading the camera's data updates it; its processor then adds the camera's chunk to this one.
-                _ = camera.data
-                if self._images is None and index not in self._chunks:
-                    raise RuntimeError(
-                        f"Camera {name!r} did not capture with the other cameras of its Cosmos session; cameras "
-                        "sharing a session need the same update period, and each must be read every capture."
-                    )
-            if self._images is None:
-                if len(self._chunks) < len(self._cameras):
-                    name = self._cameras[stream.index]
-                    if getattr(cameras[name].cfg.tensor_processors[-1], "camera", None) != name:
-                        raise ValueError(
-                            f"Camera {name!r} runs tensor processors after its Cosmos processor, but its images are "
-                            "published when a later camera of the capture generates. Put the Cosmos processor last "
-                            "or use lazy sensor updates (scene.lazy_sensor_update=True)."
-                        )
-                    # This camera's processor reuses its control queue before the session generates.
-                    self._chunks[stream.index] = ([chunk.clone() for chunk in controls], reset_rows, seeds)
-                    self._waiting.add(stream.index)
-                    return None
-                self._images = self._generate()
-                for index in sorted(self._waiting):
-                    self._streams[index].publish(self._images.pop(index))
-                self._waiting.clear()
-            images = self._images.pop(stream.index)
-            if not self._images:
-                self._images = None
-                self._chunks.clear()
-            return images
-        except Exception:
-            self.close()
-            raise
-
-    def _rendered_together(self, cameras: dict[str, Any], index: int, camera: Any) -> bool:
-        """Whether ``camera`` was already rendered for the capture camera ``index`` is processing.
-
-        Preparing a capture advances a camera's frame counters, so cameras rendered for the same capture have equal
-        counters. This reads them on the host, once per chunk, where the session's generation waits anyway.
-        """
-        import torch
-
-        own = cameras.get(self._cameras[index])
-        return own is not None and torch.equal(own.frame.torch, camera.frame.torch)
-
-    def close(self) -> None:
-        """Close the shared session; every camera's stream then fails. Repeated calls are safe."""
-        self._closed = True
-        for stream in self._streams:
-            if stream is not None:
-                stream.publish = None
-        self._streams.clear()
-        self._chunks.clear()
-        self._images = None
-        self._waiting.clear()
-        if self._session is not None:
-            self._session.close()
-
-
-class _CameraStream:
-    """One camera's stream into the session it shares with other cameras; see :class:`_CameraGroup`."""
-
-    def __init__(self, group: _CameraGroup, seeds: tuple[int, ...]):
-        self._group = group
-        self.seeds = seeds
-        self.index: int | None = None
-        self.publish: Callable[[list[torch.Tensor]], None] | None = None
-
-    def bind(self, camera: str, publish: Callable[[list[torch.Tensor]], None] | None = None) -> None:
-        """Take the views of the scene camera ``camera``, whose processor owns this stream.
-
-        Args:
-            camera: Name of the scene camera.
-            publish: Called with this camera's images when the session generates them after :meth:`step` returned
-                None. Without it, a step always reads the other cameras' data.
-        """
-        self._group.bind(self, camera)
-        self.publish = publish
-
-    def step(
-        self, controls: list[torch.Tensor], reset_rows: tuple[int, ...], seeds: tuple[int, ...]
-    ) -> list[torch.Tensor] | None:
-        """Generate this camera's views with the other cameras of its session; see :meth:`_CameraGroup.step`."""
-        return self._group.step(self, controls, reset_rows, seeds)
-
-    def close(self) -> None:
-        """Close the shared session. Repeated calls are safe."""
-        self._group.close()
 
 
 class _GridCameraGroup(_CameraGroup):
@@ -463,6 +286,9 @@ class _GridCameraGroup(_CameraGroup):
 
     def close(self) -> None:
         """Release the camera callbacks and their GPU buffers when the grid closes."""
+        for stream in self._streams:
+            if stream is not None:
+                stream.publish = None
         super().close()
         self.processors.clear()
         self._streams.clear()

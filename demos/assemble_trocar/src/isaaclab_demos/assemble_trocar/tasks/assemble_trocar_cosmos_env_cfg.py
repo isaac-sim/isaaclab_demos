@@ -48,24 +48,24 @@ def _trocar_depth_to_control(
     """Use per-image quantiles for robust depth mapping, or the native metric mapping with ``quantiles=None``.
 
     Camera controls are NHWC uint8; statistics use only finite positive depths in each image. No image is
-    copied to the host. Quantile selection has a per-image synchronization cost, unlike fixed metric bounds.
+    copied to the host; all image statistics are computed as one batch.
     """
     if quantiles is None:
         return depth_to_control(data, near=near, far=far)
     if len(quantiles) != 2 or not all(math.isfinite(q) for q in quantiles) or not 0 <= quantiles[0] < quantiles[1] <= 1:
         raise ValueError("Depth quantiles must satisfy 0 <= lower < upper <= 1.")
-    controls = torch.zeros((*data.shape[:-1], 3), dtype=torch.uint8, device=data.device)
-    for index, image in enumerate(data[..., 0].float()):
-        valid = torch.isfinite(image) & (image > 0)
-        if not valid.any():
-            continue
-        values = image[valid]
-        lower, upper = torch.quantile(values, torch.tensor(quantiles, device=image.device, dtype=image.dtype)).unbind()
-        if upper <= lower + 1e-8:
-            lower, upper = values.min(), values.max()
-        pixels = torch.where(valid, 1 - (image - lower) / (upper - lower).clamp_min(1e-8), 0)
-        controls[index] = pixels.clamp(0, 1).mul(255).round().to(torch.uint8).unsqueeze(-1)
-    return controls
+    depth = data[..., 0].float()
+    valid = torch.isfinite(depth) & (depth > 0)
+    flattened = depth.masked_fill(~valid, float("nan")).flatten(1)
+    bounds = torch.nanquantile(flattened, depth.new_tensor(quantiles), dim=1)
+    lower, upper = bounds.unbind()
+    degenerate = upper <= lower + 1e-8
+    lower = torch.where(degenerate, depth.masked_fill(~valid, float("inf")).flatten(1).amin(1), lower)
+    upper = torch.where(degenerate, depth.masked_fill(~valid, -float("inf")).flatten(1).amax(1), upper)
+    lower, upper = lower[:, None, None], upper[:, None, None]
+    pixels = torch.where(valid, 1 - (depth - lower) / (upper - lower).clamp_min(1e-8), 0)
+    return pixels.clamp(0, 1).mul(255).round().to(torch.uint8).unsqueeze(-1).expand(*depth.shape, 3).contiguous()
+
 
 
 class TrocarDepthControlProcessor(DepthControlProcessor):

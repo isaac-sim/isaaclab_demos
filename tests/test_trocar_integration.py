@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import torch
+from isaaclab_cosmos_transfer import cosmos_transfer_client as shared_client
 from test_cosmos import LazyCamera as _LazyCamera
 from test_cosmos import TransportStream, _controls, _proxy
 
@@ -227,15 +228,9 @@ def test_trocar_rlinf_pages_services_between_rollout_and_update(cosmos_services,
     runner = SimpleNamespace(cfg=cfg, env=env, actor=actor)
     with context(runner, overrides), ExitStack() as cleanup:
         assert active() == [False, False]
-        with monkeypatch.context() as proc:
-            for key, value in {
-                "RLINF_CONFIG_FILE": "cfg.yaml",
-                "WORKER_NAME": "env-1",
-                "RANK": "1",
-                "WORLD_SIZE": "2",
-            }.items():
-                proc.setenv(key, value)
-            client = instantiate(parse_env_cfg(task, overrides=overrides).cosmos)
+        # A worker receives its explicit endpoint through configuration, without RLinf environment variables.
+        worker_overrides = [f"env.cosmos.endpoint={cosmos_services[1].endpoint}"]
+        client = instantiate(parse_env_cfg(task, overrides=worker_overrides).cosmos)
         cleanup.callback(client.close)
         stream = client.open_stream(1, (7,))
         stream.step([_controls()], (), ())  # A worker's warmup can capture before the first rollout.
@@ -274,7 +269,7 @@ def test_single_frame_grid_sends_one_canvas_per_environment_and_preserves_foregr
     model = sim.get_or_create_backend(cfg)
     monkeypatch.setattr(TransportStream, "echo", True)
     cameras = {name: LazyCamera(cfg, name, 10 * i) for i, name in enumerate(names, 1)}
-    monkeypatch.setattr(grid, "_scene_cameras", lambda: cameras)
+    monkeypatch.setattr(shared_client, "_scene_cameras", lambda: cameras)
 
     def capture(first):
         if capture_mode == "eager":
@@ -337,7 +332,7 @@ def test_trocar_grid_uses_policy_steps_after_full_and_partial_resets(cosmos_serv
     env._is_closed = True
     env.cfg, env.sim, env.scene = SimpleNamespace(cosmos=cfg), sim, SimpleNamespace(num_envs=2)
     cameras = {name: LazyCamera(cfg, name, 10) for name in grid.TROCAR_COSMOS_CAMERAS}
-    monkeypatch.setattr(grid, "_scene_cameras", lambda: cameras)
+    monkeypatch.setattr(shared_client, "_scene_cameras", lambda: cameras)
     for name, camera in cameras.items():
         camera.processor_cfg = grid.TrocarGridProcessorCfg(backend=cfg, camera=name)
         camera.cfg.tensor_processors = [camera.processor_cfg]
@@ -358,3 +353,27 @@ def test_trocar_grid_uses_policy_steps_after_full_and_partial_resets(cosmos_serv
                 assert all(camera.output[0, 1, 0, 0].item() == expected for camera in cameras.values())
     finally:
         model.close()
+
+
+@pytest.mark.parametrize("quantiles", [(0.02, 0.85), (0.25, 0.75)])
+def test_batched_depth_quantiles_handle_invalid_and_constant_images(quantiles):
+    from isaaclab_demos.assemble_trocar.tasks.assemble_trocar_cosmos_env_cfg import _trocar_depth_to_control
+
+    depth = torch.tensor([
+        [[1., 2.], [3., 4.]],
+        [[float("nan"), 0.], [float("inf"), -1.]],
+        [[2., 2.], [2., 2.]],
+        [[1., float("nan")], [0., 4.]],
+    ]).unsqueeze(-1)
+    actual = _trocar_depth_to_control(depth, quantiles)
+    expected = torch.zeros_like(actual)
+    for row, image in enumerate(depth[..., 0]):
+        valid = torch.isfinite(image) & (image > 0)
+        if not valid.any():
+            continue
+        lo, hi = torch.quantile(image[valid], image.new_tensor(quantiles))
+        if hi <= lo + 1e-8:
+            lo, hi = image[valid].min(), image[valid].max()
+        pixels = torch.where(valid, 1 - (image - lo) / (hi - lo).clamp_min(1e-8), 0)
+        expected[row] = pixels.clamp(0, 1).mul(255).round().to(torch.uint8).unsqueeze(-1)
+    assert torch.equal(actual, expected)

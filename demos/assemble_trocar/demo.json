@@ -1,7 +1,9 @@
 {
   "isaaclab_commit": "81f25d3a2d61aa3076c7f1dc4e0aea7628e5f3a6",
   "title": "G1 trocar assembly with Cosmos Transfer",
-  "description": "Trocar assembly with Cosmos Transfer camera augmentation, preview and random-action runs.",
+  "description": "G1 trocar assembly with a shared three-camera Cosmos depth grid and preserved simulated foreground.",
+  "poster": "poster.jpg",
+  "video": "preview.mp4",
   "tags": [
     "g1",
     "gr00t",
