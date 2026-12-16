@@ -66,7 +66,7 @@ def main() -> None:
                 raise SystemExit("Use RSL-RL for --reference training, or --smoke to check the GR00T task without weights.")
             from .stand_in import reference_overrides
 
-            print("Reference mode: stationary frames and a random reward model; results are not task performance.")
+            print("Reference mode: stationary frames and random reward weights.")
             args += stack.enter_context(reference_overrides())
         raise SystemExit(run([*defaults, *args]))
 
