@@ -11,8 +11,7 @@ The arguments go to Isaac Lab's RSL-RL training of the task:
 
     uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 
-Use ``--reference`` to run without task-specific checkpoints, with stationary frames and a random reward model.
-For learned dynamics, provide compatible local weights and start a world-model server. Start the arguments
+Provide compatible local weights and start a world-model server. Start the arguments
 with ``play`` to play a trained policy instead, for example
 ``play --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt``, or with ``replay`` to replay recorded
 controls through the server into a video (``replay --help``). ``--smoke`` steps the task through one chunk with a
@@ -29,23 +28,19 @@ from pathlib import Path
 
 import gymnasium as gym
 from isaaclab.app import add_launcher_args, launch_simulation
-from isaaclab_rl.entrypoints import run_play_cli, run_train_cli
+from isaaclab_rl.entrypoints import run_play_cli, run_random_agent_cli, run_train_cli
 from isaaclab_tasks.utils import parse_env_cfg, setup_preset_cli
 
 from . import TASK
 
 
 def main() -> None:
-    """Train, play or replay, or run the startup check."""
+    """Train, play, run random actions or replay, or run the startup check."""
     args = sys.argv[1:]
-    reference = "--reference" in args
-    args = [arg for arg in args if arg != "--reference"]
     if "--smoke" in args:
         smoke([arg for arg in args if arg != "--smoke"])
         return
     if args[:1] == ["replay"]:
-        if reference:
-            raise SystemExit("Use --reference for training or playback; replay requires your world-model service.")
         from .replay import main as replay
 
         replay(args[1:])
@@ -53,14 +48,10 @@ def main() -> None:
     run = run_train_cli
     if args[:1] == ["play"]:
         run, args = run_play_cli, args[1:]
-    with ExitStack() as stack:
-        if reference:
-            from .stand_in import reference_overrides
-
-            print("Reference mode: stationary frames and random reward weights.")
-            # Apply these after user overrides: reference mode must not load task-specific checkpoints.
-            args += stack.enter_context(reference_overrides())
-        raise SystemExit(run(["--rl_library", "rsl_rl", "--task", TASK, *args]))
+    elif args[:1] == ["random"]:
+        run, args = run_random_agent_cli, args[1:]
+        raise SystemExit(run(["--task", TASK, *args]))
+    raise SystemExit(run(["--rl_library", "rsl_rl", "--task", TASK, *args]))
 
 
 def smoke(args: list[str]) -> None:

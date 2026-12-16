@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Checkpoint-free reference components for the demo's ``--smoke`` and ``--reference`` modes.
+"""Local stand-ins for the demo's ``--smoke`` check.
 
 The world model is served in the demo's own process and returns each environment's start image as its frames, so
 the Cosmos3 client, the neural bridge, the joint mapping, the camera and the classifier run as they do with Cosmos3,
@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import json
 import socket
-import tempfile
 import threading
 import time
 from collections.abc import Iterator
@@ -129,28 +128,3 @@ def write_stand_in_classifier(path: Path, config_file: str) -> Path:
     )
     torch.save(network.state_dict(), path)
     return path
-
-
-@contextmanager
-def reference_overrides() -> Iterator[list[str]]:
-    """Keep a stationary-frame service and random reward weights alive for one reference run.
-
-    These components validate execution and training interfaces; they do not predict dynamics or measure progress.
-    Temporary paths must remain available until the runner and its environment have closed.
-    """
-    from .medical_pad_unfold_env_cfg import ASSETS
-
-    with tempfile.TemporaryDirectory(prefix="medical-pad-reference-") as directory, stand_in_service() as (endpoint, _):
-        directory = Path(directory)
-        with torch.random.fork_rng(devices=[]):
-            torch.manual_seed(0)
-            classifier = write_stand_in_classifier(directory / "classifier.pt", str(ASSETS / "classifier.yaml"))
-        stats = write_stand_in_stats(directory / "stats.json")
-        overrides = [
-            f"env.sim.physics.model_cfg.endpoint={endpoint}",
-            f"env.sim.physics.model_cfg.joint_mapping.global_stats_path={stats}",
-        ]
-        for term in ("rewards.progress", "terminations.success", "terminations.failure"):
-            overrides.append(f"env.{term}.params.classifier.checkpoint={classifier}")
-            overrides.append(f"env.{term}.params.classifier.config_file={ASSETS / 'classifier.yaml'}")
-        yield overrides

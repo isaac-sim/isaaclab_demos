@@ -1,7 +1,7 @@
 {
   "isaaclab_commit": "5c40dd797baac01eb0dd3d0022eea6873db852d3",
   "title": "H2 medical-pad unfolding in a world model",
-  "description": "Run reference training or connect a Cosmos3 world-model service for the medical-pad task.",
+  "description": "Run medical-pad unfolding with a Cosmos3 world model and an image-based reward.",
   "poster": "poster.jpg",
   "video": "preview.mp4",
   "tags": [
@@ -17,10 +17,8 @@
     "importers"
   ],
   "launch_args": [
-    "--reference",
+    "random",
     "--num_envs",
-    "2",
-    "--max_iterations",
-    "3"
+    "1"
   ]
 }
