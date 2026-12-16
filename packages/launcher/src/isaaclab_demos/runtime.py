@@ -16,7 +16,7 @@ from .lab_checkout import checkout
 def launch(demo: Demo, extras: list[str], args: list[str]) -> Never:
     """Replace the catalog process with uv running the demo at its pinned Lab revision.
 
-    The demo's folder and the workspace packages it depends on are installed, editable, on top of the pinned
+    The demo's folder and the shared packages it depends on are installed, editable, on top of the pinned
     environment; every other import comes from that environment. The Isaac Lab extras the demo's manifest names are
     installed with the ones given.
     """

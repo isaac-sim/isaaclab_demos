@@ -14,7 +14,7 @@ authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = ["isaaclab-demos-robots"]
 
 [tool.uv.sources]
-isaaclab-demos-robots = { workspace = true }
+isaaclab-demos-robots = { path = "../../packages/robots", editable = true }
 
 [tool.uv.build-backend]
 module-name = "isaaclab_demos.rj45"

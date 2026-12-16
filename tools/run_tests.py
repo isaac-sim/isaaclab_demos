@@ -5,7 +5,7 @@
 
 """Run the tests with pytest in the Isaac Lab environment a demo pins, with Isaac Lab's ``test`` extra.
 
-Every demo and package of the workspace is installed on top, editable, as the launcher installs a demo.
+Every demo and shared package of the checkout is installed on top, editable, as the launcher installs a demo.
 
 uv run --locked python tools/run_tests.py cube-reorient [pytest arguments]
 """

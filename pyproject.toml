@@ -10,7 +10,7 @@ dependencies = ["isaaclab-demos"]
 package = false
 
 [tool.uv.workspace]
-members = ["demos/*", "packages/*"]
+members = ["packages/*"]
 
 [tool.uv.sources]
 isaaclab-demos = { workspace = true }

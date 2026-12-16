@@ -16,7 +16,7 @@ authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = ["isaaclab-neural"]
 
 [tool.uv.sources]
-isaaclab-neural = { workspace = true }
+isaaclab-neural = { path = "../../packages/neural", editable = true }
 
 [tool.uv.build-backend]
 module-name = "isaaclab_demos.medical_pad"

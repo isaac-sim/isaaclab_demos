@@ -15,7 +15,7 @@ authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = ["isaaclab-cosmos-transfer"]
 
 [tool.uv.sources]
-isaaclab-cosmos-transfer = { workspace = true }
+isaaclab-cosmos-transfer = { path = "../../packages/cosmos_transfer", editable = true }
 
 [tool.uv.build-backend]
 module-name = "isaaclab_demos.cube_reorient"

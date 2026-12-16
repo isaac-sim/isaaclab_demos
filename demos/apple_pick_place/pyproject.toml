@@ -16,7 +16,7 @@ authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = ["isaaclab-cosmos-transfer", "msgpack==1.2.3", "pyzmq==27.2.0"]
 
 [tool.uv.sources]
-isaaclab-cosmos-transfer = { workspace = true }
+isaaclab-cosmos-transfer = { path = "../../packages/cosmos_transfer", editable = true }
 
 [tool.uv.build-backend]
 module-name = "isaaclab_demos.apple_pick_place"

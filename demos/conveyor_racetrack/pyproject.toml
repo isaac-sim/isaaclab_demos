@@ -13,8 +13,8 @@ authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = ["isaaclab-demos-conveyor", "isaaclab-demos-conveyor-franka"]
 
 [tool.uv.sources]
-isaaclab-demos-conveyor = { workspace = true }
-isaaclab-demos-conveyor-franka = { workspace = true }
+isaaclab-demos-conveyor = { path = "../../packages/conveyor", editable = true }
+isaaclab-demos-conveyor-franka = { path = "../../packages/conveyor_franka", editable = true }
 
 [tool.uv.build-backend]
 module-name = "isaaclab_demos.conveyor_racetrack"

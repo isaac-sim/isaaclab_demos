@@ -35,7 +35,8 @@ def check_pins(root: Path, tmp: Path) -> None:
     package.mkdir(parents=True)
     subprocess.run(["uv", "lock", "--offline"], cwd=upstream, check=True)
 
-    # The launcher with only the two probe demos, so the workspace locks offline without the real demos' dependencies.
+    # The launcher with only the two probe demos, so the workspace locks offline without the shared packages'
+    # dependencies. The demos are not workspace members, so the lock holds only the launcher.
     demos = tmp / "demos"
     shutil.copytree(root / "packages" / "launcher", demos / "packages" / "launcher")
     shutil.copy(root / "pyproject.toml", demos / "pyproject.toml")
