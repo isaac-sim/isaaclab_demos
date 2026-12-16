@@ -37,7 +37,7 @@ def main():
 
                 endpoint, _ = stack.enter_context(_echo_service())
                 args.append(f"env.cosmos.endpoint={endpoint}")
-                print("Reference mode: echo images replace Cosmos generation; no policy checkpoint is loaded.")
+                print("Reference mode: echo image service.")
             run = run_random_agent_cli if mode == "random" else run_zero_agent_cli
             result = run(["--task", EVAL_TASK, *args])
     elif mode == "play":
