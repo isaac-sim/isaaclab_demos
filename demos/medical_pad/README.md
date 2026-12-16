@@ -13,7 +13,7 @@ Place your trained classifier and matching action statistics in this layout:
 ```text
 .pretrained_checkpoints/medical_pad_unfold/
   classifier/reward_model.pt
-  resources/global_asinh.json
+  world_model/resources/global_asinh_v1_backward_anchored_gripper_metric.json
 ```
 
 Use the architecture in `src/isaaclab_demos/medical_pad/assets/classifier.yaml` for the classifier. Start the

@@ -28,8 +28,8 @@ class MedicalPadClassifier(nn.Module):
 
         cfg = yaml.safe_load(Path(config_file).read_text())
         self.image_size = tuple(cfg["image_size"][1:])
-        self.pre_resize = cfg.get("pre_resize")
-        self.channels_last = cfg.get("channels_last", False)
+        self.pre_resize = cfg["pre_resize"]
+        self.channels_last = cfg["channels_last"]
         self.model = resnet18(weights=None)
         self.model.fc = nn.Sequential(
             nn.Linear(self.model.fc.in_features, cfg["hidden_dim"]),

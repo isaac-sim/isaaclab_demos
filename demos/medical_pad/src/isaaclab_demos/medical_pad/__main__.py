@@ -28,15 +28,18 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import gymnasium as gym
+
 from isaaclab.app import add_launcher_args, launch_simulation
+
 from isaaclab_rl.entrypoints import run_play_cli, run_random_agent_cli, run_train_cli
+
 from isaaclab_tasks.utils import parse_env_cfg, setup_preset_cli
 
 from . import TASK, TASK_GR00T
 
 
 def main() -> None:
-    """Train, play or replay, or run the startup check."""
+    """Train, play, run random actions or replay, or run the startup check."""
     args = sys.argv[1:]
     if args[:1] == ["replay"]:
         from .replay import main as replay
@@ -68,11 +71,7 @@ def smoke(args: list[str], task_id: str = TASK) -> None:
         args: Launcher arguments and Hydra overrides of the task.
     """
     from .medical_pad_unfold_env_cfg import ASSETS, CHUNK
-    from .stand_in import (
-        stand_in_service,
-        write_stand_in_classifier,
-        write_stand_in_stats,
-    )
+    from .stand_in import stand_in_service, write_stand_in_classifier, write_stand_in_stats
 
     parser = argparse.ArgumentParser(description="Step the task through one chunk.")
     add_launcher_args(parser)
