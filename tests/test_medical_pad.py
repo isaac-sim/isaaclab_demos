@@ -12,11 +12,7 @@ from isaaclab_demos.medical_pad import TASK
 from isaaclab_demos.medical_pad.classifier import MedicalPadClassifier
 from isaaclab_demos.medical_pad.h2_action_codec import H2JointMappingCfg
 from isaaclab_demos.medical_pad.h2_robot import H2_JOINT_NAMES
-from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import (
-    CHUNK,
-    CLASSIFIER,
-    IMAGE_SIZE,
-)
+from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import CHUNK, CLASSIFIER, IMAGE_SIZE
 from isaaclab_demos.medical_pad.stand_in import (
     StillWorldModel,
     stand_in_service,
@@ -27,6 +23,7 @@ from isaaclab_neural.models.cosmos3 import Cosmos3Cfg, Cosmos3Model
 from isaaclab_neural.physics import NeuralCfg
 from isaaclab_neural.sensors import FrameHistoryCameraCfg
 from isaaclab_neural.world_model import WorldModelAttribute
+
 from isaaclab_tasks.utils import parse_env_cfg
 
 

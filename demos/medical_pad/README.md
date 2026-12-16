@@ -11,7 +11,7 @@ environment and URDF importer. The robot description includes the [Unitree H2](l
 Place your trained classifier and matching action statistics in this layout:
 
 ```text
-models/medical_pad/
+.pretrained_checkpoints/medical_pad_unfold/
   classifier/reward_model.pt
   world_model/resources/global_asinh_v1_backward_anchored_gripper_metric.json
 ```
