@@ -209,7 +209,7 @@ actor:
       value_vlm_mode: mean_token
       padding_value: 570
     num_steps: 4
-    model_path: ${oc.env:MEDICAL_PAD_POLICY_CHECKPOINT,.pretrained_checkpoints/medical_pad_unfold/policy}
+    model_path: ${oc.env:MEDICAL_PAD_POLICY_CHECKPOINT,null}
   fsdp_config:
     strategy: fsdp
     sharding_strategy: full_shard

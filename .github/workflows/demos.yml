@@ -62,6 +62,8 @@ jobs:
           uv run --locked python tools/run_tests.py medical-pad
           tests/test_medical_pad.py tests/test_medical_pad_env.py
           tests/test_medical_pad_grpo.py tests/test_h2_action_codec.py
+      - name: Check MicroDuck task registration and presets on CPU
+        run: uv run --locked python tools/run_tests.py microduck demos/microduck/tests
 
   startup:
     needs: package

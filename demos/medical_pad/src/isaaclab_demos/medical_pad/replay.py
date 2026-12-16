@@ -1,13 +1,13 @@
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: Apache-2.0
 
 """Replay recorded normalized controls through a Cosmos3 world-model service to generate a video.
 
 The recorded controls are already model controls, so this drives ``Cosmos3Model`` directly, without an environment.
 Start the service first, in the Cosmos Framework environment, with
-``isaaclab-cosmos-world-model-server --checkpoint .pretrained_checkpoints/medical_pad_unfold/world_model``.
+``isaaclab-cosmos-world-model-server --checkpoint /path/to/your/world_model``.
 
 Usage (``video`` installs imageio, through moviepy):
 

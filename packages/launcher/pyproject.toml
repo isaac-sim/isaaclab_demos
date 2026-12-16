@@ -7,7 +7,7 @@ name = "isaaclab-demos"
 version = "0.1.0"
 description = "Runnable, searchable robotics demos built with Isaac Lab"
 requires-python = ">=3.12,<3.13"
-license = "BSD-3-Clause"
+license = "Apache-2.0"
 authors = [{ name = "The Isaac Lab Project Developers" }]
 dependencies = []
 

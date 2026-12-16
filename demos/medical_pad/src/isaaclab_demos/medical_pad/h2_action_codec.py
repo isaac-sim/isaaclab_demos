@@ -1,7 +1,7 @@
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: Apache-2.0
 
 """Task-specific H2 FK and unified-v1 action encoding, independent of policy SDKs."""
 
@@ -198,8 +198,8 @@ class H2JointMappingCfg(JointMappingCfg):
     """The mesh-free H2 description whose forward kinematics give the wrist and fingertip poses."""
 
     global_stats_path: str = MISSING
-    """Global-asinh statistics matching the world-model checkpoint, downloaded from its resources folder.
-    See the demo README for the resource link and local directory layout."""
+    """Global-asinh statistics supplied with a compatible local world model.
+    See the demo README for the local directory layout."""
 
 
 class H2JointMapping:

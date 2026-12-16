@@ -32,12 +32,14 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `coffee` | `uv run --locked isaaclab-demos run coffee --water` | | [Coffee](demos/coffee/README.md) |
 | `rj45` | `uv run --locked isaaclab-demos run rj45` | | [RJ45](demos/rj45/README.md) |
 | `water-pouring` | `uv run --locked isaaclab-demos run water-pouring` | | [Water pouring](demos/water_pouring/README.md) |
+| `raspberry-picking` | `uv run --locked isaaclab-demos run raspberry-picking` | Pinned Isaac Lab integration revision | [Raspberry picking](demos/raspberry_picking/README.md) |
 | `conveyor-racetrack` | `uv run --locked isaaclab-demos run conveyor-racetrack --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-warehouse` | `uv run --locked isaaclab-demos run conveyor-warehouse --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
 | `cube-reorient` | First set up and start Cosmos as [Run a demo with Cosmos](#run-a-demo-with-cosmos) describes; its last step runs the demo | The Cosmos server | [Cube reorientation](demos/cube_reorient/README.md) |
 | `apple-pick-place` | First start the GR00T policy server and Cosmos, in that order, as its guide describes; its last step runs the demo | A GR00T policy server and the Cosmos server | [Apple pick-and-place](demos/apple_pick_place/README.md) |
-| `medical-pad` | First set up the world model and start its server as its guide describes; its last steps replay, train and play | The Cosmos3 world-model server | [Medical-pad unfolding](demos/medical_pad/README.md) |
+| `medical-pad` | `uv run --locked isaaclab-demos run medical-pad --reference --num_envs 2 --max_iterations 3` | No task-specific checkpoints; reference integration only | [Medical-pad unfolding](demos/medical_pad/README.md) |
+| `microduck` | `uv run --locked isaaclab-demos run microduck list_envs --show_presets` | | [MicroDuck tasks](demos/microduck/README.md) |
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
@@ -87,7 +89,7 @@ uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --
 
 `apple-pick-place --cosmos` also needs its GR00T policy server; its [guide](demos/apple_pick_place/README.md) sets that up. To put Cosmos on your own camera task, see the [Cosmos integration guide](packages/cosmos_transfer/README.md).
 
-The `medical-pad` demo does not use these steps. It trains a policy in the Cosmos3 world model instead of a physics engine, with its own Framework checkout, server and checkpoints, which come from a Hugging Face repository that is private for now; its guide covers them. [Neural backend](packages/neural/README.md) · [Medical-pad unfolding](demos/medical_pad/README.md)
+The `medical-pad` demo does not use these setup steps. Its checkpoint-free `--reference` mode exercises the neural backend with stationary frames and random reward weights. A learned world model and reward classifier can be connected using compatible local models supplied by the user; task-specific checkpoints are not distributed. [Neural backend](packages/neural/README.md) · [Medical-pad unfolding](demos/medical_pad/README.md)
 
 ## Conveyor showcases
 
@@ -123,6 +125,11 @@ To update a demo's Isaac Lab version, change only its `isaaclab_commit`, then ru
 
 The repository provides the package scaffold from Isaac Lab's **External → Blank** template. Coffee, RJ45 and water pouring share the Sharpa robot configuration and keep their controllers local. [Shared robot configuration](packages/robots/src/isaaclab_demos/robots/sharpa.py) · [Template generator guide](https://github.com/isaac-sim/IsaacLab/blob/892354c283df78fabf2ff4661902a3a1504b3c82/docs/source/developer-tools/template_generator.rst)
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution policy, DCO sign-off instructions,
+and requirements for third-party material.
+
 ## Assets and licensing
 
-The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. The source code is BSD-licensed. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset notices](https://github.com/isaac-sim/IsaacLab/tree/892354c283df78fabf2ff4661902a3a1504b3c82/docs/licenses/assets) · [Source license](LICENSE)
+The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. Project-specific source code is licensed under [Apache-2.0](LICENSE); inherited BSD material retains the notices in [NOTICE](NOTICE). External assets, model weights, and proprietary NVIDIA products retain their own licenses and terms. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset and media notices](ASSET_NOTICES.md) · [Source license](LICENSE)

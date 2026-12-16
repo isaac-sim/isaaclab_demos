@@ -1,7 +1,7 @@
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: Apache-2.0
 
 """H2 medical-pad unfolding, with Cosmos3 imagining the camera view instead of a physics engine.
 
@@ -40,8 +40,8 @@ from .h2_action_codec import H2JointMappingCfg
 from .h2_robot import H2_JOINT_NAMES, recorded_joints_urdf
 
 ASSETS = Path(__file__).with_name("assets")
-MODEL_DIR = ".pretrained_checkpoints/medical_pad_unfold"
-"""Default checkpoint directory, relative to the working directory; see the demo README for download links."""
+MODEL_DIR = "models/medical_pad"
+"""Optional user-provided model files; reference mode supplies temporary random weights instead."""
 
 CHUNK = 16
 """Frames the world model generates, and joint targets it consumes, per model step."""
@@ -51,7 +51,7 @@ IMAGE_SIZE = (480, 640)
 
 CLASSIFIER = {
     "checkpoint": f"{MODEL_DIR}/classifier/reward_model.pt",
-    "config_file": f"{MODEL_DIR}/classifier/classifier.yaml",
+    "config_file": str(ASSETS / "classifier.yaml"),
     "success_class": 4,
     "failure_class": 0,
     "streak_frames": 30,

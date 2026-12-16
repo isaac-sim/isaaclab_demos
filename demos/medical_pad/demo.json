@@ -1,10 +1,28 @@
 {
   "isaaclab_commit": "05e3a7dc46dce08a2e61511cf5ef358a5ffd4c2d",
   "title": "H2 medical-pad unfolding in a world model",
-  "description": "Train H2 Sharpa hands to unfold a medical pad with PPO or GR00T/GRPO inside the Cosmos3 world model. A five-class reward classifier scores the generated frames. Start the world-model service before running the demo.",
+  "description": "Reference integration of a medical-pad task with an action-conditioned world-model service. The default reference run uses stationary frames and randomly initialized reward and policy weights; no task-specific checkpoints are distributed.",
   "poster": "poster.jpg",
   "video": "preview.mp4",
-  "tags": ["h2", "sharpa", "manipulation", "camera", "reinforcement-learning", "cosmos", "world-model", "gr00t", "grpo"],
-  "extras": ["importers"],
-  "launch_args": ["--num_envs", "2", "--max_iterations", "3"]
+  "tags": [
+    "h2",
+    "sharpa",
+    "manipulation",
+    "camera",
+    "reinforcement-learning",
+    "cosmos",
+    "world-model",
+    "gr00t",
+    "grpo"
+  ],
+  "extras": [
+    "importers"
+  ],
+  "launch_args": [
+    "--reference",
+    "--num_envs",
+    "2",
+    "--max_iterations",
+    "3"
+  ]
 }

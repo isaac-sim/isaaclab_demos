@@ -58,3 +58,18 @@ def test_grpo_config_groups_starts_and_uses_sixteen_frame_policy_chunks(monkeypa
     assert train.sim.physics.envs_per_reset_record == cfg.algorithm.group_size
     assert train.sim.physics.split == "train"
     assert evaluation.sim.physics.envs_per_reset_record == 1 and evaluation.sim.physics.split == "validation"
+
+
+def test_grpo_has_no_distributed_task_policy_default(monkeypatch):
+    monkeypatch.delenv("MEDICAL_PAD_POLICY_CHECKPOINT", raising=False)
+    cfg = OmegaConf.load(Path(agents.__file__).parent / "medical_pad_grpo.yaml")
+    OmegaConf.resolve(cfg)
+    assert cfg.actor.model.model_path is None
+
+
+def test_reference_training_does_not_silently_load_a_gr00t_policy(monkeypatch):
+    from isaaclab_demos.medical_pad import __main__ as demo
+
+    monkeypatch.setattr(demo.sys, "argv", ["medical-pad", "--reference", "--rl_library", "rlinf"])
+    with pytest.raises(SystemExit, match="Use RSL-RL for --reference training"):
+        demo.main()

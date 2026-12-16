@@ -1,7 +1,7 @@
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: Apache-2.0
 
 """Train both H2 hands to unfold a medical pad in the Cosmos3 world model, which predicts the head camera's frames.
 
@@ -12,7 +12,7 @@ The arguments go to Isaac Lab's RSL-RL training of the task by default:
     uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 
 Select ``--rl_library rlinf`` to train or play a GR00T policy with the task's RLinf recipe.
-Prepare the checkpoints and start the Cosmos3 world-model server first, as the README describes. Start the arguments
+Use --reference for checkpoint-free RSL-RL training. Learned dynamics require compatible local models and a server. Start the arguments
 with ``play`` to play a trained policy instead, for example
 ``play --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt``, or with ``replay`` to replay recorded
 controls through the server into a video (``replay --help``). ``--smoke`` steps the task through one chunk with a
@@ -38,7 +38,11 @@ from . import TASK, TASK_GR00T
 def main() -> None:
     """Train, play or replay, or run the startup check."""
     args = sys.argv[1:]
+    reference = "--reference" in args
+    args = [arg for arg in args if arg != "--reference"]
     if args[:1] == ["replay"]:
+        if reference:
+            raise SystemExit("Reference mode supports training and playback, not recorded-action replay.")
         from .replay import main as replay
 
         replay(args[1:])
@@ -56,7 +60,15 @@ def main() -> None:
     defaults = ["--rl_library", library.rl_library, "--task", task]
     if library.rl_library == "rlinf":
         defaults += ["--config_path", str(Path(__file__).with_name("agents")), "--config_name", "medical_pad_grpo"]
-    raise SystemExit(run([*defaults, *args]))
+    with ExitStack() as stack:
+        if reference:
+            if library.rl_library != "rsl_rl":
+                raise SystemExit("Use RSL-RL for --reference training, or --smoke to check the GR00T task without weights.")
+            from .stand_in import reference_overrides
+
+            print("Reference mode: stationary frames and a random reward model; results are not task performance.")
+            args += stack.enter_context(reference_overrides())
+        raise SystemExit(run([*defaults, *args]))
 
 
 def smoke(args: list[str], task_id: str = TASK) -> None:
