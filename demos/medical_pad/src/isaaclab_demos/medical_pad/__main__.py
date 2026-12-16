@@ -11,7 +11,8 @@ The arguments go to Isaac Lab's RSL-RL training of the task:
 
     uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 
-Prepare the checkpoints and start the Cosmos3 world-model server first, as the README describes. Start the arguments
+Use ``--reference`` to run without task-specific checkpoints, with stationary frames and a random reward model.
+For learned dynamics, provide compatible local weights and start a world-model server. Start the arguments
 with ``play`` to play a trained policy instead, for example
 ``play --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt``, or with ``replay`` to replay recorded
 controls through the server into a video (``replay --help``). ``--smoke`` steps the task through one chunk with a
@@ -27,11 +28,8 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import gymnasium as gym
-
 from isaaclab.app import add_launcher_args, launch_simulation
-
 from isaaclab_rl.entrypoints import run_play_cli, run_train_cli
-
 from isaaclab_tasks.utils import parse_env_cfg, setup_preset_cli
 
 from . import TASK
@@ -40,10 +38,14 @@ from . import TASK
 def main() -> None:
     """Train, play or replay, or run the startup check."""
     args = sys.argv[1:]
+    reference = "--reference" in args
+    args = [arg for arg in args if arg != "--reference"]
     if "--smoke" in args:
         smoke([arg for arg in args if arg != "--smoke"])
         return
     if args[:1] == ["replay"]:
+        if reference:
+            raise SystemExit("Use --reference for training or playback; replay requires your world-model service.")
         from .replay import main as replay
 
         replay(args[1:])
@@ -51,7 +53,14 @@ def main() -> None:
     run = run_train_cli
     if args[:1] == ["play"]:
         run, args = run_play_cli, args[1:]
-    raise SystemExit(run(["--rl_library", "rsl_rl", "--task", TASK, *args]))
+    with ExitStack() as stack:
+        if reference:
+            from .stand_in import reference_overrides
+
+            print("Reference mode: stationary frames and a random reward model; results are not task performance.")
+            # Apply these after user overrides: reference mode must not load task-specific checkpoints.
+            args += stack.enter_context(reference_overrides())
+        raise SystemExit(run(["--rl_library", "rsl_rl", "--task", TASK, *args]))
 
 
 def smoke(args: list[str]) -> None:
@@ -61,7 +70,11 @@ def smoke(args: list[str]) -> None:
         args: Launcher arguments and Hydra overrides of the task.
     """
     from .medical_pad_unfold_env_cfg import CHUNK, CLASSIFIER
-    from .stand_in import stand_in_service, write_stand_in_classifier, write_stand_in_stats
+    from .stand_in import (
+        stand_in_service,
+        write_stand_in_classifier,
+        write_stand_in_stats,
+    )
 
     parser = argparse.ArgumentParser(description="Step the task through one chunk.")
     add_launcher_args(parser)

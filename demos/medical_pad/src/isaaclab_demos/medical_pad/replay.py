@@ -7,7 +7,7 @@
 
 The recorded controls are already model controls, so this drives ``Cosmos3Model`` directly, without an environment.
 Start the service first, in the Cosmos Framework environment, with
-``isaaclab-cosmos-world-model-server --checkpoint .pretrained_checkpoints/medical_pad_unfold/world_model``.
+``isaaclab-cosmos-world-model-server --checkpoint /path/to/your/world_model``.
 
 Usage (``video`` installs imageio, through moviepy):
 

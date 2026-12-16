@@ -12,7 +12,11 @@ from isaaclab_demos.medical_pad import TASK
 from isaaclab_demos.medical_pad.classifier import MedicalPadClassifier
 from isaaclab_demos.medical_pad.h2_action_codec import H2JointMappingCfg
 from isaaclab_demos.medical_pad.h2_robot import H2_JOINT_NAMES
-from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import CHUNK, CLASSIFIER, IMAGE_SIZE
+from isaaclab_demos.medical_pad.medical_pad_unfold_env_cfg import (
+    CHUNK,
+    CLASSIFIER,
+    IMAGE_SIZE,
+)
 from isaaclab_demos.medical_pad.stand_in import (
     StillWorldModel,
     stand_in_service,
@@ -23,7 +27,6 @@ from isaaclab_neural.models.cosmos3 import Cosmos3Cfg, Cosmos3Model
 from isaaclab_neural.physics import NeuralCfg
 from isaaclab_neural.sensors import FrameHistoryCameraCfg
 from isaaclab_neural.world_model import WorldModelAttribute
-
 from isaaclab_tasks.utils import parse_env_cfg
 
 
@@ -70,3 +73,47 @@ def test_the_stand_in_refuses_controls_of_another_shape(shape):
     image = np.zeros((1, *IMAGE_SIZE, 3), np.uint8)
     with pytest.raises(ValueError, match="controls"):
         stream.step([np.zeros(shape, np.float32)], (0,), (0,), reset_images=image, prompts=["unfold"])
+
+
+def test_reference_training_uses_temporary_components_and_preserves_user_files(monkeypatch, tmp_path):
+    import sys
+    from pathlib import Path
+
+    from isaaclab_demos.medical_pad import __main__ as entrypoint
+    from isaaclab_neural_bridge.protocol import request
+
+    supplied = tmp_path / "user-classifier.pt"
+    supplied.write_bytes(b"leave user weights unchanged")
+    captured = {}
+
+    def train(args):
+        assert "--reference" not in args
+        cfg = parse_env_cfg(TASK, overrides=[arg for arg in args if arg.startswith("env.")])
+        terms = (cfg.rewards.progress, cfg.terminations.success, cfg.terminations.failure)
+        checkpoints = {term.params["classifier"]["checkpoint"] for term in terms}
+        assert len(checkpoints) == 1
+        checkpoint = Path(checkpoints.pop())
+        assert checkpoint.is_file() and checkpoint != supplied
+        stats = Path(cfg.sim.physics.model_cfg.joint_mapping.global_stats_path)
+        assert stats.is_file()
+        endpoint = cfg.sim.physics.model_cfg.endpoint
+        assert request(endpoint, {"op": "status"}, timeout=2)[0]["ready"]
+        classifier = MedicalPadClassifier(str(checkpoint), CLASSIFIER["config_file"], "cpu")
+        scores, _ = classifier.score_frames(torch.zeros(1, 1, 48, 64, 3, dtype=torch.uint8))
+        assert scores.isfinite().all()
+        captured.update(checkpoint=checkpoint, stats=stats, endpoint=endpoint)
+        return 0
+
+    monkeypatch.setattr(entrypoint, "run_train_cli", train)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["medical-pad", "--reference", f"env.rewards.progress.params.classifier.checkpoint={supplied}"],
+    )
+    with pytest.raises(SystemExit) as result:
+        entrypoint.main()
+    assert result.value.code == 0
+    assert not captured["checkpoint"].exists() and not captured["stats"].exists()
+    with pytest.raises(OSError):
+        request(captured["endpoint"], {"op": "status"}, timeout=0.1)
+    assert supplied.read_bytes() == b"leave user weights unchanged"
