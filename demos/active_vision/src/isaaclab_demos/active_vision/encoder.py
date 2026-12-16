@@ -6,8 +6,7 @@
 """A frozen foveated DINOv3 that turns a foveated camera's image into patch tokens.
 
 The encoder comes from the ``fovi`` library's models and its weights from Hugging Face, which the first use
-downloads. The library's models need ``timm`` and ``accelerate`` beside what Isaac Lab's ``fovi`` extra installs; the
-demo's manifest says where they come from.
+downloads. The models import only with ``accelerate`` and ``timm`` installed, which the demo lists as dependencies.
 """
 
 from __future__ import annotations

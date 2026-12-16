@@ -3,6 +3,6 @@
   "title": "Active vision with a foveated camera",
   "description": "A MicroDuck biped is told which household object to reach. It decides where to walk and where to look through a foveated camera on its head.",
   "tags": ["active-vision", "biped", "foveated-vision", "microduck", "newton", "reinforcement-learning"],
-  "extras": ["fovi", "rlinf", "rsl-rl"],
+  "extras": ["fovi", "rsl-rl"],
   "launch_args": ["--smoke"]
 }

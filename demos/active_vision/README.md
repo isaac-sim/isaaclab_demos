@@ -11,10 +11,9 @@ The first two tasks put the camera on the head of the Pollen Robotics MicroDuck 
 
 ## Run from the repository root
 
-The launcher installs the demo's pinned Isaac Lab environment with the `fovi`, `rsl-rl` and `rlinf` extras. The smoke check resets one search environment and advances one step on CUDA. Its first run downloads the robot, the scene, the walking policy and the encoder.
+The launcher installs the demo's pinned Isaac Lab environment with the `fovi` and `rsl-rl` extras. The smoke check resets one search environment and advances one step on CUDA. Its first run downloads the robot, the scene, the walking policy and the encoder.
 
-The demo does not use RLinf. The `rlinf` extra is there because the `fovi` library's models import `timm` and `accelerate`, which Isaac Lab's `fovi` extra does not install at this pin, and `rlinf` is the Isaac Lab extra that carries both at the locked versions. Naming them as dependencies of the demo instead would resolve them outside Isaac Lab's lock and install a second PyTorch over the pinned one.
-
+The `fovi` library's models refuse to import without `accelerate` and `timm`, which Isaac Lab's `fovi` extra leaves out, so the demo lists the two as its own dependencies. Both depend on PyTorch. The launcher resolves a demo's dependencies on top of the pinned environment and keeps the versions it finds there, except PyTorch's, whose locked build is not on PyPI. The demo's `pyproject.toml` therefore pins PyTorch and torchvision to the versions Isaac Lab locks at this commit, from the same index. Change that pin together with `isaaclab_commit`; `tests/test_runtime.py` fails if the two drift apart.
 ```bash
 uv run --locked isaaclab-demos run active-vision list_envs --show_presets
 uv run --locked isaaclab-demos run active-vision --smoke
