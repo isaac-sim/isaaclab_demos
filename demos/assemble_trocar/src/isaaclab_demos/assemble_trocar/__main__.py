@@ -8,12 +8,7 @@
 import sys
 from pathlib import Path
 
-from isaaclab_rl.entrypoints import (
-    run_play_cli,
-    run_random_agent_cli,
-    run_train_cli,
-    run_zero_agent_cli,
-)
+from isaaclab_rl.entrypoints import run_play_cli, run_random_agent_cli, run_train_cli, run_zero_agent_cli
 
 from .tasks import EVAL_TASK
 
