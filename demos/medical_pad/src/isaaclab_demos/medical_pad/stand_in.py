@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Local stand-ins for the demo's ``--smoke`` check.
+"""Stand-ins for the Cosmos3 service and the private checkpoints, for the demo's ``--smoke`` check.
 
 The world model is served in the demo's own process and returns each environment's start image as its frames, so
 the Cosmos3 client, the neural bridge, the joint mapping, the camera and the classifier run as they do with Cosmos3,

@@ -40,8 +40,8 @@ from .h2_action_codec import H2JointMappingCfg
 from .h2_robot import H2_JOINT_NAMES, recorded_joints_urdf
 
 ASSETS = Path(__file__).with_name("assets")
-MODEL_DIR = "models/medical_pad"
-"""User-provided classifier and action-normalization files."""
+MODEL_DIR = ".pretrained_checkpoints/medical_pad_unfold"
+"""Default checkpoint directory, relative to the working directory."""
 
 CHUNK = 16
 """Frames the world model generates, and joint targets it consumes, per model step."""

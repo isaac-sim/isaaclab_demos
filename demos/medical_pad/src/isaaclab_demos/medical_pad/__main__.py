@@ -12,7 +12,7 @@ The arguments go to Isaac Lab's RSL-RL training of the task by default:
     uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 
 Select ``--rl_library rlinf`` to train or play a GR00T policy with the task's RLinf recipe.
-Provide compatible local models and start a world-model server. Start the arguments
+Prepare the checkpoints and start the Cosmos3 world-model server first, as the README describes. Start the arguments
 with ``play`` to play a trained policy instead, for example
 ``play --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt``, or with ``replay`` to replay recorded
 controls through the server into a video (``replay --help``). ``--smoke`` steps the task through one chunk with a
