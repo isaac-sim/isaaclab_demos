@@ -25,31 +25,26 @@ Checks the three camera images and the Cosmos transport using a local echo servi
 
 ## Preview and random actions
 
-```bash
-uv run --locked isaaclab-demos run assemble-trocar preview --reference --num_envs 1 \
-  physics=isaacsim_physx renderer=isaacsim_rtx
-
-uv run --locked isaaclab-demos run assemble-trocar random --reference --num_envs 1 \
-  physics=isaacsim_physx renderer=isaacsim_rtx
-```
-
-Reference mode uses an echo image service. Add `--max_steps 16` for a short run, or stop with Ctrl+C.
-
-## Cosmos Transfer
-
-Follow the [Cosmos setup guide](../../README.md#run-a-demo-with-cosmos) and start the server. Omit `--reference`
-and set its endpoint:
+Follow the [Cosmos setup guide](../../README.md#run-a-demo-with-cosmos) to download the public Cosmos weights
+and start the server. Set the endpoint to the server's socket:
 
 ```bash
-uv run --locked isaaclab-demos run assemble-trocar random --num_envs 1 \
+uv run --locked isaaclab-demos run assemble-trocar preview --num_envs 1 \
+  physics=isaacsim_physx renderer=isaacsim_rtx \
+  env.cosmos.endpoint=unix:///tmp/trocar-cosmos.sock
+
+uv run --locked isaaclab-demos run assemble-trocar random --num_envs 1 --max_steps 16 \
   physics=isaacsim_physx renderer=isaacsim_rtx \
   env.cosmos.endpoint=unix:///tmp/trocar-cosmos.sock
 ```
 
+These modes use the real Cosmos Transfer service and require no GR00T policy checkpoint. Preview holds the
+robot's pose; random samples actions. Stop with Ctrl+C, or set `--max_steps` for a short run.
+
 ## Policy training and playback
 
-Install GR00T N1.5 and RLinf following the pinned Isaac Lab revision's RLinf guide. Use a compatible policy directory
-containing configuration, weights and `experiment_cfg/` metadata, and keep Cosmos running:
+Install GR00T N1.5 and RLinf following the pinned Isaac Lab revision's RLinf guide. Provide your own compatible
+GR00T policy directory containing configuration, weights and `experiment_cfg/` metadata, and keep Cosmos running:
 
 ```bash
 python -m isaaclab_demos.assemble_trocar play \

@@ -18,7 +18,6 @@
   ],
   "launch_args": [
     "preview",
-    "--reference",
     "physics=isaacsim_physx",
     "renderer=isaacsim_rtx"
   ]

@@ -107,26 +107,18 @@ def test_policy_entrypoint_preserves_the_recipes_distinct_task_ids(monkeypatch, 
 
 
 @pytest.mark.parametrize("mode,runner", [("preview", "run_zero_agent_cli"), ("random", "run_random_agent_cli")])
-def test_reference_entrypoint_keeps_the_echo_service_alive_until_the_runner_exits(monkeypatch, mode, runner):
+def test_simple_agents_preserve_the_user_cosmos_endpoint(monkeypatch, mode, runner):
     from isaaclab_demos.assemble_trocar import __main__ as entrypoint
-    from isaaclab_neural_bridge.protocol import request
+    from isaaclab_demos.assemble_trocar.tasks import EVAL_TASK
 
-    endpoints = []
-
-    def run(args):
-        assert "--reference" not in args and "--model_path" not in args
-        endpoint = next(arg.split("=", 1)[1] for arg in args if arg.startswith("env.cosmos.endpoint="))
-        assert request(endpoint, {"op": "status"}, timeout=2)[0]["ready"]
-        endpoints.append(endpoint)
-        return 0
-
-    monkeypatch.setattr(entrypoint, runner, run)
-    monkeypatch.setattr(sys, "argv", ["assemble-trocar", mode, "--reference", "--num_envs", "1"])
+    endpoint = "env.cosmos.endpoint=unix:///tmp/user-cosmos.sock"
+    calls = []
+    monkeypatch.setattr(entrypoint, runner, lambda args: calls.append(args) or 0)
+    monkeypatch.setattr(sys, "argv", ["assemble-trocar", mode, "--num_envs", "1", endpoint])
     with pytest.raises(SystemExit) as result:
         entrypoint.main()
-    assert result.value.code == 0 and len(endpoints) == 1
-    with pytest.raises(OSError):
-        request(endpoints[0], {"op": "status"}, timeout=0.1)
+    assert result.value.code == 0
+    assert calls == [["--task", EVAL_TASK, "--num_envs", "1", endpoint]]
 
 
 class LazyCamera(_LazyCamera):
