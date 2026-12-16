@@ -57,7 +57,7 @@ def main() -> None:
         if reference:
             from .stand_in import reference_overrides
 
-            print("Reference mode: stationary frames and a random reward model; results are not task performance.")
+            print("Reference mode: stationary frames and random reward weights.")
             # Apply these after user overrides: reference mode must not load task-specific checkpoints.
             args += stack.enter_context(reference_overrides())
         raise SystemExit(run(["--rl_library", "rsl_rl", "--task", TASK, *args]))

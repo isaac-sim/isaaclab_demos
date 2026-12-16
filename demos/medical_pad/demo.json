@@ -1,7 +1,7 @@
 {
   "isaaclab_commit": "5c40dd797baac01eb0dd3d0022eea6873db852d3",
   "title": "H2 medical-pad unfolding in a world model",
-  "description": "Reference integration of a medical-pad task with an action-conditioned world-model service. The default reference run uses stationary frames and randomly initialized reward and policy weights; no task-specific checkpoints are distributed.",
+  "description": "Run reference training or connect a Cosmos3 world-model service for the medical-pad task.",
   "poster": "poster.jpg",
   "video": "preview.mp4",
   "tags": [
