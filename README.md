@@ -32,6 +32,7 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `coffee` | `uv run --locked isaaclab-demos run coffee --water` | | [Coffee](demos/coffee/README.md) |
 | `rj45` | `uv run --locked isaaclab-demos run rj45` | | [RJ45](demos/rj45/README.md) |
 | `water-pouring` | `uv run --locked isaaclab-demos run water-pouring` | | [Water pouring](demos/water_pouring/README.md) |
+| `raspberry-picking` | `uv run --locked isaaclab-demos run raspberry-picking` | Pinned Isaac Lab integration revision | [Raspberry picking](demos/raspberry_picking/README.md) |
 | `conveyor-racetrack` | `uv run --locked isaaclab-demos run conveyor-racetrack --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-warehouse` | `uv run --locked isaaclab-demos run conveyor-warehouse --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
