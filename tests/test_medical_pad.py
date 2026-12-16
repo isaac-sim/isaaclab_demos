@@ -73,45 +73,27 @@ def test_the_stand_in_refuses_controls_of_another_shape(shape):
         stream.step([np.zeros(shape, np.float32)], (0,), (0,), reset_images=image, prompts=["unfold"])
 
 
-def test_reference_training_uses_temporary_components_and_preserves_user_files(monkeypatch, tmp_path):
+@pytest.mark.parametrize(
+    ("mode", "runner", "prefix"),
+    [
+        ([], "run_train_cli", ["--rl_library", "rsl_rl"]),
+        (["play"], "run_play_cli", ["--rl_library", "rsl_rl"]),
+        (["random"], "run_random_agent_cli", []),
+    ],
+)
+def test_entrypoint_preserves_model_configuration(monkeypatch, mode, runner, prefix):
     import sys
-    from pathlib import Path
 
     from isaaclab_demos.medical_pad import __main__ as entrypoint
-    from isaaclab_neural_bridge.protocol import request
 
-    supplied = tmp_path / "user-classifier.pt"
-    supplied.write_bytes(b"leave user weights unchanged")
-    captured = {}
-
-    def train(args):
-        assert "--reference" not in args
-        cfg = parse_env_cfg(TASK, overrides=[arg for arg in args if arg.startswith("env.")])
-        terms = (cfg.rewards.progress, cfg.terminations.success, cfg.terminations.failure)
-        checkpoints = {term.params["classifier"]["checkpoint"] for term in terms}
-        assert len(checkpoints) == 1
-        checkpoint = Path(checkpoints.pop())
-        assert checkpoint.is_file() and checkpoint != supplied
-        stats = Path(cfg.sim.physics.model_cfg.joint_mapping.global_stats_path)
-        assert stats.is_file()
-        endpoint = cfg.sim.physics.model_cfg.endpoint
-        assert request(endpoint, {"op": "status"}, timeout=2)[0]["ready"]
-        classifier = MedicalPadClassifier(str(checkpoint), str(ASSETS / "classifier.yaml"), "cpu")
-        scores, _ = classifier.score_frames(torch.zeros(1, 1, 48, 64, 3, dtype=torch.uint8))
-        assert scores.isfinite().all()
-        captured.update(checkpoint=checkpoint, stats=stats, endpoint=endpoint)
-        return 0
-
-    monkeypatch.setattr(entrypoint, "run_train_cli", train)
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        ["medical-pad", "--reference", f"env.rewards.progress.params.classifier.checkpoint={supplied}"],
-    )
+    overrides = [
+        "env.sim.physics.model_cfg.endpoint=unix:///tmp/medical-pad.sock",
+        "env.rewards.progress.params.classifier.checkpoint=/models/reward.pt",
+    ]
+    received = []
+    monkeypatch.setattr(entrypoint, runner, lambda args: received.append(args) or 0)
+    monkeypatch.setattr(sys, "argv", ["medical-pad", *mode, *overrides])
     with pytest.raises(SystemExit) as result:
         entrypoint.main()
     assert result.value.code == 0
-    assert not captured["checkpoint"].exists() and not captured["stats"].exists()
-    with pytest.raises(OSError):
-        request(captured["endpoint"], {"op": "status"}, timeout=0.1)
-    assert supplied.read_bytes() == b"leave user weights unchanged"
+    assert received == [[*prefix, "--task", TASK, *overrides]]

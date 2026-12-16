@@ -12,7 +12,7 @@ The arguments go to Isaac Lab's RSL-RL training of the task by default:
     uv run --locked isaaclab-demos run medical-pad --num_envs 2 --max_iterations 3
 
 Select ``--rl_library rlinf`` to train or play a GR00T policy with the task's RLinf recipe.
-Use --reference for checkpoint-free RSL-RL training. Learned dynamics require compatible local models and a server. Start the arguments
+Provide compatible local models and start a world-model server. Start the arguments
 with ``play`` to play a trained policy instead, for example
 ``play --checkpoint logs/rsl_rl/cosmos3_medical_pad_unfold/<run>/model_2.pt``, or with ``replay`` to replay recorded
 controls through the server into a video (``replay --help``). ``--smoke`` steps the task through one chunk with a
@@ -29,7 +29,7 @@ from pathlib import Path
 
 import gymnasium as gym
 from isaaclab.app import add_launcher_args, launch_simulation
-from isaaclab_rl.entrypoints import run_play_cli, run_train_cli
+from isaaclab_rl.entrypoints import run_play_cli, run_random_agent_cli, run_train_cli
 from isaaclab_tasks.utils import parse_env_cfg, setup_preset_cli
 
 from . import TASK, TASK_GR00T
@@ -38,11 +38,7 @@ from . import TASK, TASK_GR00T
 def main() -> None:
     """Train, play or replay, or run the startup check."""
     args = sys.argv[1:]
-    reference = "--reference" in args
-    args = [arg for arg in args if arg != "--reference"]
     if args[:1] == ["replay"]:
-        if reference:
-            raise SystemExit("Reference mode supports training and playback, not recorded-action replay.")
         from .replay import main as replay
 
         replay(args[1:])
@@ -50,6 +46,8 @@ def main() -> None:
     run = run_train_cli
     if args[:1] == ["play"]:
         run, args = run_play_cli, args[1:]
+    elif args[:1] == ["random"]:
+        raise SystemExit(run_random_agent_cli(["--task", TASK, *args[1:]]))
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--rl_library", choices=["rsl_rl", "rlinf"], default="rsl_rl")
     library, args = parser.parse_known_args(args)
@@ -60,15 +58,7 @@ def main() -> None:
     defaults = ["--rl_library", library.rl_library, "--task", task]
     if library.rl_library == "rlinf":
         defaults += ["--config_path", str(Path(__file__).with_name("agents")), "--config_name", "medical_pad_grpo"]
-    with ExitStack() as stack:
-        if reference:
-            if library.rl_library != "rsl_rl":
-                raise SystemExit("Use RSL-RL for --reference training, or --smoke to check the GR00T task without weights.")
-            from .stand_in import reference_overrides
-
-            print("Reference mode: stationary frames and random reward weights.")
-            args += stack.enter_context(reference_overrides())
-        raise SystemExit(run([*defaults, *args]))
+    raise SystemExit(run([*defaults, *args]))
 
 
 def smoke(args: list[str], task_id: str = TASK) -> None:
