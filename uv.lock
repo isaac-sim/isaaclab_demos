@@ -7,6 +7,7 @@ members = [
     "isaaclab-cosmos-server",
     "isaaclab-cosmos-transfer",
     "isaaclab-demos",
+    "isaaclab-demos-active-vision",
     "isaaclab-demos-apple-pick-place",
     "isaaclab-demos-coffee",
     "isaaclab-demos-conveyor",
@@ -83,6 +84,11 @@ requires-dist = [{ name = "isaaclab-neural-bridge", editable = "packages/neural_
 name = "isaaclab-demos"
 version = "0.1.0"
 source = { editable = "packages/launcher" }
+
+[[package]]
+name = "isaaclab-demos-active-vision"
+version = "0.1.0"
+source = { editable = "demos/active_vision" }
 
 [[package]]
 name = "isaaclab-demos-apple-pick-place"
