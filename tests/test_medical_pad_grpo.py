@@ -41,8 +41,7 @@ def test_rlinf_commands_delegate_to_core_with_the_task_recipe(monkeypatch, playb
     ]
 
 
-def test_grpo_config_groups_starts_and_uses_sixteen_frame_policy_chunks(monkeypatch):
-    monkeypatch.setenv("MEDICAL_PAD_POLICY_CHECKPOINT", "/test/policy")
+def test_grpo_config_groups_starts_and_uses_sixteen_frame_policy_chunks():
     cfg = OmegaConf.load(Path(agents.__file__).parent / "medical_pad_grpo.yaml")
     OmegaConf.resolve(cfg)
     rollout_model = OmegaConf.merge(cfg.actor.model, cfg.rollout.model)
@@ -60,8 +59,7 @@ def test_grpo_config_groups_starts_and_uses_sixteen_frame_policy_chunks(monkeypa
     assert evaluation.sim.physics.envs_per_reset_record == 1 and evaluation.sim.physics.split == "validation"
 
 
-def test_grpo_has_no_distributed_task_policy_default(monkeypatch):
-    monkeypatch.delenv("MEDICAL_PAD_POLICY_CHECKPOINT", raising=False)
+def test_grpo_has_no_distributed_task_policy_default():
     cfg = OmegaConf.load(Path(agents.__file__).parent / "medical_pad_grpo.yaml")
     OmegaConf.resolve(cfg)
     assert cfg.actor.model.model_path is None

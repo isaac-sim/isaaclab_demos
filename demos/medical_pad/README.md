@@ -70,11 +70,11 @@ python -m isaaclab_demos.medical_pad --rl_library rlinf \
   --model_path /absolute/path/to/policy \
   env.sim.physics.model_cfg.endpoint=unix:///tmp/your-world-model.sock
 
-MEDICAL_PAD_POLICY_CHECKPOINT=/absolute/path/to/policy \
-  python -m isaaclab_demos.medical_pad play --rl_library rlinf --viz none \
+python -m isaaclab_demos.medical_pad play --rl_library rlinf --viz none \
+  --model_path /absolute/path/to/policy \
   --checkpoint /absolute/path/to/run/checkpoints/global_step_1 \
   env.sim.physics.model_cfg.endpoint=unix:///tmp/your-world-model.sock
 ```
 
-`MEDICAL_PAD_POLICY_CHECKPOINT` also sets the policy path. Check GR00T task startup with
+Check GR00T task startup with
 `medical-pad --rl_library rlinf --smoke env.scene.num_envs=1`.
