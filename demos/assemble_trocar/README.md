@@ -1,156 +1,98 @@
-# G1 trocar assembly with Cosmos Transfer
+# Trocar assembly with Cosmos Transfer
 
-Play or fine-tune a GR00T N1.5 policy for trocar assembly with the Unitree G1 and
-Dex3 hands. Cosmos Transfer changes the backgrounds of three camera views while
-preserving the rendered robot, instruments, tray and furniture. The policy
-instruction is `install trocar from tray`.
+This example extends Isaac Lab's trocar-assembly task with a shared three-camera Cosmos Transfer pipeline.
+Camera composition, background prompts and augmentation scheduling live in the demo; the shared Cosmos client and
+server are also used by `apple-pick-place` and `cube-reorient`.
 
-The demo extends Isaac Lab's assemble-trocar task. Camera composition, background
-prompts and augmentation scheduling stay in this demo; the shared Cosmos client
-and server are the same ones used by `apple-pick-place` and `cube-reorient`.
+The task-specific GR00T policy checkpoint and training dataset are not distributed with this example. Use the
+checkpoint-free reference commands below to inspect the environment and exercise the integration. Zero or random
+actions do not demonstrate successful assembly and cannot reproduce reported policy success rates.
 
-## Requirements
+## Requirements and paths
 
-- Linux and an NVIDIA GPU for the camera smoke check.
-- Playback and training use separate GPUs for Isaac Lab/GR00T and Cosmos.
-  The examples use GPU 0 and GPU 1, respectively; use an 80 GB GPU for Cosmos.
-- The [Trocar asset pack](https://drive.google.com/file/d/1EDkToctifZRvdCVy8lZyYBGauUn36i_w/view?usp=sharing), extracted with its `Robots/` and `Props/` directories intact.
-- For policy runs, the updated GR00T N1.5 Trocar policy weights.
-  Use a fine-tuned checkpoint for playback and the [100k SFT checkpoint](https://huggingface.co/nvidia/s2r_models_dev/tree/main/mingxinz/sft/g1/trocar_install_segfixed/rot_0_10_320ep_sim_78ep_real_8gpu_100k) for training or as a playback baseline.
-  The checkpoint directory must contain `config.json`, model weights and `experiment_cfg/`.
+- Linux and an NVIDIA GPU for Isaac Sim PhysX/RTX.
+- The [Trocar asset pack](https://drive.google.com/file/d/1EDkToctifZRvdCVy8lZyYBGauUn36i_w/view?usp=sharing),
+  extracted with its `Robots/` and `Props/` directories intact.
+- No GR00T or Cosmos weights for the reference commands.
 
-The checkpoint and assets are currently shared privately; public release is pending.
-The updated robot, scene and instruments align the simulation with the real setup.
-
-## Paths
-
-From this repository's root, set absolute paths:
+From this repository's root, set the asset directory:
 
 ```bash
-export ISAACLAB_DEMOS_ROOT="$PWD"
-export ISAACLAB_ROOT="$(dirname "$PWD")/IsaacLab"
-export COSMOS_FRAMEWORK_ROOT="$(dirname "$PWD")/cosmos-framework"
-export COSMOS_CHECKPOINT="$(dirname "$PWD")/cosmos3-nano-sim-transfer"
-export GR00T_CHECKPOINT="/absolute/path/to/trocar-policy-checkpoint"
 export ASSET_LOCAL="/absolute/path/to/assemble-trocar-assets"
-export COSMOS_ENDPOINT="unix:///tmp/trocar-cosmos.sock"
 ```
 
-## Quick camera check
+The scene assets are separate from model checkpoints and are still required. The launcher installs the Isaac Lab
+revision pinned in `demo.json` and the demo's dependencies.
 
-With `ASSET_LOCAL` set, run the weight-free smoke check from this repository:
+## Check the camera pipeline without checkpoints
 
 ```bash
-cd "$ISAACLAB_DEMOS_ROOT"
 HEADLESS=1 uv run --locked isaaclab-demos run assemble-trocar --smoke \
   physics=isaacsim_physx renderer=isaacsim_rtx
 ```
 
-This advances PhysX/RTX cameras through the Cosmos transport using an echo model,
-then checks finite observations and three nonempty `320 x 240` RGB images.
-It does not require Cosmos or GR00T weights and does not measure policy success.
+This advances PhysX/RTX cameras through the Cosmos transport using an echo model, then checks finite observations
+and three nonempty `320 x 240` RGB images. It does not require a separate Cosmos service.
 
-The RLinf training recipe selects its Cosmos residency context with `runner.isaaclab_context`;
-Gym task registration contains only environment configuration.
+## Run without a pretrained policy
 
-## Policy setup
-
-Fetch the Isaac Lab revision pinned in `demo.json`:
+Preview the scene with hold/zero actions and a local echo service:
 
 ```bash
-git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
-git -C "$ISAACLAB_ROOT" fetch https://github.com/KumoLiu/IsaacLab.git refs/tags/demo/trocar-cosmos-20261126-simplified
-git -C "$ISAACLAB_ROOT" checkout 81f25d3a2d61aa3076c7f1dc4e0aea7628e5f3a6
+uv run --locked isaaclab-demos run assemble-trocar preview --reference --num_envs 1 \
+  physics=isaacsim_physx renderer=isaacsim_rtx
 ```
 
-Prepare GR00T N1.5 and RLinf using the **Installation** section in
-`$ISAACLAB_ROOT/docs/source/experimental-features/rlinf_vla_posttraining.rst`,
-including the `isaacsim` and `video` extras. Then install the demo into that environment:
+Or inspect the task using random actions:
 
 ```bash
-uv pip install --python "$ISAACLAB_ROOT/.venv/bin/python" --no-deps \
-  -e "$ISAACLAB_DEMOS_ROOT/packages/neural_bridge" \
-  -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_transfer" \
-  -e "$ISAACLAB_DEMOS_ROOT/demos/assemble_trocar"
-export OMNI_KIT_ACCEPT_EULA=yes
+uv run --locked isaaclab-demos run assemble-trocar random --reference --num_envs 1 \
+  physics=isaacsim_physx renderer=isaacsim_rtx
 ```
 
-Prepare the separate Cosmos environment:
+Both commands exercise the simulation and camera transport without loading a task-specific model. The echo
+service substitutes for Cosmos generation, so it does not demonstrate generative augmentation. Stop with Ctrl+C.
+
+## Use public Cosmos Transfer weights
+
+To inspect actual generative augmentation without a task-specific GR00T checkpoint, follow the root guide's
+[Cosmos setup](../../README.md#run-a-demo-with-cosmos), which uses the public `nvidia/Cosmos3-Nano-Sim-Transfer`
+model. Start that service, then run `preview` or `random` without `--reference`:
 
 ```bash
-git clone https://github.com/NVIDIA/cosmos-framework.git "$COSMOS_FRAMEWORK_ROOT"
-git -C "$COSMOS_FRAMEWORK_ROOT" checkout 001fe1835d3b9a987bd29c521a4bd2fa6b454066
-cd "$COSMOS_FRAMEWORK_ROOT"
-uvx --from uv==0.11.29 uv sync --locked --all-extras --group=cu130-train
-uvx --from uv==0.11.29 uv run --no-sync uv pip install -e "$ISAACLAB_DEMOS_ROOT/packages/cosmos_server"
-uvx --from uv==0.11.29 uv run --no-sync hf download nvidia/Cosmos3-Nano-Sim-Transfer \
-  --revision 45510d5b8cefa338b7abc01eb702cf1e9cdf6742 --local-dir "$COSMOS_CHECKPOINT"
-```
-
-## Play and evaluate
-
-Start Cosmos in one terminal and wait for `Cosmos ready at ...`:
-
-```bash
-cd "$COSMOS_FRAMEWORK_ROOT"
-export LD_LIBRARY_PATH=
-CUDA_VISIBLE_DEVICES=1 uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server \
-  --checkpoint "$COSMOS_CHECKPOINT" --endpoint "$COSMOS_ENDPOINT" \
-  --no-compile --kv-window 1 --attention-sink 0
-```
-
-In a second terminal, set the same path variables and run:
-
-```bash
-cd "$ISAACLAB_ROOT"
-uv run --no-sync python -m isaaclab_demos.assemble_trocar play \
-  --model_path "$GR00T_CHECKPOINT" --num_envs 4 --seed 0 --num_episodes 1 \
+uv run --locked isaaclab-demos run assemble-trocar random --num_envs 1 \
   physics=isaacsim_physx renderer=isaacsim_rtx \
-  "env.cosmos.endpoint=$COSMOS_ENDPOINT" \
-  'env.cosmos_seed=5641' \
-  'env.events.reset_tray_random_rotation.params.rotation_range=[5.0,5.0]'
+  env.cosmos.endpoint=unix:///tmp/trocar-cosmos.sock
 ```
 
-The evaluation runs for 512 steps and records video in `logs/rlinf/eval/`.
-Use `--num_envs 32` for a larger batch. Keep the checkpoint, environment seed,
-policy seed, tray rotation and augmentation settings fixed when comparing runs.
-The recipe uses environment seed 0; the command fixes policy seed 0 and tray yaw
-at 5 degrees. The default Cosmos augmentation probability is 0.5, with a decision
-every 16 control steps. Raw-camera results use a different observation condition.
+Set the endpoint to the one used by your Cosmos server. Simulation and Cosmos should use separate GPUs;
+an 80 GB GPU is recommended for Cosmos. Reference mode always selects its local echo service.
 
-An insertion reaches task stage 3. RLinf's `success_once` and `success_at_end`
-measure stage-4 completion, which also requires placement; these metrics must not
-be reported as insertion rates. To load an RLinf training checkpoint, use the SFT
-base model with `--model_path` and add `--checkpoint /path/to/global_step_N`.
+## Policy integration with your own weights
 
-RLinf selects physical GPU ranks through `cluster.component_placement` in
-`tasks/config/trocar_cosmos.yaml`; change that setting to move the policy off GPU 0.
-Stop the Cosmos service with Ctrl+C after playback.
-
-## Train
-
-Point `GR00T_CHECKPOINT` to the 100k SFT checkpoint, leave Cosmos running, and run:
+The GR00T/RLinf configuration remains as reference for integrating a compatible policy you provide.
+Prepare those dependencies using the Isaac Lab revision pinned in `demo.json`, then install this demo and its
+shared packages into that environment. `play` and `train` require your own compatible `--model_path`; there is
+no pretrained task-policy default or download step in this demo.
 
 ```bash
-cd "$ISAACLAB_ROOT"
-uv run --no-sync python -m isaaclab_demos.assemble_trocar train \
-  --model_path "$GR00T_CHECKPOINT" --max_iterations 2 \
+python -m isaaclab_demos.assemble_trocar play \
+  --model_path /absolute/path/to/your/compatible-policy --num_envs 1 \
   physics=isaacsim_physx renderer=isaacsim_rtx \
-  "env.cosmos.endpoint=$COSMOS_ENDPOINT" \
+  env.cosmos.endpoint=unix:///tmp/trocar-cosmos.sock
+
+python -m isaaclab_demos.assemble_trocar train \
+  --model_path /absolute/path/to/your/compatible-policy --max_iterations 2 \
+  physics=isaacsim_physx renderer=isaacsim_rtx \
+  env.cosmos.endpoint=unix:///tmp/trocar-cosmos.sock \
   env.cosmos_offload_during_update=false
 ```
 
-The starter recipe uses four environments, 256 steps per rollout, global batch 4
-and micro batch 2. It saves every two iterations. For another scale, copy
-`src/isaaclab_demos/assemble_trocar/tasks/config/trocar_cosmos.yaml` and pass
-`--config_path` and `--config_name`; adjust environment counts, batches, GPU
-placement and service endpoints together. The command keeps Cosmos on its dedicated
-GPU. If Cosmos shares a GPU with the policy, set
-`env.cosmos_offload_during_update=true` to move its weights to CPU between rollout
-collection and PPO updates.
+These commands describe the integration interface; no compatible task policy is supplied or implied. The policy
+input contract is three RGB camera views plus 28 joint positions, and the action contract is 16 steps of 28 joint
+targets. Its directory must include compatible configuration, weights and `experiment_cfg/` metadata.
 
-The policy receives front and wrist images plus 28 joint positions. The demo
-packs three depth views into a `640 x 640` grid, generates one background per
-selected environment, restores semantic foreground pixels, and returns three
-`320 x 240` images. The task crops policy observations by 5% using GPU observation processors;
-RLinf resizes them to `224 x 224` at 30 Hz control. Training uses random crops and evaluation uses center crops.
+The starter RLinf recipe uses four environments, 256 steps per rollout, global batch 4 and micro batch 2.
+GPU placement is configured in `tasks/config/trocar_cosmos.yaml`. Adjust environment counts, batches and GPU
+placement together. Insertion is task stage 3; RLinf's stage-4 success also requires placement and must not be
+reported as an insertion rate.

@@ -63,6 +63,8 @@ def test_demo_recipe_uses_native_joint_targets_for_training_and_evaluation():
     directory = str(Path(tasks.__file__).parent / "config")
     with initialize_config_dir(config_dir=directory):
         cfg = compose(config_name="trocar_cosmos")
+    assert cfg.actor.model.model_path is None
+    assert cfg.rollout.model.model_path is None
     assert cfg.env.train.init_params.id == tasks.TASK
     assert cfg.env.eval.init_params.id == tasks.EVAL_TASK
     from isaaclab_tasks.utils import parse_env_cfg
@@ -102,6 +104,29 @@ def test_policy_entrypoint_preserves_the_recipes_distinct_task_ids(monkeypatch, 
     assert result.value.code == 0
     assert "--task" not in calls[0]  # RLinf would otherwise replace both recipe IDs with one task.
     assert calls[0][calls[0].index("--config_name") + 1] == "trocar_cosmos"
+
+
+@pytest.mark.parametrize("mode,runner", [("preview", "run_zero_agent_cli"), ("random", "run_random_agent_cli")])
+def test_reference_entrypoint_keeps_the_echo_service_alive_until_the_runner_exits(monkeypatch, mode, runner):
+    from isaaclab_demos.assemble_trocar import __main__ as entrypoint
+    from isaaclab_neural_bridge.protocol import request
+
+    endpoints = []
+
+    def run(args):
+        assert "--reference" not in args and "--model_path" not in args
+        endpoint = next(arg.split("=", 1)[1] for arg in args if arg.startswith("env.cosmos.endpoint="))
+        assert request(endpoint, {"op": "status"}, timeout=2)[0]["ready"]
+        endpoints.append(endpoint)
+        return 0
+
+    monkeypatch.setattr(entrypoint, runner, run)
+    monkeypatch.setattr(sys, "argv", ["assemble-trocar", mode, "--reference", "--num_envs", "1"])
+    with pytest.raises(SystemExit) as result:
+        entrypoint.main()
+    assert result.value.code == 0 and len(endpoints) == 1
+    with pytest.raises(OSError):
+        request(endpoints[0], {"op": "status"}, timeout=0.1)
 
 
 class LazyCamera(_LazyCamera):
