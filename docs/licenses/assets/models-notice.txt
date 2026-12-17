@@ -1,4 +1,4 @@
-External model weights and user-supplied checkpoints
+External model weights
 
 Cosmos3-Nano-Sim-Transfer:
   nvidia/Cosmos3-Nano-Sim-Transfer
@@ -36,7 +36,4 @@ MicroDuck walking checkpoint:
   Published through the Isaac Lab asset library; no separate weight license was
   established. Do not infer a weight license from the robot mesh or task code.
 
-Medical-pad world model, reward classifier, action statistics, and optional GR00T
-policy are user-supplied according to the current guide. No public checkpoint
-source/license is specified. Terms depend on the supplied artifacts. Locally
-trained demo policies likewise retain the terms of their inputs/base models.
+Locally trained demo policies retain the terms of their inputs/base models.

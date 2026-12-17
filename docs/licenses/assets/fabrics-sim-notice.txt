@@ -4,7 +4,7 @@ Source revision: d0dbd1ddaefc4996db546949a7dfb37e39afcbeb (dex/fabrics-sim.git)
 Bundle SHA-256: ae5d22792b44fb6d29a7691d4276bc061a5529132f01e7a0eb5795a482595d63
 
 The USD and fourteen textures are NVIDIA proprietary content, not covered by
-the open-source license of the demo code or by the separate Sharpa Wave notice.
+the open-source license of the demo code or of separately licensed components.
 The coffee copy's original notice is preserved in fabrics-sim-coffee-notice.txt.
 
 The RJ45 bundle records approval for use in Isaac Lab's public example, while

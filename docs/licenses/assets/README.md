@@ -7,7 +7,7 @@ It records existing terms; it does not license unresolved content.
 
 ## License texts
 
-The following six texts are copied verbatim from Isaac Lab revision
+The following four texts are copied verbatim from Isaac Lab revision
 `25445280125c35743b1b5762c72d872c27c744db`:
 
 | File | License / covered component |
@@ -15,8 +15,6 @@ The following six texts are copied verbatim from Isaac Lab revision
 | [franka-license.txt](franka-license.txt) | Apache-2.0 — Franka models |
 | [shadow-hand-license.txt](shadow-hand-license.txt) | Apache-2.0 — Shadow Robot Company |
 | [unitree-license.txt](unitree-license.txt) | BSD-3-Clause — Unitree G1 source |
-| [unitree-h2-license.txt](unitree-h2-license.txt) | BSD-3-Clause — Unitree H2 source |
-| [sharpa-wave-license.txt](sharpa-wave-license.txt) | Apache-2.0 — Sharpa Wave source |
 | [utah-teapot-license.txt](utah-teapot-license.txt) | University of Utah model terms and attribution |
 
 Additional texts retain their original content from package-local notices or the
@@ -45,7 +43,7 @@ sources below. Package-local copies are intentionally retained for package use.
 | [apple-plate-notice.txt](apple-plate-notice.txt) | Apple source-mesh evidence and modified HOT3D plate terms |
 | [ycb-notice.txt](ycb-notice.txt) | YCB source-model attribution; hosted conversion gap |
 | [gb300-notice.txt](gb300-notice.txt) | NVIDIA attribution, CC BY 4.0 declaration and precise revision caveat |
-| [models-notice.txt](models-notice.txt) | Cosmos, GR00T, VAE, encoder, walking policy and user-supplied checkpoints |
+| [models-notice.txt](models-notice.txt) | Cosmos, GR00T, VAE, encoder and walking policy |
 | [media-notice.txt](media-notice.txt) | Recordings, posters, guide images and unresolved input/output rights |
 
 Keep exact upstream license texts unchanged. Record interpretation, provenance and

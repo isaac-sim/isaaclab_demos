@@ -18,11 +18,3 @@ identified. Port: https://github.com/isaac-sim/isaaclab_demos/pull/5
 Apple/cube posters are Cosmos-generated images conditioned on depth frames.
 Guides identify rendered/depth images. OpenMDW-1.1 does not restrict sharing model
 outputs, but does not settle rights in input frames or depicted third-party assets.
-
-Medical-pad train_initial.png and validation_initial.png are replay/reset input
-frames; their source and redistribution terms are not established here.
-Medical-pad poster.jpg and preview.mp4 were described as generated frame/clip
-from a Cosmos3 replay. Public distribution terms for replay inputs and outputs
-need confirmation. Current setup instructions request user-supplied checkpoints;
-they do not establish the historical recording's checkpoint license.
-Provenance: https://github.com/isaac-sim/isaaclab_demos/pull/12

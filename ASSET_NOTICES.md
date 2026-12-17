@@ -46,7 +46,6 @@ Those manifests are dependency evidence, not blanket license grants.
 | Franka Panda — Legacy (raspberry picking) | `LAB/Robots/FrankaEmika/Legacy/panda_instanceable.usd` | [raspberry_picking/pick_berries_env_cfg.py](demos/raspberry_picking/src/isaaclab_demos/raspberry_picking/pick_berries_env_cfg.py) | [Apache-2.0 (Franka model)](docs/licenses/assets/franka-license.txt) |
 | Unitree G1 with Dex3 hands | `LAB/Robots/Unitree/G1_29DOF_Dex3/G1_29DOF_Dex3.usd` | [apple_pick_place/env_cfg.py](demos/apple_pick_place/src/isaaclab_demos/apple_pick_place/env_cfg.py) | [BSD-3-Clause (Unitree); complete USD/material terms unresolved](docs/licenses/assets/unitree-license.txt) |
 | Shadow Hand — right hand | `SIM/Robots_Multiphysics/ShadowRobot/ShadowHandMultiPhysics_v0/right_hand/right_hand.usda` | [cube_reorient/env_cfg.py](demos/cube_reorient/src/isaaclab_demos/cube_reorient/env_cfg.py) → [pinned robot config](https://github.com/isaac-sim/IsaacLab/blob/5c40dd797baac01eb0dd3d0022eea6873db852d3/source/isaaclab_assets/isaaclab_assets/robots/shadow_hand.py#L76-L78) | [Apache-2.0](docs/licenses/assets/shadow-hand-license.txt) |
-| H2 Plus / Sharpa Wave kinematic URDF (bundled; no meshes) | `demos/medical_pad/src/isaaclab_demos/medical_pad/assets/resources/H2_with_sharpa_hands.urdf` | [medical_pad/h2_action_codec.py](demos/medical_pad/src/isaaclab_demos/medical_pad/h2_action_codec.py); [medical_pad/h2_robot.py](demos/medical_pad/src/isaaclab_demos/medical_pad/h2_robot.py) | [BSD-3-Clause (Unitree H2)](docs/licenses/assets/unitree-h2-license.txt) + [Apache-2.0 (Sharpa Wave)](docs/licenses/assets/sharpa-wave-license.txt); no separate combined-file grant |
 | Pollen Robotics microduck_walk | `LAB/Robots/PollenRobotics/MicroDuck/microduck_walk.usd` | [microduck/assets/microduck.py](demos/microduck/src/microduck_lab/assets/microduck.py); [foveated_camera/microduck/env_cfg.py](demos/foveated_camera/src/isaaclab_demos/foveated_camera/microduck/env_cfg.py) | [CC BY-NC-SA 4.0 meshes; Apache-2.0 descriptions/configs](docs/licenses/assets/microduck-models-license.md) |
 | Pollen Robotics microduck_allcollisions | `LAB/Robots/PollenRobotics/MicroDuck/microduck_allcollisions.usd` | [microduck/assets/microduck.py](demos/microduck/src/microduck_lab/assets/microduck.py) | [CC BY-NC-SA 4.0 meshes; Apache-2.0 descriptions/configs](docs/licenses/assets/microduck-models-license.md) |
 | Pollen Robotics microduck_rollers | `LAB/Robots/PollenRobotics/MicroDuck/microduck_rollers.usd` | [microduck/assets/microduck.py](demos/microduck/src/microduck_lab/assets/microduck.py) | [CC BY-NC-SA 4.0 meshes; Apache-2.0 descriptions/configs](docs/licenses/assets/microduck-models-license.md) |
@@ -139,14 +138,9 @@ Those manifests are dependency evidence, not blanket license grants.
 | Raspberry bowl/reject dish and collision primitives | `Generated in memory` | [raspberry_picking/scene/tableware.py](demos/raspberry_picking/src/isaaclab_demos/raspberry_picking/scene/tableware.py) | [BSD-3-Clause](NOTICE) |
 | Cable, sockets, contact overlays, water, coffee grains and procedural task shapes | `Generated in memory / runtime cache` | [rj45/cable.py](demos/rj45/src/isaaclab_demos/rj45/cable.py); [rj45/socket_geometry.py](demos/rj45/src/isaaclab_demos/rj45/socket_geometry.py); [water_pouring/assets.py](demos/water_pouring/src/isaaclab_demos/water_pouring/assets.py); [coffee/rendering.py](demos/coffee/src/isaaclab_demos/coffee/rendering.py) | Per-file Apache-2.0 / [BSD-3-Clause](NOTICE); derived geometry retains source-asset terms |
 | Apple reset-state data | `demos/apple_pick_place/src/isaaclab_demos/apple_pick_place/start_states.json` | [apple_pick_place/env_cfg.py](demos/apple_pick_place/src/isaaclab_demos/apple_pick_place/env_cfg.py) | [Apache-2.0](LICENSE) (project file) |
-| Medical-pad classifier.yaml | `demos/medical_pad/src/isaaclab_demos/medical_pad/assets/classifier.yaml` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py); [medical_pad/replay.py](demos/medical_pad/src/isaaclab_demos/medical_pad/replay.py) | [Apache-2.0](LICENSE) (project file; no external data license stated) |
-| Medical-pad replay_actions.json | `demos/medical_pad/src/isaaclab_demos/medical_pad/assets/replay_actions.json` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py); [medical_pad/replay.py](demos/medical_pad/src/isaaclab_demos/medical_pad/replay.py) | [Apache-2.0](LICENSE) (project file; no external data license stated) |
-| Medical-pad resets.json | `demos/medical_pad/src/isaaclab_demos/medical_pad/assets/resets.json` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py); [medical_pad/replay.py](demos/medical_pad/src/isaaclab_demos/medical_pad/replay.py) | [Apache-2.0](LICENSE) (project file; no external data license stated) |
-| Medical-pad train_initial.png | `demos/medical_pad/src/isaaclab_demos/medical_pad/assets/train_initial.png` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py); [medical_pad/replay.py](demos/medical_pad/src/isaaclab_demos/medical_pad/replay.py) → `assets/resets.json` | [Replay/input image rights unresolved](docs/licenses/assets/media-notice.txt) |
-| Medical-pad validation_initial.png | `demos/medical_pad/src/isaaclab_demos/medical_pad/assets/validation_initial.png` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py); [medical_pad/replay.py](demos/medical_pad/src/isaaclab_demos/medical_pad/replay.py) → `assets/resets.json` | [Replay/input image rights unresolved](docs/licenses/assets/media-notice.txt) |
 | Apple Cosmos prompt JSONs (4 variants) | `demos/apple_pick_place/src/isaaclab_demos/apple_pick_place/prompts/*.json` | [apple_pick_place/cosmos_env_cfg.py](demos/apple_pick_place/src/isaaclab_demos/apple_pick_place/cosmos_env_cfg.py) | [Apache-2.0](LICENSE) |
 
-## Downloaded weights and user-supplied model artifacts
+## Downloaded model weights
 
 | Asset | Asset path | Referenced from | License / terms |
 | --- | --- | --- | --- |
@@ -156,9 +150,6 @@ Those manifests are dependency evidence, not blanket license grants.
 | Wan2.2 VAE (Framework startup dependency) | `Downloaded by Cosmos Framework; exact repository/revision unspecified` | [README.md](README.md) | Unresolved weight terms; [Model provenance / terms](docs/licenses/assets/models-notice.txt) |
 | Foveated DINOv3 encoder | `HF/fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k @ 086795d40fe1c1ef8ecb973946f057183d537ec8` | [foveated_camera/encoder.py](demos/foveated_camera/src/isaaclab_demos/foveated_camera/encoder.py) | [DINOv3 License](docs/licenses/assets/dinov3-license.txt) |
 | MicroDuck walking policy | `LAB/PretrainedCheckpoints/rsl_rl/IsaacContrib-Velocity-Flat-MicroDuck_newtonmjwarp_none_rsl_rl.pt` | [foveated_camera/microduck/mdp/actions.py](demos/foveated_camera/src/isaaclab_demos/foveated_camera/microduck/mdp/actions.py) | Unresolved weight terms; [Model provenance / terms](docs/licenses/assets/models-notice.txt) |
-| Medical-pad reward classifier | `.pretrained_checkpoints/medical_pad_unfold/classifier/reward_model.pt` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py) | User supplied; terms depend on checkpoint; [Model provenance / terms](docs/licenses/assets/models-notice.txt) |
-| Medical-pad action statistics | `.pretrained_checkpoints/medical_pad_unfold/world_model/resources/global_asinh_v1_backward_anchored_gripper_metric.json` | [medical_pad/medical_pad_unfold_env_cfg.py](demos/medical_pad/src/isaaclab_demos/medical_pad/medical_pad_unfold_env_cfg.py) | User supplied; terms depend on data; [Model provenance / terms](docs/licenses/assets/models-notice.txt) |
-| Medical-pad world model and optional GR00T policy | `User-selected service checkpoint / --model_path` | [demos/medical_pad/README.md](demos/medical_pad/README.md) | User supplied; terms depend on checkpoint; [Model provenance / terms](docs/licenses/assets/models-notice.txt) |
 
 ## Gallery and documentation media
 
@@ -180,8 +171,6 @@ Those manifests are dependency evidence, not blanket license grants.
 | cube_reorient/depth.jpg | `demos/cube_reorient/media/depth.jpg` | [demos/cube_reorient/README.md](demos/cube_reorient/README.md) | Rendered source frame; media/depicted-asset rights unresolved; [media provenance](docs/licenses/assets/media-notice.txt) |
 | cube_reorient/rendered.jpg | `demos/cube_reorient/media/rendered.jpg` | [demos/cube_reorient/README.md](demos/cube_reorient/README.md) | Rendered source frame; media/depicted-asset rights unresolved; [media provenance](docs/licenses/assets/media-notice.txt) |
 | cube_reorient/poster.jpg | `demos/cube_reorient/poster.jpg` | [demos/cube_reorient/demo.json](demos/cube_reorient/demo.json) | OpenMDW-1.1 output terms where generated; input/depicted-asset rights unresolved; [Media provenance / unresolved rights](docs/licenses/assets/media-notice.txt) |
-| medical_pad/poster.jpg | `demos/medical_pad/poster.jpg` | [demos/medical_pad/demo.json](demos/medical_pad/demo.json) | Unresolved media redistribution terms; [Media provenance / unresolved rights](docs/licenses/assets/media-notice.txt) |
-| medical_pad/preview.mp4 | `demos/medical_pad/preview.mp4` | [demos/medical_pad/demo.json](demos/medical_pad/demo.json) | Unresolved media redistribution terms; [Media provenance / unresolved rights](docs/licenses/assets/media-notice.txt) |
 | raspberry_picking/poster.jpg | `demos/raspberry_picking/poster.jpg` | [demos/raspberry_picking/demo.json](demos/raspberry_picking/demo.json) | Unresolved media redistribution terms; [Media provenance / unresolved rights](docs/licenses/assets/media-notice.txt) |
 | rj45/poster.jpg | `demos/rj45/poster.jpg` | [demos/rj45/demo.json](demos/rj45/demo.json) | BSD-3-Clause recording/still ([pinned dataset][recordings]); [Media provenance / unresolved rights](docs/licenses/assets/media-notice.txt) |
 | water_pouring/poster.jpg | `demos/water_pouring/poster.jpg` | [demos/water_pouring/demo.json](demos/water_pouring/demo.json) | BSD-3-Clause recording/still ([pinned dataset][recordings]); [Media provenance / unresolved rights](docs/licenses/assets/media-notice.txt) |
@@ -190,17 +179,11 @@ Those manifests are dependency evidence, not blanket license grants.
 
 ## Provenance and remaining gaps
 
-- **H2/Sharpa URDF:** copied byte-for-byte from [Isaac Lab PR #9114][h2-urdf].
-  It contains links, joints and inertial data, without visual/collision meshes.
-  Unitree's H2 Plus naming matches, with numerical differences including limits.
-  The [Isaac Lab audit][h2-audit] identifies the two component notices; the combined
-  file has no separate license header.
 - **MicroDuck:** credit Pollen Robotics. Mesh conversions retain CC BY-NC-SA 4.0;
   descriptions/configuration use Apache-2.0. Source revisions and conversion
   caveats remain in the [asset attribution](demos/microduck/src/microduck_lab/assets/ATTRIBUTION.md).
-- **Fabrics-Sim:** the complete robot bundle is proprietary, even though the
-  separately sourced Sharpa Wave description has an Apache-2.0 notice. Preserve
-  its [source revision, checksum and restrictions](docs/licenses/assets/fabrics-sim-notice.txt).
+- **Fabrics-Sim:** the complete robot bundle is proprietary and retains its own
+  license and access restrictions. Preserve its [source revision, checksum and restrictions](docs/licenses/assets/fabrics-sim-notice.txt).
 - **Unresolved payloads:** obtain individual terms for the scenery, scans,
   converted YCB objects, apple/plate payloads and materials identified above.
   Preserve the [apple/plate source evidence](docs/licenses/assets/apple-plate-notice.txt)
@@ -218,5 +201,3 @@ license texts.
 [coffee-manifest]: https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Environments/RizonSharpaCoffee/manifest.json
 [rj-manifest]: https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Environments/RizonSharpaRJ45/manifest.json
 [recordings]: https://huggingface.co/datasets/nvidia/isaaclab-docs-assets/blob/c15f19793ff4f41d4aba0b39384614ca9bba6d0b/README.md
-[h2-urdf]: https://github.com/isaac-sim/IsaacLab/blob/53c617c70a01fd239358d9ff2a3cb1ef2e1a9d4e/source/isaaclab_tasks/isaaclab_tasks/contrib/medical_pad_unfold/assets/resources/H2_with_sharpa_hands.urdf
-[h2-audit]: https://github.com/isaac-sim/IsaacLab/pull/8540#issuecomment-6178695409
