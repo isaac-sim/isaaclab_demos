@@ -4,7 +4,7 @@ Runnable robotics demonstrations built with Isaac Lab. Each demo has its own dir
 
 ## Browse the video gallery
 
-Open the [demo gallery](https://fluffy-adventure-zqko75l.pages.github.io/). Sign in to GitHub with access to this internal repository. Search by name, combine tags, select a demo to watch its recording, copy its launch command, or open its Isaac Lab commit on GitHub. The gallery opens in a browser without installing Isaac Lab.
+Open the [demo gallery](https://isaac-sim.github.io/isaaclab_demos/). Search by name, combine tags, select a demo to watch its recording, copy its launch command, or open its Isaac Lab commit on GitHub. The gallery opens in a browser without installing Isaac Lab.
 
 The **Demo catalog** workflow publishes the gallery to GitHub Pages after its catalog and browser checks pass on `main`. Pull requests also produce a **demo-gallery** artifact: download it from the workflow run, extract it, and open `index.html` to preview the proposed changes.
 
