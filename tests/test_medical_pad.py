@@ -70,3 +70,29 @@ def test_the_stand_in_refuses_controls_of_another_shape(shape):
     image = np.zeros((1, *IMAGE_SIZE, 3), np.uint8)
     with pytest.raises(ValueError, match="controls"):
         stream.step([np.zeros(shape, np.float32)], (0,), (0,), reset_images=image, prompts=["unfold"])
+
+
+@pytest.mark.parametrize(
+    ("mode", "runner", "prefix"),
+    [
+        ([], "run_train_cli", ["--rl_library", "rsl_rl"]),
+        (["play"], "run_play_cli", ["--rl_library", "rsl_rl"]),
+        (["random"], "run_random_agent_cli", []),
+    ],
+)
+def test_entrypoint_preserves_model_configuration(monkeypatch, mode, runner, prefix):
+    import sys
+
+    from isaaclab_demos.medical_pad import __main__ as entrypoint
+
+    overrides = [
+        "env.sim.physics.model_cfg.endpoint=unix:///tmp/medical-pad.sock",
+        "env.rewards.progress.params.classifier.checkpoint=/models/reward.pt",
+    ]
+    received = []
+    monkeypatch.setattr(entrypoint, runner, lambda args: received.append(args) or 0)
+    monkeypatch.setattr(sys, "argv", ["medical-pad", *mode, *overrides])
+    with pytest.raises(SystemExit) as result:
+        entrypoint.main()
+    assert result.value.code == 0
+    assert received == [[*prefix, "--task", TASK, *overrides]]

@@ -199,7 +199,7 @@ class H2JointMappingCfg(JointMappingCfg):
 
     global_stats_path: str = MISSING
     """Normalization statistics of the Cosmos Framework (``global_asinh_v1_backward_anchored_gripper_metric.json``).
-    The Framework runs in the service's environment, so ``prepare_medical_pad.py`` copies the file next to the
+    The Framework runs in the service's environment, so user-provided model setup copies the file next to the
     checkpoints."""
 
 

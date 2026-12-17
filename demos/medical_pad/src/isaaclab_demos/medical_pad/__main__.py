@@ -30,7 +30,7 @@ import gymnasium as gym
 
 from isaaclab.app import add_launcher_args, launch_simulation
 
-from isaaclab_rl.entrypoints import run_play_cli, run_train_cli
+from isaaclab_rl.entrypoints import run_play_cli, run_random_agent_cli, run_train_cli
 
 from isaaclab_tasks.utils import parse_env_cfg, setup_preset_cli
 
@@ -38,7 +38,7 @@ from . import TASK
 
 
 def main() -> None:
-    """Train, play or replay, or run the startup check."""
+    """Train, play, run random actions or replay, or run the startup check."""
     args = sys.argv[1:]
     if "--smoke" in args:
         smoke([arg for arg in args if arg != "--smoke"])
@@ -51,6 +51,9 @@ def main() -> None:
     run = run_train_cli
     if args[:1] == ["play"]:
         run, args = run_play_cli, args[1:]
+    elif args[:1] == ["random"]:
+        run, args = run_random_agent_cli, args[1:]
+        raise SystemExit(run(["--task", TASK, *args]))
     raise SystemExit(run(["--rl_library", "rsl_rl", "--task", TASK, *args]))
 
 
