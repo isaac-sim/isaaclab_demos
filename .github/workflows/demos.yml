@@ -50,9 +50,18 @@ jobs:
           version: '0.12.9'
           enable-cache: false
       - name: Run the tests on CPU in the Isaac Lab environment the Cosmos demos pin
-        run: uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor
+        run: >-
+          uv run --locked python tools/run_tests.py cube-reorient tests
+          --ignore=tests/conveyor
+          --ignore=tests/test_medical_pad.py --ignore=tests/test_medical_pad_env.py
+          --ignore=tests/test_medical_pad_grpo.py --ignore=tests/test_h2_action_codec.py
       - name: Run the conveyor tests on CPU in the Isaac Lab environment the conveyor demos pin
         run: uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
+      - name: Run medical-pad tests against their own Isaac Lab pin
+        run: >-
+          uv run --locked python tools/run_tests.py medical-pad
+          tests/test_medical_pad.py tests/test_medical_pad_env.py
+          tests/test_medical_pad_grpo.py tests/test_h2_action_codec.py
       - name: Check MicroDuck task registration and presets on CPU
         run: uv run --locked python tools/run_tests.py microduck demos/microduck/tests
       - name: Check foveated-camera task registration on CPU

@@ -57,3 +57,24 @@ uv run --locked isaaclab-demos run medical-pad --smoke env.scene.num_envs=1
 ```
 
 Checks one model chunk, observations and rewards with local test substitutes; no model weights are needed.
+
+## GR00T / GRPO
+
+Install the GR00T N1.7 and RLinf dependencies in the pinned Isaac Lab environment following its
+[RLinf guide](https://github.com/isaac-sim/IsaacLab/blob/main/docs/source/experimental-features/rlinf_vla_posttraining.rst).
+Use that environment's Python for the commands below and keep the world-model service running.
+Provide your compatible GR00T checkpoint with `--model_path`:
+
+```bash
+python -m isaaclab_demos.medical_pad --rl_library rlinf \
+  --model_path /absolute/path/to/policy \
+  env.sim.physics.model_cfg.endpoint=unix:///tmp/your-world-model.sock
+
+python -m isaaclab_demos.medical_pad play --rl_library rlinf --viz none \
+  --model_path /absolute/path/to/policy \
+  --checkpoint /absolute/path/to/run/checkpoints/global_step_1 \
+  env.sim.physics.model_cfg.endpoint=unix:///tmp/your-world-model.sock
+```
+
+Check GR00T task startup with
+`medical-pad --rl_library rlinf --smoke env.scene.num_envs=1`.
