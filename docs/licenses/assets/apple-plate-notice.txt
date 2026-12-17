@@ -1,0 +1,17 @@
+Apple002 and Clay_Plate provenance
+
+Apple002/apple.usd: mesh points and face topology were traced to RoboLab's
+Objaverse apple. RoboLab lists the apple group under CC BY-NC-SA 4.0.
+This identifies source-mesh terms; a complete license and original creator
+attribution for the hosted USD and its materials remain to be established.
+
+Clay_Plate/clay_plate.usd: the USD identifies HOT3D plate_bamboo, object ID
+248247003992116. Its mesh points and topology match that model. HOT3D applies
+modified CC BY-SA terms to 3D models, including restrictions on sale and on
+incorporating them in a product for sale. Do not label this asset plain CC BY-SA.
+The HOT3D agreement is authoritative; full hosted-payload terms remain unresolved.
+
+Sources:
+https://github.com/NVlabs/RoboLab/blob/dc3383888b7279b4256312268a35a5f9046c44d3/THIRD_PARTY_NOTICES.md#L65-L69
+https://huggingface.co/datasets/bop-benchmark/hot3d/blob/main/object_models/models_info.json
+https://huggingface.co/datasets/bop-benchmark/hot3d/blob/main/hot3d_dataset_license_agreement.pdf

@@ -1,0 +1,21 @@
+NVIDIA DSX GB300 rack
+
+Creator: NVIDIA
+Dataset: https://huggingface.co/datasets/nvidia/simready-dsx
+Revision used by the RJ45 bundle: 5938869019f0d2afb6b9b808ed1ab1bc6e0e0961
+Original payload: GB300/simready_usd/payloads/external.usd
+Local bundle path: Environments/GB300/external.usd
+License declared by com.nvidia.simready.packaging.json: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+The RJ45 bundle identifies this as an unmodified payload. Its source revision's
+dataset card describes private staging. The original example's production
+manifest records approval for use; that is not an additional license grant.
+SimReady Central subsequently listed the repaired package at revision 0a9e9ddd,
+with a different public payload. Preserve the provenance of the version used here.
+The rack's license does not cover the surrounding facility, materials or ground.
+
+Sources:
+https://huggingface.co/datasets/nvidia/simready-dsx/blob/5938869019f0d2afb6b9b808ed1ab1bc6e0e0961/GB300/com.nvidia.simready.packaging.json
+https://huggingface.co/datasets/nvidia/simready-dsx/blob/5938869019f0d2afb6b9b808ed1ab1bc6e0e0961/README.md
+https://github.com/NVIDIA-Omniverse/simready-central/commit/763f6424bcf9b9b068d9573e2584138a105c0176

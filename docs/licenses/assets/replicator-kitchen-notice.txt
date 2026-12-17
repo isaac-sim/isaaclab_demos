@@ -1,0 +1,7 @@
+Kitchen presentation prepared from NVIDIA Isaac Sim public assets, version 6.2.
+Original scene: Isaac/Environments/replicator_kitchen/kitchen_l_island.usda
+Original NVIDIA and third-party notices in the collected MDL materials remain applicable.
+Geometry, lighting, materials and exclusions preserve the coffee demo presentation.
+Source asset identity metadata was removed after baking to avoid stale paths.
+Applicable NVIDIA asset terms:
+https://docs.omniverse.nvidia.com/usd/latest/common/NVIDIA_Omniverse_License_Agreement.html

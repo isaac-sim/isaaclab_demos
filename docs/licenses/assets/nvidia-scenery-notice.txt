@@ -1,0 +1,21 @@
+NVIDIA-hosted scenery and object payloads with unresolved individual terms
+
+Applies to the unresolved rows in ASSET_NOTICES.md: E2E RA warehouse, apple-scene
+table, Seattle Lab table, conveyor warehouse racks/tables/pallets/carton, grid
+ground, DexCube, raspberry/punnet/NuRec scan, coffee walnut texture, and RJ45
+data-center scenery/materials/ground.
+
+The source locations and referring files are recorded individually in the root
+inventory. No asset-specific redistribution license was established for these
+payloads in this audit. The demo source-code license and a public download URL
+do not establish the payload's license. Retain accompanying NVIDIA and third-party
+notices. Obtain the applicable asset terms from the asset provider before relying
+on redistribution rights. This notice records a gap; it grants no rights.
+
+The RJ45 manifest identifies its facility as a flattened native USD snapshot,
+its materials as /NVIDIA/Assets/DigitalTwin/Materials, and its ground as Isaac Lab
+6.2 default_ground_plane_checker_v1. Approval recorded for the original example
+does not grant additional rights to those dependencies.
+
+Source manifest:
+https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Environments/RizonSharpaRJ45/manifest.json

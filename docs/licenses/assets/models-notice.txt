@@ -1,0 +1,42 @@
+External model weights and user-supplied checkpoints
+
+Cosmos3-Nano-Sim-Transfer:
+  nvidia/Cosmos3-Nano-Sim-Transfer
+  revision 45510d5b8cefa338b7abc01eb702cf1e9cdf6742
+  Model card declares OpenMDW-1.1: https://openmdw.ai/license/1-1/
+  https://huggingface.co/nvidia/Cosmos3-Nano-Sim-Transfer/blob/45510d5b8cefa338b7abc01eb702cf1e9cdf6742/README.md
+  The model license places no restrictions on sharing outputs; this does not
+  resolve rights in source frames or depicted assets.
+
+GR00T-N1.7-AppleToPlate-cosine40k-checkpoint-15000:
+  https://huggingface.co/nvidia/GR00T-N1.7-AppleToPlate-cosine40k-checkpoint-15000
+  The downloaded LICENSE is reproduced in gr00t-license.txt (NVIDIA Open Model
+  License Agreement). The model card links the NVIDIA Open Model Agreement.
+  The README does not pin a model revision.
+
+Cosmos-Reason2-2B:
+  https://huggingface.co/nvidia/Cosmos-Reason2-2B
+  The apple guide identifies this gated base model, downloaded by GR00T at startup.
+  Its download terms require acceptance on Hugging Face; its gated license was
+  not retrieved in this audit. Do not infer terms from the fine-tuned policy.
+
+Wan2.2 VAE:
+  The root README documents a separate approximately 3 GB first-start download
+  by Cosmos Framework. The guide does not identify an exact repository/revision.
+  Its specific weight license is unresolved here; the Framework code license
+  is not evidence for the weights' license.
+
+Foveated DINOv3:
+  fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k
+  revision 086795d40fe1c1ef8ecb973946f057183d537ec8
+  The DINOv3 License is reproduced in dinov3-license.txt.
+  Base model: facebook/dinov3-vits16plus-pretrain-lvd1689m; fine-tuning: ImageNet-1k.
+
+MicroDuck walking checkpoint:
+  Published through the Isaac Lab asset library; no separate weight license was
+  established. Do not infer a weight license from the robot mesh or task code.
+
+Medical-pad world model, reward classifier, action statistics, and optional GR00T
+policy are user-supplied according to the current guide. No public checkpoint
+source/license is specified. Terms depend on the supplied artifacts. Locally
+trained demo policies likewise retain the terms of their inputs/base models.
