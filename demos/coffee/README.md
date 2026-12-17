@@ -90,7 +90,7 @@ local copy of the complete bundle. Preserve relative paths when copying it. A
 missing or inaccessible bundle fails through the standard asset loader; the
 demo does not generate replacements.
 
-The prepared Rizon/Sharpa robot reuses the licensed Fabrics-Sim USD and textures
+The prepared Rizon/Sharpa robot reuses the Fabrics-Sim USD and textures
 from the RJ45 insertion scene, with two malformed visual normals arrays blocked
 in a separate USD layer. It loads from `Robot/` under the selected bundle root.
 `Robot/` must include `rizon4s_sharpa.usda`, its source USD and `textures/`.
@@ -99,9 +99,7 @@ The teapot/RJ45 override `ISAACLAB_FABRICS_SIM_RIZON_SHARPA_ROOT` does not apply
 to coffee. To migrate an existing coffee override, place the prepared robot in
 `Robot/` under the selected coffee bundle.
 The source revision is `d0dbd1ddaefc4996db546949a7dfb37e39afcbeb`; its manifest
-records the source fingerprint and file checksums. The robot retains its original
-licensing and access restrictions and is not part of the BSD-licensed coffee
-props. Hosting does not change the source asset's licensing terms.
+records the source fingerprint and file checksums.
 
 The optional kitchen is prepared from NVIDIA's public
 `Isaac/Environments/replicator_kitchen/kitchen_l_island.usda`. Its placement,

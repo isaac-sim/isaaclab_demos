@@ -9,7 +9,6 @@ description = "Locomotion, recovery, and interaction tasks for the Pollen Roboti
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["licenses/*"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and RSL-RL come from the demo's pinned runtime.
 dependencies = []

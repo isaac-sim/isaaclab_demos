@@ -131,6 +131,11 @@ The repository provides the package scaffold from Isaac Lab's **External → Bla
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution policy, DCO sign-off instructions,
 and requirements for third-party material.
 
-## Assets and licensing
+## License
 
-The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. Project-specific source code is licensed under [Apache-2.0](LICENSE); inherited BSD material retains the notices in [NOTICE](NOTICE). External assets, model weights, and proprietary NVIDIA products retain their own licenses and terms. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset and media notices](ASSET_NOTICES.md) · [Source license](LICENSE)
+Isaac Lab Demos is released under [Apache 2.0](LICENSE). Material adapted from Isaac Lab retains the
+[BSD-3-Clause notices](NOTICE). The license files of its assets are present in the [`licenses`](licenses)
+directory. See [Asset notices](ASSET_NOTICES.md) for the assets used by each demo.
+
+Note that some workflows require [Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html),
+which includes components under proprietary licensing terms. Kit-less Newton workflows do not require Isaac Sim.

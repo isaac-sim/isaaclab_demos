@@ -7,10 +7,7 @@ servos and loads the hosted robot assets at startup.
 The tasks, agent configurations, and asset definitions were ported from
 [IsaacLab-MicroDuck at `eb33c64`](https://github.com/isaac-sim/IsaacLab-MicroDuck/tree/eb33c648621feb7ebb77ce4b36f90e92d494aa02).
 The demo keeps the `IsaacMicroDuck-` task IDs and the `microduck_lab` import paths.
-The demo code is licensed under [Apache-2.0](licenses/microduck-apache-license.txt)
-and includes the [upstream notices](licenses/microduck-notice.txt). See the
-[task attribution](src/microduck_lab/tasks/UPSTREAM.md) and
-[model license](licenses/microduck-models-license.md) for the Pollen Robotics sources.
+See the repository-level [asset notices](../../ASSET_NOTICES.md#microduck) for licenses and attribution.
 
 ## Run from the repository root
 
@@ -52,8 +49,8 @@ All eight prebuilt robot variants load from the Isaac Lab Nucleus asset library 
 The full-contact pair used by VelStand has 69 enabled collision shapes, distinct from the
 ten-collider curated `allcollisions` family. Robot binaries are excluded from the source package
 and wheel; setup and task startup use the hosted USDs directly. See the
-[asset attribution](src/microduck_lab/assets/ATTRIBUTION.md) for model provenance,
-licensing, the serial backlash approximation and the full-contact current-limiter deviation.
+[asset attribution](../../licenses/microduck-asset-attribution.md) for model provenance,
+the serial backlash approximation and the full-contact current-limiter deviation.
 
 ## Tasks
 

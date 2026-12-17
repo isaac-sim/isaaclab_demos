@@ -1,0 +1,18 @@
+Fabrics-Sim Rizon 4s / Sharpa bundle
+
+The current coffee robot NOTICE retrieved through Navigator is preserved in
+fabrics-sim-coffee-notice.txt. It identifies NVIDIA proprietary asset content
+and preserves original rights and licensing terms. Its preparation overlay does
+not relicense the source USD or textures.
+
+The RJ45 README retrieved through Navigator records approval for use in Isaac
+Lab's public example, preserves original licenses/access restrictions, and states
+that this approval grants no additional rights.
+
+Source revision: d0dbd1ddaefc4996db546949a7dfb37e39afcbeb (dex/fabrics-sim.git)
+RJ45/water-pouring bundle SHA-256:
+ae5d22792b44fb6d29a7691d4276bc061a5529132f01e7a0eb5795a482595d63
+
+Sources:
+https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/Robot/NOTICE
+https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaRJ45/README.md

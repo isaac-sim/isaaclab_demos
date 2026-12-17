@@ -7,7 +7,7 @@ STL meshes and converted mesh adaptations use
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); MJCF/XML, export configuration
 and part metadata use Apache 2.0. Retain the model attribution and license when sharing adapted
 geometry. The source-code license does not replace the model license. The full upstream Apache
-license is retained in [`LICENSE-UPSTREAM`](LICENSE-UPSTREAM).
+license is retained in [`microduck-upstream-license.txt`](microduck-upstream-license.txt).
 
 Source models are available at the immutable revisions
 [`d424a0c`](https://github.com/pollen-robotics/microduck_rl/tree/d424a0c899f6b33cbd3daeb279913134349c0b63)

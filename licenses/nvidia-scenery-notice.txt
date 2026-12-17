@@ -1,0 +1,12 @@
+Assets without a license file located in Navigator
+
+The source directories checked and remaining gaps are recorded in
+navigator-sources.md and the accompanying asset-license spreadsheet. No individual
+license file was found in those checked directories or relevant parent directories.
+This is a record of the lookup result, not a statement that a license does not exist.
+
+Applies to the E2E warehouse, table payloads, raspberry/punnet/NuRec scan, default
+grid ground, coffee walnut texture, data-center scenery/materials/ground, and
+conveyor warehouse racks/tables/pallet/carton payloads with no matching license.
+An open-source license on authored composition layers does not relicense their
+external payloads. Preserve original NVIDIA and third-party notices.

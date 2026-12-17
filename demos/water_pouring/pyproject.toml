@@ -9,7 +9,6 @@ description = "Rizon-Sharpa water pouring demo"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["licenses/*.txt"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
 dependencies = ["isaaclab-demos-robots"]

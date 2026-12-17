@@ -58,13 +58,15 @@ A new foveated-camera task is a folder beside these, imported in `src/isaaclab_d
 
 Everything is downloaded at first use and none of it is in this repository.
 
-| Asset | Source | Terms |
-| --- | --- | --- |
-| MicroDuck robot | Isaac Lab asset library, through Isaac Lab's walking task | Meshes copyright Pollen Robotics, CC BY-NC-SA 4.0. See the [MicroDuck demo's model license](../microduck/licenses/microduck-models-license.md). |
-| Walking policy | Isaac Lab asset library: the published checkpoint of `IsaacContrib-Velocity-Flat-MicroDuck` | Isaac Lab's terms for its published checkpoints. |
-| Kitchen (search) | Isaac Lab asset library: the kitchen of the coffee demo | See *Kitchen and teapot* in the [asset notices](../../ASSET_NOTICES.md). |
-| Sixteen YCB objects | Isaac Sim asset library, `Props/YCB/Axis_Aligned` | The YCB object models are published under CC BY 4.0. |
-| Encoder | Hugging Face, [`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`](https://huggingface.co/fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k/tree/086795d40fe1c1ef8ecb973946f057183d537ec8) at a pinned commit | The DINOv3 License, in the model repository's `LICENSE.md`. Fine-tuned from `facebook/dinov3-vits16plus-pretrain-lvd1689m` on ImageNet-1k. |
+| Asset | Source |
+| --- | --- |
+| MicroDuck robot | Isaac Lab asset library, through Isaac Lab's walking task |
+| Walking policy | Isaac Lab asset library: the published checkpoint of `IsaacContrib-Velocity-Flat-MicroDuck` |
+| Kitchen (search) | Isaac Lab asset library: the kitchen of the coffee demo |
+| Sixteen YCB objects | Isaac Sim asset library, `Props/YCB/Axis_Aligned` |
+| Encoder | Hugging Face, [`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`](https://huggingface.co/fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k/tree/086795d40fe1c1ef8ecb973946f057183d537ec8) at a pinned commit |
+
+See the repository-level [asset notices](../../ASSET_NOTICES.md#foveated-camera) for licenses and attribution.
 
 ## Tests
 

@@ -9,7 +9,6 @@ uv run --locked isaaclab-demos run water-pouring --fill_level 1.0 --fluid_render
 
 The robot USD and its textures download and are verified the first time the demo runs. To use a bundle you already have, set `ISAACLAB_FABRICS_SIM_RIZON_SHARPA_ROOT` to its directory.
 
-The teapot is based on the historic Utah Teapot developed at the University of Utah. [Model terms and attribution](licenses/utah-teapot-license.txt)
 
 ## Options
 

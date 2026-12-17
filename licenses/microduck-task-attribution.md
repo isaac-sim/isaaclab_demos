@@ -9,13 +9,13 @@ Apache-2.0-licensed [`microduck_rl`](https://github.com/pollen-robotics/microduc
 | SitStand perturbations, VelStand and full-contact site definitions | [`bae39f5`](https://github.com/pollen-robotics/microduck_rl/tree/bae39f5900b318f7e87fc485c30a31213cfa14eb) |
 
 The adapted-code notices and Apache license are retained in
-[`sitstand/UPSTREAM_NOTICE.md`](sitstand/UPSTREAM_NOTICE.md) and
-[`velstand/agents/LICENSE-microduck_rl.md`](velstand/agents/LICENSE-microduck_rl.md).
+[`microduck-sitstand-notice.md`](microduck-sitstand-notice.md) and
+[`microduck-upstream-license.txt`](microduck-upstream-license.txt).
 
-Robot geometry is copyright Pollen Robotics. The [asset attribution](../assets/ATTRIBUTION.md)
+Robot geometry is copyright Pollen Robotics. The [asset attribution](microduck-asset-attribution.md)
 describes the model license, contact properties and serial gearbox-play approximation.
-The full upstream Apache license is retained in [`assets/LICENSE-UPSTREAM`](../assets/LICENSE-UPSTREAM).
+The full upstream Apache license is retained in [`microduck-upstream-license.txt`](microduck-upstream-license.txt).
 
 VelStand uses native PPO without external teacher downloads. The existing VelStand Flat policy
 was trained in Isaac Lab from our walking checkpoint with a Pollen standing teacher; see the
-[policy guide](velstand/README.md) for its provenance and the current training configuration.
+[policy guide](../demos/microduck/src/microduck_lab/tasks/velstand/README.md) for its provenance and the current training configuration.

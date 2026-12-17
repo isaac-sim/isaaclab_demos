@@ -9,7 +9,6 @@ description = "Franka conveyor tasks and the robot, scene and MDP code the conve
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["licenses/*.txt"]
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
 dependencies = []

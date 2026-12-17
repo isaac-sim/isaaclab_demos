@@ -880,7 +880,8 @@ def seated_head_command_jerk(
     Fast head changes expose backward-tip states during sitting. Only the held value changes; the
     head-command resampling timer is preserved.
 
-    Includes Apache-2.0-licensed code from Pollen Robotics; see ``sitstand/UPSTREAM_NOTICE.md``.
+    Includes Apache-2.0-licensed code from Pollen Robotics; see
+    ``licenses/microduck-sitstand-notice.md`` at the repository root.
 
     Args:
         env: The environment instance.
@@ -922,7 +923,8 @@ def seated_backward_tip(
     Body ``-y`` pitches the nose upward. The increment is rotated into world coordinates and added to
     the root-link angular velocity while preserving linear motion.
 
-    Includes Apache-2.0-licensed code from Pollen Robotics; see ``sitstand/UPSTREAM_NOTICE.md``.
+    Includes Apache-2.0-licensed code from Pollen Robotics; see
+    ``licenses/microduck-sitstand-notice.md`` at the repository root.
 
     Args:
         env: The environment instance.
