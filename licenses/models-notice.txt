@@ -17,8 +17,14 @@ GR00T-N1.7-AppleToPlate-cosine40k-checkpoint-15000:
 Cosmos-Reason2-2B:
   https://huggingface.co/nvidia/Cosmos-Reason2-2B
   The apple guide identifies this gated base model, downloaded by GR00T at startup.
-  Its download terms require acceptance on Hugging Face; its gated license was
-  not retrieved in this audit. Do not infer terms from the fine-tuned policy.
+  Its published model metadata declares the NVIDIA Open Model License Agreement.
+  The license text displayed in the repository access prompt (September 23, 2025)
+  is preserved verbatim in cosmos-reason2-license.txt, retrieved from:
+  https://huggingface.co/api/models/nvidia/Cosmos-Reason2-2B/revision/9ce19a195e423419c349abfc86fd07178b230561
+  Model card license link:
+  https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+  The model card and current linked agreement display different version dates.
+  Download/access acceptance requirements remain those of the upstream repository.
 
 Wan2.2 VAE:
   The root README documents a separate approximately 3 GB first-start download

@@ -1,13 +1,14 @@
-Shadow Hand multiphysics USD
+Shadow Hand hosted package license
 
-No license file was found in the exact Navigator model directory or its checked
-parents:
-https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/Robots_Multiphysics/ShadowRobot/ShadowHandMultiPhysics_v0/right_hand/
+The Shadow Hand package's GPL v2 license, retrieved from Storage Navigator, is
+preserved verbatim in shadow-robot-license.txt.
 
-The existing shadow-hand-license.txt records Apache-2.0 source-model terms from
-the earlier upstream audit. It is retained as provenance, not as a license file
-retrieved for this hosted USD.
+Source:
+https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/Robots/ShadowRobot/ShadowHand/shadow-robot-LICENSE.txt
 
-A different Navigator model directory, Robots/ShadowRobot/ShadowHand/, contains
-shadow-robot-LICENSE.txt (GPL v2). That file was inspected but is not assigned to
-the multiphysics model: its coverage of this converted payload is not established.
+The demo references Robots_Multiphysics/ShadowRobot/ShadowHandMultiPhysics_v0/
+right_hand/right_hand.usda. The license is available in the related
+Robots/ShadowRobot/ShadowHand package; the exact conversion/license relationship
+between those two asset directories is not documented in the checked files.
+The earlier Apache-2.0 source-model text is retained in shadow-hand-license.txt
+as prior provenance, not as a substitute for the hosted GPL v2 license.

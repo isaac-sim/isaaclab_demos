@@ -1,0 +1,16 @@
+Raspberry source and attribution
+
+Berries COLMAP datasets by Dany Bittel
+https://github.com/danybittel/splats/releases/tag/berries
+https://danybittel.ch/
+
+The release explicitly declares Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+The full license text is preserved in raspberry-license.txt.
+
+The demo uses a derived raspberry USDZ with Gaussian, tissue-particle,
+tetrahedral and shader data. This is a conversion/adaptation of the source
+raspberry dataset, not an unmodified copy. The source release also states that
+attribution is appreciated rather than required; the attribution is retained here.
+This source license does not establish the terms of the separate PET punnet,
+room scan or table assets.

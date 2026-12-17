@@ -6,7 +6,7 @@ The full asset paths, license source URLs and lookup results are listed in the
 Checked 2026-12-17 using the signed-in Storage Navigator session. License files
 were read from the file addresses below; SHA-256 identifies the exact local copy.
 Navigator's `isaac/Isaac` namespace is not versioned by Isaac Sim release. The
-spreadsheet separately records the demos' versioned S3 paths (6.1, 6.2 or 6.3).
+spreadsheet separately records the demos' Isaac Sim 6.3 S3 paths.
 Finding a corresponding Navigator file does not establish that every versioned
 payload has identical content or that a component notice covers all dependencies.
 
@@ -25,12 +25,14 @@ payload has identical content or that a component notice covers all dependencies
 | [coffee-props-license.txt](coffee-props-license.txt) | [https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/LICENSE](https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/LICENSE) | `6acf26ea8f8c42c454e30e9ad4206bd90d8fce85a54c011568faaf10c7ccab61` |
 | [fabrics-sim-coffee-notice.txt](fabrics-sim-coffee-notice.txt) | [https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/Robot/NOTICE](https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/Robot/NOTICE) | `51acecd4fbbc795f1d66637518b93c524885c621710e4df68e241e9ffdc8658a` |
 | [replicator-kitchen-notice.txt](replicator-kitchen-notice.txt) | [https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/Kitchen/NOTICE](https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/IsaacLab/Environments/RizonSharpaCoffee/Kitchen/NOTICE) | `b3aab9887bf575655330e9c3097a869c2ea4d3e2bd8d1d128ba646feafcf13e9` |
+| [shadow-robot-license.txt](shadow-robot-license.txt) | [https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/Robots/ShadowRobot/ShadowHand/shadow-robot-LICENSE.txt](https://navigator.rc.storage.omni.nvidia.com/-/isaac/Isaac/Robots/ShadowRobot/ShadowHand/shadow-robot-LICENSE.txt) | `f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505` |
 
-## Lookup results
+## Per-directory lookup results
 
-No matching license file was located in these asset directories. Relevant parents
-were also checked where readable. An empty result is recorded without inferring
-a replacement license from a different model or from the code license.
+No separate license file was located in these asset directories. Relevant parents
+were also checked where readable. These are directory lookup results; hosted
+assets without separate terms use the [Isaac Sim asset license](isaac-sim-additional-license.txt),
+subject to component-specific terms and notices.
 
 | Checked Navigator directory | Result |
 | --- | --- |
@@ -82,7 +84,42 @@ The coffee robot NOTICE also differs from the earlier versioned S3 copy: this
 copy describes synchronization through the asset distribution pipeline and retains
 proprietary terms, rather than the older internal-development/mirroring wording.
 
-The GPL v2 file in `Robots/ShadowRobot/ShadowHand/` is for a different directory
-from the demo's multiphysics model and has not been assigned to that model.
+The GPL v2 file in `Robots/ShadowRobot/ShadowHand/` is preserved as
+[shadow-robot-license.txt](shadow-robot-license.txt). The demo loads a separate
+multiphysics directory; its conversion relationship to that package is not
+documented in the checked files.
 The limited-use supplement under `Environments/` names that subtree; it has not
 been applied to unrelated `IsaacLab/Environments/` payloads by assumption.
+
+## Component licenses and relocated assets
+
+The Flexiv and Sharpa component license files are also preserved at the root:
+[Flexiv Apache-2.0](flexiv-license.txt) and [Sharpa Apache-2.0](sharpa-wave-license.txt).
+Public sources are recorded in [fabrics-sim-notice.txt](fabrics-sim-notice.txt).
+A README is not treated as a license grant. A NOTICE that preserves proprietary
+terms without supplying those terms does not establish a complete license.
+
+The 6.3 kitchen island and bowl moved to `Fixture_Island_A01/2026.10.09/` and
+`Kitchenware_Bowl_G01/2026.10.09/`. Their USD URLs are reachable, but corresponding
+Navigator directories and exact-path LICENSE.txt files were not found. Their
+CC BY 4.0 package licenses retrieved above are retained for these relocated
+SimReady assets; the exact-path lookup result remains recorded in the spreadsheet.
+
+## Other public sources
+
+- [Isaac Sim asset license](isaac-sim-additional-license.txt): text retrieved from
+  https://docs.isaacsim.omniverse.nvidia.com/latest/common/license-isaac-sim-additional.html
+  on 2026-12-17. Applies to hosted assets without separately specified terms;
+  component licenses and notices remain applicable.
+- [Raspberry CC BY 4.0](raspberry-license.txt) and [attribution](raspberry-notice.txt):
+  https://github.com/danybittel/splats/releases/tag/berries explicitly identifies
+  the license and Dany Bittel as creator. The legal text matches the CC BY 4.0
+  text retrieved from Navigator above.
+- [Utah Teapot terms](utah-teapot-license.txt): copied from
+  https://github.com/isaac-sim/IsaacLab/blob/main/docs/licenses/assets/utah-teapot-license.txt
+  (Git blob `66e36660e6e947ef4d0ffd9c24997dc145668ad5`).
+
+- [Cosmos-Reason2 license](cosmos-reason2-license.txt): verbatim license text from
+  the model repository’s published access prompt (September 23, 2025), retrieved
+  through its public metadata at revision `9ce19a195e423419c349abfc86fd07178b230561`.
+  See [model provenance](models-notice.txt) for the exact metadata URL.

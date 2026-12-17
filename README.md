@@ -44,6 +44,9 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
+The launcher defaults to Isaac Sim 6.3 assets, independently of each demo's code pin.
+Set `ISAACSIM_ASSET_ROOT` to use a different asset server; selected regional profiles remain supported.
+
 The filter matches demos with **all** requested tags. Add `--json` to `list` to see the full commit and metadata for each result. Arguments after the demo ID go to the demo, including `--help`.
 
 Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available.
@@ -136,6 +139,8 @@ and requirements for third-party material.
 Isaac Lab Demos is released under [Apache 2.0](LICENSE). Material adapted from Isaac Lab retains the
 [BSD-3-Clause notices](NOTICE). The license files of its assets are present in the [`licenses`](licenses)
 directory. See [Asset notices](ASSET_NOTICES.md) for the assets used by each demo.
+Assets obtained from the Isaac Sim asset server without separately specified terms fall under the
+[Isaac Sim Additional Software and Materials License](licenses/isaac-sim-additional-license.txt).
 
 Note that some workflows require [Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html),
 which includes components under proprietary licensing terms. Kit-less Newton workflows do not require Isaac Sim.

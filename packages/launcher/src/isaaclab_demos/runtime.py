@@ -30,6 +30,11 @@ def launch(demo: Demo, extras: list[str], args: list[str]) -> Never:
     env = os.environ.copy()
     env.pop("VIRTUAL_ENV", None)
     env["UV_PROJECT_ENVIRONMENT"] = str(environment)
+    if env.get("ISAACSIM_ASSET_REGION_PROFILE", "us") == "us":
+        env.setdefault(
+            "ISAACSIM_ASSET_ROOT",
+            "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3",
+        )
     command = ["uv", "run", "--project", str(lab), "--locked"]
     for feature in features:
         command.extend(["--extra", feature])

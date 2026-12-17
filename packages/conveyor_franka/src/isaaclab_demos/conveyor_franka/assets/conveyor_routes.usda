@@ -46,7 +46,7 @@ def Xform "ConveyorRoutes"
         }
 
         def Material "Belt" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@</World/Looks/M_ConveyorBelt_A01_Belt>
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@</World/Looks/M_ConveyorBelt_A01_Belt>
         )
         {
         }
