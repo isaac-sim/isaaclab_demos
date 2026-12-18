@@ -139,7 +139,7 @@ and requirements for third-party material.
 Isaac Lab Demos is released under [Apache 2.0](LICENSE). Material adapted from Isaac Lab retains the
 [BSD-3-Clause notices](NOTICE). The license files of its USD assets are present in the [`licenses`](licenses)
 directory. See [USD asset notices](ASSET_NOTICES.md) for each demo’s assets and the
-entries using the [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt).
+entries using the [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt).
 
 Note that some workflows require [Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html),
 which includes components under proprietary licensing terms. Kit-less Newton workflows do not require Isaac Sim.
