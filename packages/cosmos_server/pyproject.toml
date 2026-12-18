@@ -1,0 +1,23 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-cosmos-server"
+version = "0.1.0"
+description = "Cosmos models for Isaac Lab, served through the Isaac Lab neural bridge: Transfer for camera images and the Cosmos3 world model."
+readme = "README.md"
+# The Cosmos Framework environment uses Python 3.13.
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# The service runs in Cosmos Framework's environment, which provides the model and its Torch and CUDA stack, without
+# Isaac Lab. The neural bridge carries its messages and shared GPU buffers.
+dependencies = ["isaaclab-neural-bridge", "numpy>=2", "lazy-loader>=0.4", "warp-lang>=1.17.0"]
+
+[project.scripts]
+isaaclab-cosmos-server = "isaaclab_cosmos_server.worker:main"
+isaaclab-cosmos-world-model-server = "isaaclab_cosmos_server.world_model:main"
+
+[tool.uv.sources]
+isaaclab-neural-bridge = { workspace = true }

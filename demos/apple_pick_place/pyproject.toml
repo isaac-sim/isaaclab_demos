@@ -1,0 +1,21 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-apple-pick-place"
+version = "0.1.0"
+description = "A GR00T policy on a Unitree G1 picks an apple onto a plate, optionally seeing images Cosmos generates"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins. The GR00T client of Isaac Lab's
+# locomanipulation example needs msgpack and pyzmq, which that environment does not have.
+dependencies = ["isaaclab-cosmos-transfer", "msgpack==1.2.3", "pyzmq==27.2.0"]
+
+[tool.uv.sources]
+isaaclab-cosmos-transfer = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "isaaclab_demos.apple_pick_place"
