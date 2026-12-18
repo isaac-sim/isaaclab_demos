@@ -1,22 +1,21 @@
 # USD asset notices
 
 USD assets used by each demo and links to their license files.
-**Not specified** means no explicit asset license file is included for that entry.
 
 ## Apple pick-and-place
 
 | USD asset | License / notice |
 | --- | --- |
 | Unitree G1 with Dex3 hands | [BSD-3-Clause](licenses/unitree-license.txt) |
-| E2E RA warehouse and table | **Not specified** |
-| Apple and HOT3D bamboo plate | **Not specified** |
+| E2E RA warehouse and table | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| Apple and HOT3D bamboo plate | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Coffee
 
 | USD asset | License / notice |
 | --- | --- |
 | Prepared Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
-| Table, bowl, shallow cup and spoon | **Not specified** |
+| Table, bowl, shallow cup and spoon | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Collected Replicator kitchen | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Conveyor racetrack
@@ -24,7 +23,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
-| Racetrack and parcel USD layers | **Not specified** |
+| Racetrack and parcel USD layers | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Conveyor suction
@@ -32,7 +31,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
-| Facility, suction tool, textured surface and parcel USD layers | **Not specified** |
+| Facility, suction tool, textured surface and parcel USD layers | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Conveyor warehouse
@@ -43,7 +42,7 @@ USD assets used by each demo and links to their license files.
 | Conveyor belts A03, A09, A12, A24, A29 and A38 | [CC BY 4.0](licenses/conveyor-belt-license.txt) |
 | ArchVis RackLarge A1 | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Bulk-storage rack, packing table, pallet, Thor table and carton | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
-| Warehouse, workcell, routing, support and parcel USD layers | **Not specified** |
+| Warehouse, workcell, routing, support and parcel USD layers | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Cube reorientation
@@ -76,7 +75,7 @@ USD assets used by each demo and links to their license files.
 | Legacy Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
 | Seattle Lab table | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Raspberry by [Dany Bittel](https://superspl.at/scene/04bdd392) | [CC BY 4.0](licenses/raspberry-license.txt) |
-| Clear PET punnet | **Not specified** |
+| Clear PET punnet | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Aligned NuRec room scan | [CC BY 4.0](licenses/nurec-room-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
@@ -86,7 +85,7 @@ USD assets used by each demo and links to their license files.
 | --- | --- |
 | Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | GB300 rack | [CC BY 4.0](licenses/gb300-license.txt) |
-| Data-center facility | **Not specified** |
+| Data-center facility | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Newton RJ45 plug | [Apache-2.0](licenses/rj45-plug-license.txt) |
 
 ## Water pouring
