@@ -4,15 +4,12 @@ Runnable robotics demonstrations built with Isaac Lab. Each demo has its own dir
 
 ## Browse the video gallery
 
-Open the latest successful **Demo catalog** run on `main`, download the **demo-gallery** artifact, extract it, and open `index.html`. Search by name, combine tags, select a demo to watch its recording, copy its launch command, or open its Isaac Lab commit on GitHub. The gallery opens in a browser without installing Isaac Lab. [Gallery downloads](https://github.com/isaac-sim/isaaclab_demos/actions/workflows/demos.yml?query=branch%3Amain+event%3Apush+is%3Asuccess)
+Open the [demo gallery](https://isaac-sim.github.io/isaaclab_demos/) to browse without installing Isaac Lab.
 
-From a checkout, `uv run --locked isaaclab-demos gallery` serves the gallery at `http://127.0.0.1:8000/`. To build a portable copy directly from source using only Python 3.12, run the following from the repository root.
-
-```bash
-(cd packages/launcher/src && python3.12 -m isaaclab_demos.catalog gallery --output ../../../dist/gallery)
-```
-
-Coffee plays a bundled Isaac Sim Kit recording. RJ45 insertion and water pouring stream the recordings used in the Isaac Lab docs and require an internet connection. [NVIDIA documentation videos](https://huggingface.co/datasets/nvidia/isaaclab-docs-assets/tree/c15f19793ff4f41d4aba0b39384614ca9bba6d0b/demos)
+- Use **Search demos** to find a demo by name, description, or tag.
+- Select tags to narrow the results. Demos must match all selected tags; select **All tags** to reset the tag filter.
+- Select a demo card to watch its recording and read its description.
+- Select **Copy command** under **Launch locally** to copy its launch command, or follow the **Isaac Lab** commit link to view the source revision it uses.
 
 ## Install and run a demo
 
