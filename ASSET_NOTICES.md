@@ -75,7 +75,7 @@ USD assets used by each demo and links to their license files.
 | --- | --- |
 | Legacy Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
 | Seattle Lab table | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
-| Raspberry | [CC BY 4.0](licenses/raspberry-license.txt) |
+| Raspberry by [Dany Bittel](https://superspl.at/scene/04bdd392) | [CC BY 4.0](licenses/raspberry-license.txt) |
 | Clear PET punnet | **Not specified** |
 | Aligned NuRec room scan | [CC BY 4.0](licenses/nurec-room-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
