@@ -8,7 +8,7 @@
 )
 
 def Xform "Conveyor" (
-    prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A03.usd@
+    prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A03.usd@
 )
 {
     over "SM_ConveyorBelt_A03"

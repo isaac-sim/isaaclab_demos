@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Check that two installed demos import their independently pinned Lab revisions."""
+"""Check pinned Lab imports and asset-root settings in launched demo processes."""
 
 import json
 import os
@@ -56,7 +56,10 @@ def check_pins(root: Path, tmp: Path) -> None:
         manifest = {"isaaclab_commit": commit, "title": demo_id, "description": "Probe", "tags": ["test"]}
         (demo / "demo.json").write_text(json.dumps(manifest))
         (module / "__init__.py").write_text("")
-        (module / "__main__.py").write_text("from isaaclab import revision\nprint(revision)\n")
+        (module / "__main__.py").write_text(
+            "import json\nimport os\nfrom isaaclab import revision\n"
+            "print(json.dumps({'revision': revision, 'asset_root': os.environ.get('ISAACSIM_ASSET_ROOT')}))\n"
+        )
 
     # Fetch the two revisions from the local fixture with the same Git/uv commands used for real demos.
     env = os.environ | {
@@ -69,12 +72,27 @@ def check_pins(root: Path, tmp: Path) -> None:
     }
     env.pop("VIRTUAL_ENV", None)
     subprocess.run(["uv", "lock"], cwd=demos, env=env, check=True)
-    for demo_id in ("first", "second"):
+    env.pop("ISAACSIM_ASSET_ROOT", None)
+    env.pop("ISAACSIM_ASSET_REGION_PROFILE", None)
+    us_root = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3"
+    cn_root = "https://simready-cn.s3.oss-cn-shanghai.aliyuncs.com/Assets/Isaac/6.3"
+    custom_root = "https://assets.example.test/custom/"
+    for demo_id, settings, expected_root in (
+        ("first", {}, us_root),
+        ("second", {"ISAACSIM_ASSET_REGION_PROFILE": "cn"}, cn_root),
+        ("first", {"ISAACSIM_ASSET_REGION_PROFILE": "", "ISAACSIM_ASSET_ROOT": ""}, us_root),
+        ("second", {"ISAACSIM_ASSET_REGION_PROFILE": "cn", "ISAACSIM_ASSET_ROOT": custom_root}, custom_root),
+    ):
         output = subprocess.check_output(
-            ["uv", "run", "--locked", "isaaclab-demos", "run", demo_id], cwd=demos, env=env, text=True
+            ["uv", "run", "--locked", "isaaclab-demos", "run", demo_id], cwd=demos, env=env | settings, text=True
         ).strip()
-        if output != demo_id:
-            raise AssertionError(f"Demo {demo_id} imported Lab revision {output!r}")
+        actual = json.loads(output)
+        if actual["revision"] != demo_id:
+            raise AssertionError(f"Demo {demo_id} imported Lab revision {actual['revision']!r}")
+        if actual["asset_root"] != expected_root:
+            raise AssertionError(
+                f"Demo {demo_id} received asset root {actual['asset_root']!r}; expected {expected_root!r}"
+            )
 
 
 if __name__ == "__main__":

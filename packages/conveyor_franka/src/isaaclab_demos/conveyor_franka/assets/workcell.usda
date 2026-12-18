@@ -27,7 +27,7 @@ def Xform "Workcell"
 
     # The Thor tabletop is at z=0 and its uniformly scaled feet reach the floor.
     def Xform "RobotThorTableVisual" (
-        prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Props/Mounts/thor_table.usd@
+        prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Mounts/thor_table.usd@
     )
     {
         float3 xformOp:scale = (1.0007892217879695, 1.0007892217879695, 1.0007892217879695)
