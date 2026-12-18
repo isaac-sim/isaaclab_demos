@@ -39,7 +39,6 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `cube-reorient` | First set up and start Cosmos as [Run a demo with Cosmos](#run-a-demo-with-cosmos) describes; its last step runs the demo | The Cosmos server | [Cube reorientation](demos/cube_reorient/README.md) |
 | `apple-pick-place` | First start the GR00T policy server and Cosmos, in that order, as its guide describes; its last step runs the demo | A GR00T policy server and the Cosmos server | [Apple pick-and-place](demos/apple_pick_place/README.md) |
 | `microduck` | `uv run --locked isaaclab-demos run microduck list_envs --show_presets` | | [MicroDuck tasks](demos/microduck/README.md) |
-| `foveated-camera` | `uv run --locked isaaclab-demos run foveated-camera list_envs --show_presets` | | [Foveated camera](demos/foveated_camera/README.md) |
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
