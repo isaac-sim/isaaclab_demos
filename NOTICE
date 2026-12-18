@@ -9,8 +9,8 @@ This project includes material derived from Isaac Lab under BSD-3-Clause.
 The original copyright notices and BSD terms remain applicable to that material.
 The complete original BSD notice is reproduced below.
 
-Robot assets, media and model checkpoints retain their separate terms.
-See the bundled asset and component notices for their provenance and licenses.
+External content retains its separate terms.
+See ASSET_NOTICES.md for the USD asset license entries.
 
 Isaac Lab BSD-3-Clause notice
 ============================

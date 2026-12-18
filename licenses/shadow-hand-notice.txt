@@ -10,5 +10,3 @@ The demo references Robots_Multiphysics/ShadowRobot/ShadowHandMultiPhysics_v0/
 right_hand/right_hand.usda. The license is available in the related
 Robots/ShadowRobot/ShadowHand package; the exact conversion/license relationship
 between those two asset directories is not documented in the checked files.
-The earlier Apache-2.0 source-model text is retained in shadow-hand-license.txt
-as prior provenance, not as a substitute for the hosted GPL v2 license.

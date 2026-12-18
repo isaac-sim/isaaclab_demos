@@ -7,6 +7,7 @@ Original payload: GB300/simready_usd/payloads/external.usd
 Local bundle path: Environments/GB300/external.usd
 License declared by com.nvidia.simready.packaging.json: CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
+The standard license text is preserved in gb300-license.txt.
 
 The RJ45 bundle identifies this as an unmodified payload. Its source revision's
 dataset card describes private staging. The original example's production
