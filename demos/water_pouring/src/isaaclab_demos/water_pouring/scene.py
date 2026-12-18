@@ -43,9 +43,13 @@ DEFAULT_FILL_LEVEL = 0.70
 DEFAULT_CONTAINER_USD = f"{ISAAC_NUCLEUS_DIR}/Props/Teapot/utah_teapot.usdc"
 DEFAULT_MIN_RAY_HITS = 5
 DEFAULT_ISLAND_USD = (
-    f"{ISAAC_NUCLEUS_DIR}/SimReady/Residential/Kitchen/Counters/Island_A01/sm_fixture_island_a01_01.usd"
+    f"{ISAAC_NUCLEUS_DIR}/SimReady/Residential/Kitchen/"
+    "Counters/Fixture_Island_A01/2026.10.09/sm_fixture_island_a01_01.usd"
 )
-DEFAULT_BOWL_USD = f"{ISAAC_NUCLEUS_DIR}/SimReady/Residential/Kitchen/Dishware/Bowl_G01/sm_kitchenware_bowl_g01_01.usd"
+DEFAULT_BOWL_USD = (
+    f"{ISAAC_NUCLEUS_DIR}/SimReady/Residential/Kitchen/Dishware/Kitchenware_Bowl_G01/2026.10.09/"
+    "sm_kitchenware_bowl_g01_01.usd"
+)
 
 
 # Use one 1.25 ms solver step per outer loop iteration and retain the original 400 Hz render cadence.

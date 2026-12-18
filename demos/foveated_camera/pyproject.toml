@@ -1,3 +1,8 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 [build-system]
 requires = ["uv_build>=0.12.6,<0.14"]
 build-backend = "uv_build"
@@ -8,7 +13,7 @@ version = "0.1.0"
 description = "Foveated-camera tasks: a robot sees through a foveated camera and decides where to look as well as how to move"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "Apache-2.0"
+license = "Apache-2.0 AND LicenseRef-NvidiaProprietary"
 authors = [{ name = "The Isaac Lab Project Developers" }]
 # Isaac Lab, RSL-RL, the foveated camera and the fovi library come from the demo's pinned runtime, through the extras
 # in demo.json. The fovi library's models refuse to import without accelerate and timm, which Isaac Lab's fovi extra

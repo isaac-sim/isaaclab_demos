@@ -2833,7 +2833,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Bench" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/PackingTable/packing_table.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/PackingTable/packing_table.usd@
         )
         {
             float xformOp:rotateZ = 90
@@ -2846,7 +2846,7 @@ def Xform "Warehouse"
     def "Dispatch"
     {
         def Xform "Pallet0" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Pallet/o3dyn_pallet.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Pallet/o3dyn_pallet.usd@
         )
         {
             float xformOp:rotateZ = 10
@@ -2856,7 +2856,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Pallet1" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Pallet/o3dyn_pallet.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Pallet/o3dyn_pallet.usd@
         )
         {
             float xformOp:rotateZ = -7
@@ -2866,7 +2866,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Pallet2" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Pallet/o3dyn_pallet.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Pallet/o3dyn_pallet.usd@
         )
         {
             float3 xformOp:scale = (0.8, 0.8, 0.8)
@@ -2875,7 +2875,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Pallet3" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Pallet/o3dyn_pallet.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Pallet/o3dyn_pallet.usd@
         )
         {
             float3 xformOp:scale = (0.8, 0.8, 0.8)
@@ -2884,7 +2884,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Pallet4" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Pallet/o3dyn_pallet.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Pallet/o3dyn_pallet.usd@
         )
         {
             float xformOp:rotateZ = 12
@@ -3547,7 +3547,7 @@ def Xform "Warehouse"
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
 
         def Xform "Lower0" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3557,7 +3557,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Lower1" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3567,7 +3567,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Lower2" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3577,7 +3577,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Lower3" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3587,7 +3587,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Lower4" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3597,7 +3597,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Lower5" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3607,7 +3607,7 @@ def Xform "Warehouse"
         }
 
         def Xform "ReturnLow0" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3617,7 +3617,7 @@ def Xform "Warehouse"
         }
 
         def Xform "ReturnLow1" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A09.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3627,7 +3627,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Ramp0" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A38.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A38.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3637,7 +3637,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Ramp1" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A38.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A38.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -3647,7 +3647,7 @@ def Xform "Warehouse"
         }
 
         def Xform "ReturnHigh0" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A29.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A29.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3657,7 +3657,7 @@ def Xform "Warehouse"
         }
 
         def Xform "ReturnHigh1" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A29.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A29.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3667,7 +3667,7 @@ def Xform "Warehouse"
         }
 
         def Xform "ReturnHigh2" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A29.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A29.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3677,7 +3677,7 @@ def Xform "Warehouse"
         }
 
         def Xform "RightTurn" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A12.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A12.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 0)
@@ -3687,7 +3687,7 @@ def Xform "Warehouse"
         }
 
         def Xform "LeftTurn" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A12.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A12.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)
@@ -3697,7 +3697,7 @@ def Xform "Warehouse"
         }
 
         def Xform "Divert" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.1/Isaac/Props/Conveyors/ConveyorBelt_A24.usd@
+            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/Props/Conveyors/ConveyorBelt_A24.usd@
         )
         {
             float3 xformOp:rotateXYZ = (0, 0, 180)

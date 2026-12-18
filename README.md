@@ -40,6 +40,9 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 
 Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
 
+The launcher defaults to Isaac Sim 6.3 assets, independently of each demo's code pin.
+Set `ISAACSIM_ASSET_ROOT` to use a different asset server; selected regional profiles remain supported.
+
 The filter matches demos with **all** requested tags. Add `--json` to `list` to see the full commit and metadata for each result. Arguments after the demo ID go to the demo, including `--help`.
 
 Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim`) and Newton RTX (`ovrtx`). Pass `--extra` before the demo ID for each optional dependency, including `video` for recording. For example, run `uv run --locked isaaclab-demos run --extra ovrtx --extra video rj45 --viz newton_rtx --video`. The direct commands `sharpa-coffee`, `sharpa-rj45`, and `sharpa-water-pouring` also remain available.
@@ -125,6 +128,13 @@ The repository provides the package scaffold from Isaac Lab's **External → Bla
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution policy, DCO sign-off instructions,
 and requirements for third-party material.
 
-## Assets and licensing
+## License
 
-The three Sharpa demos were adapted from Isaac Lab. Scene assets download from their original hosts on first use and retain their original license terms. Project-specific source code is licensed under [Apache-2.0](LICENSE); inherited BSD material retains the notices in [NOTICE](NOTICE). External assets, model weights, and proprietary NVIDIA products retain their own licenses and terms. This repository is internal and its first public release requires OSRB review. [Original Sharpa change](https://github.com/isaac-sim/IsaacLab/pull/9010/commits/af0e2e564c8feb553e49440973d3c2bd35768d5e) · [Asset and media notices](ASSET_NOTICES.md) · [Source license](LICENSE)
+Isaac Lab Demos is released under [Apache 2.0](LICENSE), except for NVIDIA modifications in MicroDuck-related
+files explicitly marked with proprietary terms in their headers and [NOTICE](NOTICE). Material adapted from Isaac Lab retains the
+[BSD-3-Clause notices](NOTICE). The license files of its USD assets are present in the [`licenses`](licenses)
+directory. See [USD asset notices](ASSET_NOTICES.md) for each demo’s assets and the
+entries using the [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt).
+
+Note that some workflows require [Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html),
+which includes components under proprietary licensing terms. Kit-less Newton workflows do not require Isaac Sim.

@@ -12,7 +12,10 @@ existing copyright notices and the terms of components identified in [NOTICE](NO
 External assets, model weights, and proprietary NVIDIA products retain their own licenses
 and terms. The repository's Apache-2.0 license does not relicense them. Include the source,
 applicable license, and required attribution for any external material you contribute, and
-update `ASSET_NOTICES.md` when adding or changing assets, media, or model references.
+update the per-demo asset list in `ASSET_NOTICES.md` when adding or changing
+assets, media, or model references. Put full license texts and attribution notices in
+[`licenses`](licenses). Keep license terms centralized there rather than in individual demos or packages.
+Identify unresolved payload terms explicitly rather than applying the code license.
 
 ## Developer Certificate of Origin
 
