@@ -1,0 +1,138 @@
+Isaac Lab Demos
+
+Copyright (c) 2022-2026, The Isaac Lab Project Developers
+https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md
+
+Project-specific source code is licensed under the Apache License, Version 2.0,
+except for NVIDIA modifications explicitly marked LicenseRef-NvidiaProprietary.
+
+This project includes material derived from Isaac Lab under BSD-3-Clause.
+The original copyright notices and BSD terms remain applicable to that material.
+The complete original BSD notice is reproduced below.
+
+External content retains its separate terms.
+See ASSET_NOTICES.md for the USD asset license entries.
+
+Isaac Lab BSD-3-Clause notice
+============================
+
+Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+
+All rights reserved.
+
+SPDX-License-Identifier: BSD-3-Clause
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Pollen Robotics MicroDuck
+=========================
+
+Copyright 2026 Pollen Robotics.
+
+MicroDuck task configurations, recovery events and reward terms are adapted from
+Pollen Robotics' microduck_rl under Apache License 2.0:
+https://github.com/pollen-robotics/microduck_rl
+The MJCF robot descriptions, export configurations and Onshape part metadata
+carry Apache-2.0 terms. The 3D meshes and converted mesh adaptations carry
+CC BY-NC-SA 4.0 terms. Both component licenses are reproduced in
+licenses/microduck-license.txt.
+
+NVIDIA modifications in MicroDuck-related source files are marked
+"Not a contribution" and LicenseRef-NvidiaProprietary. The original Pollen
+Robotics copyright and Apache-2.0 notice remain in those source files,
+alongside the NVIDIA proprietary terms. These source-code notices do not
+replace the CC BY-NC-SA 4.0 terms of the mesh geometry.
+
+The adaptations include the seated recovery events and neck strain reward from
+src/mjlab_microduck/tasks/microduck_sitstand_env_cfg.py and the
+seated_head_command_jerk, seated_backward_tip and neck_torque_when_tilted functions
+in src/mjlab_microduck/tasks/mdp.py.
+
+The following hosted-asset attribution refers to licenses/microduck-license.txt
+as its accompanying LICENSE.
+
+MicroDuck local USD assets
+
+microduck_walk.usd, microduck_allcollisions.usd, and microduck_rollers.usd
+derive from Pollen Robotics' MicroDuck models:
+https://github.com/pollen-robotics/microduck_rl
+Revision: d424a0c899f6b33cbd3daeb279913134349c0b63
+License: Geometries are under CC BY-NC-SA 4.0, everything else under Apache-2.0; see the accompanying LICENSE.
+
+Source MJCFs: src/mjlab_microduck/robot/microduck/robot_walk.xml,
+robot_allcollisions.xml, and robot_allcollisions_rollers.xml, including their
+referenced meshes. The USDs originated in the supplied 2026-09-09 USD export.
+
+The previous export repairs and MjcJointAPI authoring were retained. On
+2026-10-02 these local copies received 14 NewtonBamDriveAPI actuator prims,
+positive Newton joint friction and SI passive damping from the XL330 m6 fit.
+The fit is from Rhoban BAM revision 62bd8ce12154340be97e06f7f41a0ca8f116d967.
+The unused USD position-drive gains were set to zero. Masses, inertias,
+transforms, geometry, collision settings, armatures and joint limits were preserved.
+
+The three *_backlash.usd files add the serial gear-play model from the original
+MicroDuck backlash export: fourteen ±1-degree hinges, 0.01 N.m.s/rad passive
+hinge damping, 0.001 kg.m^2 hinge armature, and lightweight intermediate links.
+Servo position feedback includes the corresponding passive hinge; the BAM
+prim records newton:hasBacklash=1. Original body, mesh, collider, and wheel
+properties were retained. This authoring was applied locally on 2026-10-02.
+The all-collisions backlash USD explicitly filters each lower leg against its
+own sole, preserving the original adjacent-body exclusions after the dummy
+links are inserted. Walking and roller variants have no active collider pairs
+that lose their original adjacency exclusion.
+
+Raspberry
+=========
+
+Berries COLMAP datasets by Dany Bittel: https://danybittel.ch/
+https://github.com/danybittel/splats/releases/tag/berries
+Licensed under CC BY 4.0, reproduced in licenses/raspberry-license.txt.
+The raspberry USDZ is an adaptation of the source raspberry dataset.
+
+NuRec room
+==========
+
+PhysicalAI-Robotics-NuRec by NVIDIA:
+https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-NuRec
+Licensed under CC BY 4.0, reproduced in licenses/nurec-room-license.txt.
+The aligned Endeavor living-room scan adds an alignment transform.
+
+GB300 rack
+==========
+
+NVIDIA DSX GB300 from NVIDIA's simready-dsx dataset:
+https://huggingface.co/datasets/nvidia/simready-dsx
+Licensed under CC BY 4.0, reproduced in licenses/gb300-license.txt.
+
+NVIDIA component notices
+========================
+
+NVIDIA-authored content in the prepared Rizon4s/Sharpa robot bundle retains its
+original rights and licensing terms. It is not licensed under the BSD license
+of the coffee demo code or props.
+
+Original NVIDIA and third-party notices in the collected Replicator kitchen's
+MDL materials remain applicable.
