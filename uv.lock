@@ -16,7 +16,6 @@ members = [
     "isaaclab-demos-conveyor-warehouse",
     "isaaclab-demos-cube-reorient",
     "isaaclab-demos-foveated-camera",
-    "isaaclab-demos-medical-pad",
     "isaaclab-demos-microduck",
     "isaaclab-demos-raspberry-picking",
     "isaaclab-demos-rj45",
@@ -420,17 +419,6 @@ requires-dist = [
     { name = "torch", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torchvision", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu130" },
 ]
-
-[[package]]
-name = "isaaclab-demos-medical-pad"
-version = "0.1.0"
-source = { editable = "demos/medical_pad" }
-dependencies = [
-    { name = "isaaclab-neural" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "isaaclab-neural", editable = "packages/neural" }]
 
 [[package]]
 name = "isaaclab-demos-microduck"
