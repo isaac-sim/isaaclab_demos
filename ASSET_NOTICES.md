@@ -2,12 +2,6 @@
 
 The [Apache-2.0 repository license](LICENSE) covers project-specific code. The MicroDuck package includes its [upstream notices](demos/microduck/licenses/microduck-notice.txt). The entries below identify the sources and terms we could trace for assets shipped with the demos or used in their previews. The robot and Utah Teapot notices come from [Isaac Lab’s asset licenses at the reviewed revision](https://github.com/isaac-sim/IsaacLab/tree/ccd75adfa1cba1d136196e3e040291cedfacdca4/docs/licenses/assets).
 
-## Bundled robot description
-
-The medical-pad demo ships [H2_with_sharpa_hands.urdf](demos/medical_pad/src/isaaclab_demos/medical_pad/assets/resources/H2_with_sharpa_hands.urdf). It is a byte-for-byte copy of the [medical-pad file from Isaac Lab PR #9114](https://github.com/isaac-sim/IsaacLab/blob/53c617c70a01fd239358d9ff2a3cb1ef2e1a9d4e/source/isaaclab_tasks/isaaclab_tasks/contrib/medical_pad_unfold/assets/resources/H2_with_sharpa_hands.urdf). It contains links, joints and inertial data without visual or collision meshes. Its link and joint names match [Unitree’s H2 Plus description](https://github.com/unitreerobotics/unitree_ros/blob/de7f712acbe0b9dde77ca4e1c35183396c2a9b82/robots/h2_plus/H2_Plus.urdf), with differences in numerical values including joint limits.
-
-Isaac Lab identifies two component notices for H2 Plus with Sharpa Wave hands. Copies of both notices ship in the medical-pad package. The upstream audit names the composite USD and its component licensors. The combined URDF has no separate license header. [Unitree H2 · BSD-3-Clause](demos/medical_pad/licenses/unitree-h2-license.txt) · [Sharpa Wave · Apache-2.0](demos/medical_pad/licenses/sharpa-wave-license.txt) · [Isaac Lab asset audit](https://github.com/isaac-sim/IsaacLab/pull/8540#issuecomment-6178695409)
-
 ## Gallery media
 
 | Demos | Files and provenance | Documented terms |
@@ -17,7 +11,6 @@ Isaac Lab identifies two component notices for H2 Plus with Sharpa Wave hands. C
 | Raspberry picking | The poster is an RTX still of the Isaac Lab raspberry scene using MPM. [Demo and asset paths](demos/raspberry_picking/README.md#assets) | Separate public redistribution terms for the depicted assets and still have not been established. |
 | Conveyor racetrack, warehouse and suction | Three posters copied byte-for-byte from the [original Isaac Lab documentation previews](https://github.com/isaac-sim/IsaacLab/commit/401bdf82845d5ebb502fca61b40ce7c67979bb25) in the [conveyor demo migration](https://github.com/isaac-sim/isaaclab_demos/pull/5). | No separate media grant was identified for these posters. |
 | Apple pick-and-place and cube reorientation | Each poster is a Cosmos-generated image conditioned on the demo’s depth frame. The demo guides also identify their rendered and depth images. [Apple](demos/apple_pick_place/README.md) · [Cube](demos/cube_reorient/README.md) | The [model’s OpenMDW-1.1 license](https://openmdw.ai/license/1-1/) places no restrictions on sharing its outputs. Rights in the depicted assets and source frames are a separate question. [Pinned model card](https://huggingface.co/nvidia/Cosmos3-Nano-Sim-Transfer/blob/45510d5b8cefa338b7abc01eb702cf1e9cdf6742/README.md) |
-| Medical pad | The bundled poster and MP4 are a generated frame and clip from a Cosmos3 replay with the medical-pad checkpoints. [Contributor’s recording description](https://github.com/isaac-sim/isaaclab_demos/pull/12) | Public distribution of these outputs requires confirmation for the replay inputs and outputs. The demo guide identifies the separate [checkpoint sources](demos/medical_pad/README.md). |
 
 ## Externally hosted robot and scenery
 
