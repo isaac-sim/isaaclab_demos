@@ -45,3 +45,53 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
 ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Pollen Robotics MicroDuck
+=========================
+
+Copyright 2026 Pollen Robotics.
+
+MicroDuck task configurations, recovery events and reward terms are adapted from
+Pollen Robotics' microduck_rl under Apache License 2.0:
+https://github.com/pollen-robotics/microduck_rl
+The robot descriptions and hosted USD package carry Apache-2.0 terms. The 3D
+meshes and converted mesh adaptations carry CC BY-NC-SA 4.0 terms. Both component
+licenses are reproduced in licenses/microduck-license.txt.
+
+The adaptations include the seated recovery events and neck strain reward from
+src/mjlab_microduck/tasks/microduck_sitstand_env_cfg.py and the
+seated_head_command_jerk, seated_backward_tip and neck_torque_when_tilted functions
+in src/mjlab_microduck/tasks/mdp.py.
+
+Raspberry
+=========
+
+Berries COLMAP datasets by Dany Bittel: https://danybittel.ch/
+https://github.com/danybittel/splats/releases/tag/berries
+Licensed under CC BY 4.0, reproduced in licenses/raspberry-license.txt.
+The raspberry USDZ is an adaptation of the source raspberry dataset.
+
+NuRec room
+==========
+
+PhysicalAI-Robotics-NuRec by NVIDIA:
+https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-NuRec
+Licensed under CC BY 4.0, reproduced in licenses/nurec-room-license.txt.
+The aligned Endeavor living-room scan adds an alignment transform.
+
+GB300 rack
+==========
+
+NVIDIA DSX GB300 from NVIDIA's simready-dsx dataset:
+https://huggingface.co/datasets/nvidia/simready-dsx
+Licensed under CC BY 4.0, reproduced in licenses/gb300-license.txt.
+
+NVIDIA component notices
+========================
+
+NVIDIA-authored content in the prepared Rizon4s/Sharpa robot bundle retains its
+original rights and licensing terms. It is not licensed under the BSD license
+of the coffee demo code or props.
+
+Original NVIDIA and third-party notices in the collected Replicator kitchen's
+MDL materials remain applicable.

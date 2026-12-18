@@ -1,9 +1,0 @@
-Rizon4s/Sharpa robot USD and textures from the existing authorized Fabrics-Sim
-workstation bundle. Source revision: d0dbd1ddaefc4996db546949a7dfb37e39afcbeb.
-NVIDIA proprietary asset content; original rights and licensing terms remain
-applicable. This prepared bundle accompanies the Isaac Lab coffee demo and is
-synchronized through the Isaac asset distribution pipeline. It is not licensed
-under the BSD license of the coffee demo code or props.
-The rizon4s_sharpa.usda layer only blocks two malformed visual normals arrays,
-allowing the native USD importer to recompute them. Source geometry, UVs,
-materials, textures, joints, collisions and original USD remain unchanged.

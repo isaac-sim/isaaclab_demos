@@ -11,9 +11,7 @@ The first two tasks put the camera on the head of the Pollen Robotics MicroDuck 
 
 ## Run from the repository root
 
-The launcher installs the demo's pinned Isaac Lab environment with the `fovi` and `rsl-rl` extras. The smoke check resets one search environment and advances one step on CUDA. Its first run downloads the robot, the scene, the walking policy and the encoder.
-
-The `fovi` library's models refuse to import without `accelerate` and `timm`, which Isaac Lab's `fovi` extra leaves out, so the demo lists the two as its own dependencies. Both depend on PyTorch. The launcher resolves a demo's dependencies on top of the pinned environment and keeps the versions it finds there, except PyTorch's, whose locked build is not on PyPI. The demo's `pyproject.toml` therefore pins PyTorch and torchvision to the versions Isaac Lab locks at this commit, from the same index. Change that pin together with `isaaclab_commit`; `tests/test_runtime.py` fails if the two drift apart.
+The launcher installs the demo's pinned Isaac Lab environment with the `fovi` and `rsl-rl` extras. The smoke check resets one search environment and advances one step on CUDA. The first run can take several minutes.
 
 ```bash
 uv run --locked isaaclab-demos run foveated-camera list_envs --show_presets
@@ -42,36 +40,3 @@ The launcher also forwards `zero_agent`, `random_agent`, `train_multigpu` and `b
 - **Starts by difficulty.** Episodes start from a bank of reset states, from the target on the fovea half a metre away to the target behind the robot across the room, and training draws more of the starts it fails.
 
 The tasks run on Newton MJWarp physics with the Newton Warp renderer. Every simulated robot stands in the same place, where each sees the scene and its own objects and none of the others' robots or objects.
-
-## Layout
-
-| Path | Holds |
-| --- | --- |
-| `src/isaaclab_demos/foveated_camera/encoder.py` | The frozen foveated DINOv3 observation term, for any task in this folder. |
-| `src/isaaclab_demos/foveated_camera/microduck/` | What the two MicroDuck tasks share: the environment class, the scene, the policy model, the sampling of starts. |
-| `src/isaaclab_demos/foveated_camera/microduck_search/` | Household search: its configuration and agent. |
-| `src/isaaclab_demos/foveated_camera/microduck_pursuit/` | Household pursuit: its configuration and agent. |
-
-A new foveated-camera task is a folder beside these, imported in `src/isaaclab_demos/foveated_camera/__init__.py`. All tasks of the demo share its Isaac Lab pin.
-
-## Assets
-
-Everything is downloaded at first use and none of it is in this repository.
-
-| Asset | Source |
-| --- | --- |
-| MicroDuck robot | Isaac Lab asset library, through Isaac Lab's walking task |
-| Walking policy | Isaac Lab asset library: the published checkpoint of `IsaacContrib-Velocity-Flat-MicroDuck` |
-| Kitchen (search) | Isaac Lab asset library: the kitchen of the coffee demo |
-| Sixteen YCB objects | Isaac Sim asset library, `Props/YCB/Axis_Aligned` |
-| Encoder | Hugging Face, [`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`](https://huggingface.co/fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k/tree/086795d40fe1c1ef8ecb973946f057183d537ec8) at a pinned commit |
-
-See the repository-level [asset notices](../../ASSET_NOTICES.md#foveated-camera) for licenses and attribution.
-
-## Tests
-
-```bash
-uv run --locked python tools/run_tests.py --extras foveated-camera demos/foveated_camera/tests
-```
-
-`--extras` installs the demo's Isaac Lab extras beside the test extra. Without it only the registration test runs and the others are skipped, which is what CI does on CPU. The environment test needs a GPU and is skipped without one, and the encoder test downloads the encoder.

@@ -21,7 +21,7 @@ Isaac Lab and Newton:
 
 Use Linux, an NVIDIA RTX GPU, and [uv](https://docs.astral.sh/uv/). Run the commands below from the
 Isaac Lab Demos repository root. The manifest installs the pinned Isaac Lab revision and its `ovrtx` extra.
-The first run can take several minutes to download assets and compile renderer shaders.
+The first run can take several minutes to prepare the environment and compile renderer shaders.
 
 The demo pins the Isaac Lab revision that supplied the shared Gaussian scene data and renderer APIs. While the
 pin is only available from the integration branch, seed the launcher cache from an Isaac Lab checkout that
@@ -82,65 +82,11 @@ uv run --locked isaaclab-demos run raspberry-picking --smoke --tissue_solver vbd
 | `--width`, `--height` | 1280 × 720 | Viewer image size |
 | `--gamepad_device PATH` | first `/dev/input/js*` | Linux joystick to teleoperate with (`teleop_gamepad`) |
 
-### Render backends
-
-The Newton visualizer displays the RTX scene camera in the live window.
-
-The camera pipelines rendering with one capture of image latency and orders image reads on the CUDA stream.
-MPM grid-status flags are copied to pinned host memory asynchronously and checked when ready; grid failures may
-therefore be reported on a later physics step. Reset, shutdown, debug checks, and `--smoke` still check them synchronously.
-Action-finiteness checks also run asynchronously on the GPU.
-
-The berries, container, dishes, and room are declared once in `cfg.scene.visuals`. The task publishes tissue-driven
-Gaussian buffers through `SceneDataProvider.register_gaussian_field()`. Isaac Lab's renderer handles scene updates.
-When configuring a Warp camera for this scene, set `enable_particles=False` and
-`enable_deformable_triangles=False` on `NewtonWarpRendererCfg` to show only the berry splats.
-
-### Code layout
-
-Paths are relative to `src/isaaclab_demos/raspberry_picking/`.
-
-| Path | |
-|---|---|
-| `pick_berries_env_cfg.py`, `pick_berries_env.py` | The scene (robot, table, tableware, berries) and the environment |
-| `physics/` | `tissue.py` loads and places the berries. `coupling.py` configures the shared Newton coupler for the arm, fingers, and tissue. |
-| `gaussian_splats/` | The MPM and VBD bindings deform the Gaussians, and `visuals.py` publishes those fields through scene data |
-| `mdp/actions.py` | Arm and gripper actions |
-| `control/` | Keyboard and gamepad controls |
-| `rendering/` | Scene camera configuration and viewpoints |
-| `scene/` | Tableware collision geometry and visuals, and the aligned room scan |
-| `assets/` | Where the assets live (`asset_paths.py`) and how the berry's is read (`berry_asset.py`) |
-| `__main__.py` | The launcher entry point and smoke check |
-
-Each module's docstring explains its part; the solvers' docstrings list their methods and references.
-
 ### Tissue solvers
 
-The default **MPM** solver (`physics/grasp_mpm.py`) builds on Newton's implicit MPM, using
-`example_mpm_pinch_carry` as a reference for frictional grasping. A strong squeeze can bruise, tear, or permanently
-deform the tissue. Newton supplies the elasto-plastic material and per-particle yield limits. The task accumulates
-bruise and tear damage and feeds it back into those limits. The task also refreshes collider masses when the coupler
-sets the fingers' effective masses after solver construction. The pinned MPM solver refreshes particle material
-properties on model changes, so the task handles the body inertia notification.
-
-The **VBD** solver (`physics/grasp_vbd.py`) uses the asset's tetrahedral mesh for frictional grasping. The task sets
-tissue-contact damping and builds per-berry exclusions for Newton's vertex-triangle and edge-edge contact filters.
-The damped elastic tissue recovers its shape after a squeeze. With either solver, the arm passes through the
-tableware. Stiffnesses are empirical handling presets.
-
-The task's Gaussian bindings use each solver's tissue state to update splat centers, scales, and orientations.
-Newton's deformable visual mesh updates vertex positions. The optional stochastic material also uses splat shading
-rotations and, for MPM, bruise tint.
-
-### Assets
-
-The raspberry is one USDZ package: its Gaussians with degree-three spherical harmonics, its tissue particles, its
-tetrahedral mesh with the Gaussians' binding to it, simulation metadata and MDL shader. The punnet is a visual USDZ
-package; simple collision walls follow its tapered cavity (`scene/tableware.py`). The room is a Gaussian scan. All are
-fetched from Isaac Lab's Nucleus asset root on first use and cached (`assets/asset_paths.py`);
-`ISAACLAB_BERRY_ASSET_ROOT` replaces that root with another one of the same layout, holding
-`Objects/Berries/raspberry.usdz`, `Objects/Berries/clear_pet_container.usdz` and
-`Environments/NuRec/hand_hold-endeavor-livingroom_aligned.usdz`.
+The default MPM solver allows bruising, tearing and permanent deformation under a
+strong squeeze. Use `--tissue_solver vbd` for elastic tissue that recovers its
+shape after squeezing. With either solver, the arm passes through the tableware.
 
 ### Known limitations
 

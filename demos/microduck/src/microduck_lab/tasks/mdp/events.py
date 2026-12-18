@@ -881,7 +881,7 @@ def seated_head_command_jerk(
     head-command resampling timer is preserved.
 
     Includes Apache-2.0-licensed code from Pollen Robotics; see
-    ``licenses/microduck-sitstand-notice.md`` at the repository root.
+    ``NOTICE`` at the repository root.
 
     Args:
         env: The environment instance.
@@ -924,7 +924,7 @@ def seated_backward_tip(
     the root-link angular velocity while preserving linear motion.
 
     Includes Apache-2.0-licensed code from Pollen Robotics; see
-    ``licenses/microduck-sitstand-notice.md`` at the repository root.
+    ``NOTICE`` at the repository root.
 
     Args:
         env: The environment instance.

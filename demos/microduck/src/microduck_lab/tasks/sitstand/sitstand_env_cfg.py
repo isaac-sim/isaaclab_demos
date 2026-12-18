@@ -11,7 +11,7 @@ head-command changes and backward pitch kicks train seated recovery; neck-strain
 backward overextension. Body and head contact support transitions without a fall termination.
 
 Seated recovery terms include Apache-2.0-licensed contributions from Pollen Robotics; see
-``licenses/microduck-sitstand-notice.md`` at the repository root.
+``NOTICE`` at the repository root.
 """
 
 import math

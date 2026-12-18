@@ -3156,7 +3156,7 @@ def neck_torque_when_tilted(
     """Charge head-joint strain during backward lean in the slewed seated target.
 
     Includes Apache-2.0-licensed code from Pollen Robotics; see
-    ``licenses/microduck-sitstand-notice.md`` at the repository root.
+    ``NOTICE`` at the repository root.
 
     Args:
         env: The environment instance.

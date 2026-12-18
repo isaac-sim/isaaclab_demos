@@ -2,7 +2,6 @@
 
 USD assets used by each demo and links to their license files.
 **Not specified** means no explicit asset license file is included for that entry.
-Source records are in the [license directory](licenses).
 
 ## Apple pick-and-place
 
@@ -16,7 +15,7 @@ Source records are in the [license directory](licenses).
 
 | USD asset | License / notice |
 | --- | --- |
-| Prepared Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt); [component notices](licenses/fabrics-sim-notice.txt) |
+| Prepared Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | Table, bowl, shallow cup and spoon | **Not specified** |
 | Collected Replicator kitchen | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
 
@@ -51,7 +50,7 @@ Source records are in the [license directory](licenses).
 
 | USD asset | License / notice |
 | --- | --- |
-| Shadow Hand multiphysics model | [GPL v2 package license](licenses/shadow-robot-license.txt); [provenance](licenses/shadow-hand-notice.txt) |
+| Shadow Hand multiphysics model | [GPL v2](licenses/shadow-robot-license.txt) |
 | DexCube and goal copy | [CC BY 4.0](licenses/dex-cube-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
 
@@ -59,7 +58,7 @@ Source records are in the [license directory](licenses).
 
 | USD asset | License / notice |
 | --- | --- |
-| MicroDuck walking robot | [Hosted Apache-2.0](licenses/microduck-license.txt); [attribution and license discrepancy](licenses/microduck-notice.txt) |
+| MicroDuck walking robot | [Apache-2.0 / CC BY-NC-SA 4.0](licenses/microduck-license.txt) |
 | YCB household objects (16 models) | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
 | Collected Replicator kitchen | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
 
@@ -67,7 +66,7 @@ Source records are in the [license directory](licenses).
 
 | USD asset | License / notice |
 | --- | --- |
-| Walking, all-collisions, roller and full-contact robot variants, including backlash variants | [Hosted Apache-2.0](licenses/microduck-license.txt); [attribution and license discrepancy](licenses/microduck-notice.txt) |
+| Walking, all-collisions, roller and full-contact robot variants, including backlash variants | [Apache-2.0 / CC BY-NC-SA 4.0](licenses/microduck-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
 
 ## Raspberry picking
@@ -76,24 +75,25 @@ Source records are in the [license directory](licenses).
 | --- | --- |
 | Legacy Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
 | Seattle Lab table | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
-| Raspberry | [CC BY 4.0](licenses/raspberry-license.txt); [attribution](licenses/raspberry-notice.txt) |
+| Raspberry | [CC BY 4.0](licenses/raspberry-license.txt) |
 | Clear PET punnet | **Not specified** |
-| Aligned NuRec room scan | [CC BY 4.0](licenses/nurec-room-license.txt); [attribution](licenses/nurec-room-notice.txt) |
+| Aligned NuRec room scan | [CC BY 4.0](licenses/nurec-room-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-additional-license.txt) |
 
 ## RJ45
 
 | USD asset | License / notice |
 | --- | --- |
-| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt); [component notices](licenses/fabrics-sim-notice.txt) |
-| GB300 rack | [CC BY 4.0](licenses/gb300-license.txt); [attribution](licenses/gb300-notice.txt) |
+| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
+| GB300 rack | [CC BY 4.0](licenses/gb300-license.txt) |
 | Data-center facility | **Not specified** |
-| Newton RJ45 plug | [Apache-2.0](licenses/newton-license.txt) |
+| Newton RJ45 plug | [Apache-2.0](licenses/rj45-plug-license.txt) |
 
 ## Water pouring
 
 | USD asset | License / notice |
 | --- | --- |
-| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt); [component notices](licenses/fabrics-sim-notice.txt) |
+| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | Utah Teapot | [Utah model terms and attribution](licenses/utah-teapot-license.txt) |
-| SimReady kitchen island A01 and bowl G01 | [CC BY 4.0](licenses/simready-kitchen-assets-license.txt) |
+| SimReady kitchen island A01 | [CC BY 4.0](licenses/simready-kitchen-island-license.txt) |
+| SimReady bowl G01 | [CC BY 4.0](licenses/simready-kitchen-bowl-license.txt) |
