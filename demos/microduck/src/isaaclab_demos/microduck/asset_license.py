@@ -41,7 +41,7 @@ if TYPE_CHECKING:
     from isaaclab.sim import UsdFileCfg
     from pxr import Usd
 
-ACCEPTANCE_ENV = "ISAACLAB_ACCEPT_MICRODUCK_ASSET_LICENSE"
+ACKNOWLEDGEMENT_ENV = "ISAACLAB_ACKNOWLEDGE_MICRODUCK_ASSET_LICENSE"
 """Set to ``1`` after reviewing the MicroDuck asset terms to enable loading."""
 
 LICENSE_NOTICE = (
@@ -49,15 +49,15 @@ LICENSE_NOTICE = (
     "with attribution and ShareAlike requirements. Robot descriptions are Apache-2.0. "
     "Review https://github.com/pollen-robotics/microduck_rl/blob/develop/LICENSE-MODELS.md "
     "and https://github.com/isaac-sim/isaaclab_demos/blob/main/licenses/microduck-license.txt. "
-    "To acknowledge these terms and enable asset loading, pass --accept-microduck-asset-license "
-    "before the demo command, or set ISAACLAB_ACCEPT_MICRODUCK_ASSET_LICENSE=1. "
+    "To acknowledge these terms and enable asset loading, pass --acknowledge-microduck-asset-license "
+    "before the demo command, or set ISAACLAB_ACKNOWLEDGE_MICRODUCK_ASSET_LICENSE=1. "
     "This applies to downloaded, cached and local assets."
 )
 
 
 def require_microduck_asset_license() -> None:
     """Refuse to load MicroDuck assets until this process explicitly opts in."""
-    if os.environ.get(ACCEPTANCE_ENV) != "1":
+    if os.environ.get(ACKNOWLEDGEMENT_ENV) != "1":
         raise RuntimeError(LICENSE_NOTICE)
 
 

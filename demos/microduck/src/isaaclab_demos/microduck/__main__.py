@@ -39,7 +39,7 @@ import sys
 from contextlib import closing
 
 from isaaclab_demos.microduck.asset_license import (
-    ACCEPTANCE_ENV,
+    ACKNOWLEDGEMENT_ENV,
     LICENSE_NOTICE,
     require_microduck_asset_license,
 )
@@ -56,7 +56,7 @@ def main() -> None:
         help="Run an Isaac Lab command. Arguments after the command are forwarded to Isaac Lab.",
     )
     parser.add_argument(
-        "--accept-microduck-asset-license",
+        "--acknowledge-microduck-asset-license",
         action="store_true",
         help=LICENSE_NOTICE,
     )
@@ -64,8 +64,8 @@ def main() -> None:
     parser.add_argument("args", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
     options = parser.parse_args()
 
-    if options.accept_microduck_asset_license:
-        os.environ[ACCEPTANCE_ENV] = "1"
+    if options.acknowledge_microduck_asset_license:
+        os.environ[ACKNOWLEDGEMENT_ENV] = "1"
     if options.smoke or (options.command and options.command != "list_envs"):
         try:
             require_microduck_asset_license()

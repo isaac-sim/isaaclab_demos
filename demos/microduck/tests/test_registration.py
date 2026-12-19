@@ -62,7 +62,7 @@ TASKS = {
 
 
 def test_packaged_tasks_resolve_with_upstream_ids_and_robot_variants(monkeypatch):
-    monkeypatch.delenv("ISAACLAB_ACCEPT_MICRODUCK_ASSET_LICENSE", raising=False)
+    monkeypatch.delenv("ISAACLAB_ACKNOWLEDGE_MICRODUCK_ASSET_LICENSE", raising=False)
 
     def check_asset_opt_in(cfg):
         spawn = cfg.scene.robot.spawn

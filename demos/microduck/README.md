@@ -13,17 +13,17 @@ Apache-2.0. Review the [asset license](../../licenses/microduck-license.txt) and
 [upstream model notice](https://github.com/pollen-robotics/microduck_rl/blob/develop/LICENSE-MODELS.md)
 before enabling loading. NVIDIA source modifications retain the terms in their headers.
 
-For this invocation, put `--accept-microduck-asset-license` before `--smoke` or the
+For this invocation, put `--acknowledge-microduck-asset-license` before `--smoke` or the
 Isaac Lab command. Direct Isaac Lab CLI commands, training scripts and Python/Gym
 programs must instead set the environment variable explicitly after reviewing the terms:
 
 ```bash
-export ISAACLAB_ACCEPT_MICRODUCK_ASSET_LICENSE=1
+export ISAACLAB_ACKNOWLEDGE_MICRODUCK_ASSET_LICENSE=1
 ```
 
 The robot spawner enforces this check for every variant, including backlash,
 cached assets and local USD paths. Task listing and configuration inspection do
-not require acceptance. Acceptance is never stored or inferred from a download cache;
+not require acknowledgement. Acknowledgement is never stored or inferred from a download cache;
 child training processes inherit an explicitly set environment variable.
 
 The launcher installs the demo's pinned Isaac Lab environment with the `rsl-rl` extra.
@@ -32,16 +32,16 @@ check resets one flat walking environment and advances one CUDA step.
 
 ```bash
 uv run --locked isaaclab-demos run microduck list_envs --show_presets
-uv run --locked isaaclab-demos run microduck --accept-microduck-asset-license --smoke
+uv run --locked isaaclab-demos run microduck --acknowledge-microduck-asset-license --smoke
 ```
 
 Exercise an environment with zero actions or train and play a policy. Select
 `presets=backlash` for both training and playback when using the backlash variant.
 
 ```bash
-uv run --locked isaaclab-demos run microduck --accept-microduck-asset-license zero_agent --task IsaacMicroDuck-Velocity-Flat-MicroDuck --num_envs 16
-uv run --locked isaaclab-demos run microduck --accept-microduck-asset-license train --rl_library rsl_rl --task IsaacMicroDuck-Velocity-Flat-MicroDuck presets=backlash
-uv run --locked isaaclab-demos run microduck --accept-microduck-asset-license play --rl_library rsl_rl --task IsaacMicroDuck-Velocity-Flat-MicroDuck --checkpoint latest presets=backlash
+uv run --locked isaaclab-demos run microduck --acknowledge-microduck-asset-license zero_agent --task IsaacMicroDuck-Velocity-Flat-MicroDuck --num_envs 16
+uv run --locked isaaclab-demos run microduck --acknowledge-microduck-asset-license train --rl_library rsl_rl --task IsaacMicroDuck-Velocity-Flat-MicroDuck presets=backlash
+uv run --locked isaaclab-demos run microduck --acknowledge-microduck-asset-license play --rl_library rsl_rl --task IsaacMicroDuck-Velocity-Flat-MicroDuck --checkpoint latest presets=backlash
 ```
 
 For recording, add `--extra video` before `microduck` and `--video` to `play`.
