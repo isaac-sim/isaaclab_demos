@@ -166,6 +166,7 @@ MICRODUCK_JOINT_DAMPING = _XL330_MOTOR_CFG.friction_viscous
 
 MICRODUCK_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
+        func="isaaclab_demos.microduck.asset_license:spawn_microduck_from_usd",
         usd_path=MICRODUCK_USD_PATH,
         activate_contact_sensors=True,
         articulation_props=NewtonArticulationCfg(self_collision_enabled=True),

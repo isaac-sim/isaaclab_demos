@@ -34,8 +34,15 @@
 """Run MicroDuck tasks with Isaac Lab or check GPU startup."""
 
 import argparse
+import os
 import sys
 from contextlib import closing
+
+from isaaclab_demos.microduck.asset_license import (
+    ACCEPTANCE_ENV,
+    LICENSE_NOTICE,
+    require_microduck_asset_license,
+)
 
 _SMOKE_TASK = "IsaacMicroDuck-Velocity-Flat-MicroDuck"
 
@@ -48,9 +55,22 @@ def main() -> None:
         choices=("list_envs", "zero_agent", "random_agent", "train", "train_multigpu", "play", "benchmark"),
         help="Run an Isaac Lab command. Arguments after the command are forwarded to Isaac Lab.",
     )
+    parser.add_argument(
+        "--accept-microduck-asset-license",
+        action="store_true",
+        help=LICENSE_NOTICE,
+    )
     parser.add_argument("--smoke", action="store_true", help="Reset and step one headless CUDA environment.")
     parser.add_argument("args", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
     options = parser.parse_args()
+
+    if options.accept_microduck_asset_license:
+        os.environ[ACCEPTANCE_ENV] = "1"
+    if options.smoke or (options.command and options.command != "list_envs"):
+        try:
+            require_microduck_asset_license()
+        except RuntimeError as error:
+            parser.error(str(error))
 
     if options.smoke:
         if options.command or options.args:

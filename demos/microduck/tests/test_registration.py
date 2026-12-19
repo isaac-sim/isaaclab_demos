@@ -30,9 +30,11 @@
 # without an express license agreement from NVIDIA CORPORATION or
 # its affiliates is strictly prohibited.
 
+import importlib
 import importlib.metadata
 
 import gymnasium as gym
+import pytest
 
 from isaaclab_tasks.utils import resolve_task_config
 
@@ -59,7 +61,18 @@ TASKS = {
 }
 
 
-def test_packaged_tasks_resolve_with_upstream_ids_and_robot_variants():
+def test_packaged_tasks_resolve_with_upstream_ids_and_robot_variants(monkeypatch):
+    monkeypatch.delenv("ISAACLAB_ACCEPT_MICRODUCK_ASSET_LICENSE", raising=False)
+
+    def check_asset_opt_in(cfg):
+        spawn = cfg.scene.robot.spawn
+        callback = spawn.func
+        if isinstance(callback, str):
+            module, name = callback.split(":")
+            callback = getattr(importlib.import_module(module), name)
+        with pytest.raises(RuntimeError, match="CC BY-NC-SA 4.0"):
+            callback("/MicroDuckLicenseCheck", spawn)
+
     (entry_point,) = importlib.metadata.entry_points(group="isaaclab.tasks", name="microduck_lab")
     assert entry_point.dist.name == "isaaclab-demos-microduck"
     entry_point.load()
@@ -71,11 +84,13 @@ def test_packaged_tasks_resolve_with_upstream_ids_and_robot_variants():
     for suffix, has_backlash in TASKS.items():
         task = f"IsaacMicroDuck-{suffix}"
         cfg, agent = resolve_task_config(task, "rsl_rl_cfg_entry_point", overrides=[])
+        check_asset_opt_in(cfg)
         usd_path = cfg.scene.robot.spawn.usd_path
         assert usd_path.endswith(".usd"), task
         if has_backlash:
             selected, selected_agent = resolve_task_config(
                 task, "rsl_rl_cfg_entry_point", overrides=["presets=backlash"]
             )
+            check_asset_opt_in(selected)
             assert selected.scene.robot.spawn.usd_path == usd_path.removesuffix(".usd") + "_backlash.usd", task
             assert selected_agent.experiment_name == agent.experiment_name + "_backlash", task
