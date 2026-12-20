@@ -4,7 +4,7 @@ Non-RL manager-based environment with a Rizon 4s / Sharpa hand, two sockets,
 a spring-clip connector and a VBD cable. One end is fixed; the loose end starts
 physically grasped. The example inserts, releases, regrasps, presses the clip and
 extracts in one continuous simulation.
-NewtonGL shows one rack. Kit and Newton RTX show the full data center.
+NewtonGL shows one rack. Kit and Newton RTX show eight GB300 racks.
 
 ```bash
 uv run --locked isaaclab-demos run rj45

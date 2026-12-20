@@ -23,7 +23,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
-| SimReady conveyor belts A03 and A09 | [CC BY 4.0](licenses/simready-license.txt) |
+| Conveyor belts A03 and A09 | [CC BY 4.0](licenses/conveyor-belt-license.txt) |
 | SimReady Cardbox A1 | [CC BY 4.0](licenses/simready-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
@@ -42,7 +42,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
-| SimReady conveyor belts A03, A09, A12, A24, A29 and A38 | [CC BY 4.0](licenses/simready-license.txt) |
+| Conveyor belts A03, A09, A12, A24, A29 and A38 | [CC BY 4.0](licenses/conveyor-belt-license.txt) |
 | ArchVis RackLarge A1 | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Packing table, pallet and Thor table | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | SimReady Cardbox A1 | [CC BY 4.0](licenses/simready-license.txt) |
@@ -54,7 +54,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Shadow Hand multiphysics model | [GPL v2](licenses/shadow-robot-license.txt) |
-| DexCube and goal copy | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| DexCube and goal copy | [CC BY 4.0](licenses/dex-cube-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## MicroDuck
@@ -80,7 +80,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
-| GB300 rack | [CC BY 4.0](licenses/simready-license.txt) |
+| GB300 rack | [CC BY 4.0](licenses/gb300-license.txt) |
 | Newton RJ45 plug | [Apache-2.0](licenses/rj45-plug-license.txt) |
 
 ## Water pouring

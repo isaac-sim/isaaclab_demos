@@ -125,7 +125,7 @@ GB300 rack
 
 NVIDIA DSX GB300 from NVIDIA's simready-dsx dataset:
 https://huggingface.co/datasets/nvidia/simready-dsx
-Licensed under CC BY 4.0, reproduced in licenses/simready-license.txt.
+Licensed under CC BY 4.0, reproduced in licenses/gb300-license.txt.
 
 NVIDIA component notices
 ========================
@@ -136,7 +136,3 @@ of the coffee demo code or props.
 
 Original NVIDIA and third-party notices in the collected Replicator kitchen's
 MDL materials remain applicable.
-
-Original source license notices for Simple Warehouse, the UR10 gripper and
-DexCube are retained in licenses/simple-warehouse-license.txt,
-licenses/ur10-gripper-license.txt and licenses/dex-cube-license.txt.
