@@ -136,3 +136,24 @@ of the coffee demo code or props.
 
 Original NVIDIA and third-party notices in the collected Replicator kitchen's
 MDL materials remain applicable.
+
+NVIDIA OmniSurface materials
+===========================
+
+Coffee uses OmniSurface_ClearWater.mdl, OmniShared.mdl, OmniImage.mdl,
+OmniSurfaceUber.mdl and OmniSurfaceUberBase.mdl. Their original copyright
+and BSD-3-Clause or NVIDIA proprietary notices are reproduced in
+licenses/nvidia-omnisurface-license.txt. The proprietary notice for
+OmniSurfaceUberBase.mdl remains applicable alongside the BSD-licensed modules.
+
+The coffee material overrides clear-water inputs and connects per-vertex
+transmission data; the source MDL modules retain their original notices.
+
+Published scene asset adaptations
+================================
+
+The coffee SimReady props are rescaled and repositioned. The mug's base and
+bowl collision mesh are adjusted for MPM contact. Conveyor modules retain
+source materials with local physics overrides, and their supports are fitted
+to the floor. Warehouse components and UR10 suction heads are composed and
+scaled for the demo layouts. Original asset terms remain applicable.
