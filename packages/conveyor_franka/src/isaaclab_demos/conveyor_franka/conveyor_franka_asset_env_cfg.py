@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import isaaclab.sim as sim_utils
@@ -20,15 +21,69 @@ if TYPE_CHECKING:
     from pxr import Usd
 
 from .conveyor_franka_env_cfg import (
+    FLOOR,
+    STRAIGHT,
+    _CARTON,
+    _CONVEYORS,
+    _WAREHOUSE,
     ConveyorFrankaEnvCfg,
     ConveyorFrankaSceneCfg,
+    _add_floor,
     _conveyor_asset,
+    add_belt_modules,
+    add_carton,
+    add_visual,
 )
-from .conveyor_warehouse_geometry import warehouse_belt_sections, warehouse_guard_meshes
-from .presentation import STRAIGHT, add_belt_modules, add_carton, add_visual, add_warehouse
+from .conveyor_warehouse_geometry import (
+    BACKGROUND_PARCELS,
+    _RETURN_RADIUS,
+    background_pose,
+    warehouse_belt_sections,
+    warehouse_guard_meshes,
+)
 
 # The physical floor and shared camera align with the authored workcell.
 _PRESENTATION_OFFSET_Z = -0.7956274313214358
+
+
+def add_warehouse(path: str, floor: float) -> None:
+    """Compose the display loop and storage aisles entirely from remote references."""
+    sim_utils.create_prim(path, translation=(0.0, 0.0, floor))
+    _add_floor(f"{path}/Floor", FLOOR, 4.0)
+    add_visual(f"{path}/Wall", f"{_WAREHOUSE}/SM_WallA_6M.usd", (-10, 0, 0), (1, 4, 3))
+    add_visual(f"{path}/RearWall", f"{_WAREHOUSE}/SM_WallA_6M.usd", (0, 11.5, 0), (1, 4, 3), math.pi / 2)
+    rack = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/ArchVis/Industrial/Racks/RackLarge_A1.usd"
+    for row in range(2):
+        for col in range(4):
+            add_visual(f"{path}/Rack{row}_{col}", rack, (-6.8 + col * 4.3, 7 + row * 3, 0), (0.01,) * 3, math.pi / 2)
+    add_visual(
+        f"{path}/Bench",
+        f"{ISAAC_NUCLEUS_DIR}/Props/PackingTable/packing_table.usd",
+        (-2.5, -0.25, 0),
+        (0.7,) * 3,
+        math.pi / 2,
+    )
+    for i, (x, y) in enumerate(((-7.8, -1.2), (-7.8, 0.5), (5.8, 3.1), (7.4, 3.1), (8.9, 3.1))):
+        add_visual(f"{path}/Pallet{i}", f"{ISAAC_NUCLEUS_DIR}/Props/Pallet/o3dyn_pallet.usd", (x, y, 0), (0.8,) * 3)
+
+    def module(name, model, x, y, yaw=0.0, length=0.4):
+        add_visual(f"{path}/{name}", f"{_CONVEYORS}/ConveyorBelt_{model}.usd", (x, y, 0), (length, 0.4, 0.4), yaw)
+
+    rear = 2.65 + 2 * _RETURN_RADIUS
+    for i in range(6):
+        module(f"Front{i}", "A09", -3.2 + i * 1.6, 2.65)
+    for i, x in enumerate((-3.2, 4.8)):
+        module(f"Rear{i}", "A09", x, rear)
+    module("Up", "A38", 3.2, rear, math.pi)
+    module("Down", "A38", -3.2, rear)
+    for i in range(3):
+        module(f"Elevated{i}", "A29", -2.268 + i * 1.512, rear, length=0.378)
+    module("Right", "A12", 4.8, rear)
+    module("Left", "A12", -4.8, 2.65, math.pi)
+    module("Divert", "A24", 6.8, 0.8, math.pi)
+    for i in range(BACKGROUND_PARCELS):
+        position, yaw = background_pose(i, 0.0)
+        add_visual(f"{path}/Parcel{i}", _CARTON, position, (0.19,) * 3, yaw)
 
 
 @sim_utils.clone

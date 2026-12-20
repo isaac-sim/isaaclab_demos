@@ -258,3 +258,42 @@ def warehouse_guard_meshes(side: str) -> tuple[MeshSpec, ...]:
                 )
             )
     return tuple(guards)
+
+
+BACKGROUND_PARCELS = 12
+_RETURN_RADIUS = 0.59844
+_RETURN_LENGTH = 9.6
+_RETURN_HEIGHT = 0.712212
+
+
+def background_pose(index: int, time: float) -> tuple[tuple[float, float, float], float]:
+    """Advance a display carton along the two straights, two half turns and elevated return."""
+    # The return includes the extra travel on the two inclined A38 panels.
+    run, rise = 0.579, 0.307634
+    slope = math.hypot(run, rise)
+    arc = math.pi * _RETURN_RADIUS
+    lap = 2 * (_RETURN_LENGTH + arc + slope - run)
+    distance = (time * 0.35 + index * lap / BACKGROUND_PARCELS) % lap
+    if distance < _RETURN_LENGTH:
+        return (distance - 4.8, 2.65, _RETURN_HEIGHT), 0.0
+    distance -= _RETURN_LENGTH
+    if distance < arc:
+        angle = distance / _RETURN_RADIUS
+        return (
+            4.8 + _RETURN_RADIUS * math.sin(angle),
+            2.65 + _RETURN_RADIUS * (1 - math.cos(angle)),
+            _RETURN_HEIGHT,
+        ), angle
+    distance -= arc
+    back = _RETURN_LENGTH + 2 * (slope - run)
+    if distance < back:
+        ascend = min(1.0, max(0.0, (distance - 1.76) / slope))
+        descend = min(1.0, max(0.0, (distance - (back - 1.76 - slope)) / slope))
+        x = 4.8 - distance + (ascend + descend) * (slope - run)
+        return (x, 2.65 + 2 * _RETURN_RADIUS, _RETURN_HEIGHT + rise * (ascend - descend)), math.pi
+    angle = (distance - back) / _RETURN_RADIUS
+    return (
+        -4.8 - _RETURN_RADIUS * math.sin(angle),
+        2.65 + _RETURN_RADIUS * (1 + math.cos(angle)),
+        _RETURN_HEIGHT,
+    ), math.pi + angle

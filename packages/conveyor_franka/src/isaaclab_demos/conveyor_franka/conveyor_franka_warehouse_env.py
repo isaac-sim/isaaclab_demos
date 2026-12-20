@@ -16,9 +16,8 @@ from isaaclab.envs.common import VecEnvStepReturn
 
 from .conveyor_cube_pool import ConveyorCubePool
 from .conveyor_franka_env import ConveyorFrankaEnv
-from .conveyor_warehouse_geometry import warehouse_parcel_positions
+from .conveyor_warehouse_geometry import BACKGROUND_PARCELS, background_pose, warehouse_parcel_positions
 from .mdp.cube_state import cube_values
-from .presentation import BACKGROUND_PARCELS, background_pose
 
 if TYPE_CHECKING:
     from pxr import Usd

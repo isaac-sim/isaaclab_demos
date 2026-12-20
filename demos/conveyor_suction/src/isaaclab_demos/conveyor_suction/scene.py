@@ -24,10 +24,18 @@ from isaaclab.sim.schemas import UsdPhysicsMeshCollisionCfg
 from isaaclab.utils import configclass
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 
-from ..conveyor_franka.conveyor_franka_env_cfg import _ROBOT_INITIAL_STATE, _collision_properties, _conveyor_asset
+from ..conveyor_franka.conveyor_franka_env_cfg import (
+    FLOOR,
+    _ROBOT_INITIAL_STATE,
+    _WAREHOUSE,
+    _add_floor,
+    _collision_properties,
+    _conveyor_asset,
+    add_carton,
+    add_visual,
+)
 from ..conveyor_franka.conveyor_geometry import ConveyorSectionSpec, CuboidSpec, MeshSpec, _prism_faces
 from ..conveyor_franka.franka_robot_cfg import FRANKA_PANDA_CONVEYOR_CFG
-from ..conveyor_franka.presentation import FLOOR, add_carton, add_visual, spawn_facility
 from .actions_cfg import TOOL_OFFSET
 
 if TYPE_CHECKING:
@@ -66,6 +74,31 @@ PARCEL_SIZES = (
 CLASS_COLORS = ((0.20, 0.53, 0.79), (0.88, 0.48, 0.19), (0.26, 0.66, 0.46), (0.68, 0.39, 0.66), (0.74, 0.60, 0.35))
 BIN_INTERIOR_SIZE = (0.60, 0.56, 0.56)
 """Bin interior dimensions [m], with local X pointing along its outfeed."""
+
+
+@sim_utils.clone
+def spawn_facility(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Center a floor, two walls and stored cargo around the unobstructed sorting area."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    _add_floor(f"{prim_path}/Floor", cfg.usd_path, 1.5)
+    for index, (x, y, yaw) in enumerate(((3.25, 0, 0), (0, 3.25, math.pi / 2))):
+        add_visual(f"{prim_path}/Wall{index}", f"{_WAREHOUSE}/SM_WallA_6M.usd", (x, y, 0), (1, 1.2, 1.5), yaw)
+
+    frame = f"{_WAREHOUSE}/SM_RackFrame_03.usd"
+    shelf = f"{_WAREHOUSE}/SM_RackShelf_01.usd"
+    # Frame the intake on both sides of the moving cartons.
+    for index, x in enumerate((0.50, 1.40)):
+        add_visual(f"{prim_path}/Support{index}", frame, (x, -0.47, 0), (0.52, 0.64, 0.26))
+    add_visual(f"{prim_path}/Intake", shelf, (0.95, -0.47, 0.78), (0.25, 0.70, 0.22))
+    for i, x in enumerate((-1.8, 1.0)):
+        add_visual(f"{prim_path}/Rack{i}", frame, (x, 2.76, 0), (0.74, 0.78, 1))
+    for i in range(3):
+        height = 0.28 + i
+        add_visual(f"{prim_path}/Shelf{i}", shelf, (-0.4, 2.76, height), (0.7, 0.72, 0.55))
+        add_visual(
+            f"{prim_path}/Storage{i}", f"{_WAREHOUSE}/SM_RackPile_06.usd", (-0.4, 2.76, height), (0.82, 0.5, 0.74)
+        )
+    return root
 
 
 @configclass
