@@ -81,7 +81,7 @@ def spawn_facility(prim_path, cfg, translation=None, orientation=None, **kwargs)
     """Center a floor, two walls and stored cargo around the unobstructed sorting area."""
     root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
     _add_floor(f"{prim_path}/Floor", cfg.usd_path, 1.5)
-    for index, (x, y, yaw) in enumerate(((3.25, 0, 0), (0, 3.25, math.pi / 2))):
+    for index, (x, y, yaw) in enumerate(((3.25, 0, math.pi), (0, 3.25, -math.pi / 2))):
         add_visual(f"{prim_path}/Wall{index}", f"{_WAREHOUSE}/SM_WallA_6M.usd", (x, y, 0), (1, 1.2, 1.5), yaw)
 
     frame = f"{_WAREHOUSE}/SM_RackFrame_03.usd"
@@ -204,20 +204,27 @@ def _spawn_outfeeds(
             setattr(parts, section.geometry.name, asset)
         offset = (radial * math.cos(angle), radial * math.sin(angle), height)
         for name, asset in vars(parts).items():
-            # Keep the same contact geometry across the fixture catalog.
-            if isinstance(asset.spawn, sim_utils.CuboidCfg):
-                original = asset.spawn
-                asset.spawn = sim_utils.MeshCuboidCfg(
-                    size=original.size,
-                    collision_props=original.collision_props,
-                    mesh_collision_props=UsdPhysicsMeshCollisionCfg(mesh_approximation_name="convexHull")
-                    if original.collision_props is not None
-                    else None,
-                    physics_material=original.physics_material,
-                    visual_material=original.visual_material,
-                )
             position = tuple(value + shift for value, shift in zip(asset.init_state.pos, offset, strict=True))
-            asset.spawn.func(f"{prim_path}/{name}", asset.spawn, translation=position, orientation=asset.init_state.rot)
+            rotation = asset.init_state.rot
+            path = f"{prim_path}/{name}"
+            spawn = asset.spawn
+            if isinstance(spawn, sim_utils.CuboidCfg):
+                spawn = sim_utils.MeshCuboidCfg(
+                    size=spawn.size,
+                    collision_props=spawn.collision_props,
+                    mesh_collision_props=UsdPhysicsMeshCollisionCfg(mesh_approximation_name="convexHull")
+                    if spawn.collision_props is not None
+                    else None,
+                    physics_material=spawn.physics_material,
+                    visual_material=spawn.visual_material,
+                )
+            if spawn.collision_props is not None:
+                # Newton imports static collision meshes as contact geometry only.
+                collision = spawn.replace(visible=False, visual_material=None)
+                collision.func(path, collision, translation=position, orientation=rotation)
+                spawn = spawn.replace(collision_props=None, mesh_collision_props=None, physics_material=None)
+                path = f"{path}Visual"
+            spawn.func(path, spawn, translation=position, orientation=rotation)
     return prim
 
 
@@ -247,7 +254,7 @@ class SuctionSortingSceneCfg(InteractiveSceneCfg):
     ground = AssetBaseCfg(
         prim_path="/World/GroundPlane",
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.80)),
-        spawn=sim_utils.GroundPlaneCfg(color=(0.30, 0.32, 0.34)),
+        spawn=sim_utils.GroundPlaneCfg(visible=False),
     )
     facility_visual = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Facility",
