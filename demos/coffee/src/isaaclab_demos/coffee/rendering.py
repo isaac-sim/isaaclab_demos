@@ -25,7 +25,7 @@ from .physics import SolverCoffeeMPM
 if TYPE_CHECKING:
     from newton.viewer import ViewerGL
 
-    from pxr import Usd, UsdGeom, UsdShade
+    from pxr import Usd, UsdGeom
 
     from isaaclab.envs import ManagerBasedEnv
 
@@ -34,9 +34,11 @@ if TYPE_CHECKING:
 COFFEE_COLOR = (0.095, 0.032, 0.012)
 WATER_COLOR = (0.66, 0.83, 0.88)
 BREW_COLOR = (0.12, 0.041, 0.014)
-# Light transmitted through 4 cm of clear water and fully brewed coffee.
-_CLEAR_TRANSMISSION = (0.995, 0.998, 1.0)
-_BREW_TRANSMISSION = (0.42, 0.16, 0.045)
+
+
+def _water_opacity(fraction: float) -> float:
+    """Increase opacity as the simulated coffee dissolves."""
+    return 0.02 + 0.72 * fraction
 
 
 class CoffeeGLVisualizer(NewtonGLVisualizer):
@@ -82,7 +84,7 @@ class CoffeeRTXVisualizer(NewtonRTXVisualizer):
             if self.rendering._dissolution is not None or not queries:
                 attributes[f"{root}/Grains"]["widths"] = self.rendering._widths
             if self.rendering._surface is not None:
-                points, indices, normals, colors, _ = self.rendering._water_surface_arrays()
+                points, indices, normals, colors, fraction = self.rendering._water_surface_arrays()
                 attributes[f"{root}/Water"] = dict(
                     points=self.rendering._empty_points if points is None else points,
                     normals=self.rendering._empty_points if normals is None else normals,
@@ -90,9 +92,7 @@ class CoffeeRTXVisualizer(NewtonRTXVisualizer):
                     faceVertexCounts=np.full(0 if indices is None else indices.size // 3, 3, np.int32),
                     **{
                         "primvars:displayColor": np.empty((0, 3), np.float32) if colors is None else colors,
-                        "primvars:transmissionColor": np.empty((0, 3), np.float32)
-                        if colors is None
-                        else self.rendering.water_transmission(colors),
+                        "primvars:displayOpacity": np.array([_water_opacity(fraction)], dtype=np.float32),
                     },
                 )
             if not queries:
@@ -124,7 +124,7 @@ class CoffeeRTXVisualizer(NewtonRTXVisualizer):
                         renderer.scene.stage.write_attribute(
                             queries[path], name, ordinal=renderer.scene.ordinal,
                             tensors=[ovstage.make_dltensor(array, dtype=OVSTAGE_POINT_DTYPE)
-                                     if name in ("points", "normals") or name.startswith("primvars:") else array],
+                                     if name in ("points", "normals", "primvars:displayColor") else array],
                             is_array=True, semantic=semantics.get(name, ovstage.AttributeSemantic.NONE),
                             cuda_stream=stream,
                         ).wait()  # fmt: skip
@@ -154,7 +154,7 @@ class CoffeeKitVisualizer(KitVisualizer):
         self._root_path = "/World/CoffeePresentation/Kit"
         UsdGeom.Xform.Define(self._stage, self._root_path)
         self._coffee = create_coffee_points(self._stage, f"{self._root_path}/Coffee")
-        self._water, self._water_shader = create_water_mesh(self._stage, f"{self._root_path}/Water")
+        self._water = create_water_mesh(self._stage, f"{self._root_path}/Water")
         self._coffee_attributes_ready = False
         self._update_subscription = (
             omni.kit.app.get_app()
@@ -169,7 +169,7 @@ class CoffeeKitVisualizer(KitVisualizer):
         self._update_coffee(self.rendering._points, self.rendering._radii, self.rendering._colors)
         if self.rendering._surface is not None:
             points, indices, normals, colors, fraction = self.rendering._water_surface_arrays()
-            self._update_water(points, indices, normals, colors, 0.42 + 0.40 * fraction)
+            self._update_water(points, indices, normals, colors, _water_opacity(fraction))
 
     def _update_coffee(self, points: wp.array, radii: wp.array, colors: wp.array) -> None:
         from pxr import Vt
@@ -200,11 +200,7 @@ class CoffeeKitVisualizer(KitVisualizer):
         self._water.GetFaceVertexIndicesAttr().Set(Vt.IntArray.FromNumpy(triangles))
         self._water.GetNormalsAttr().Set(Vt.Vec3fArray.FromNumpy(normals.numpy()))
         self._water.GetDisplayColorPrimvar().Set(Vt.Vec3fArray.FromNumpy(colors.numpy()))
-        transmission = self.rendering.water_transmission(colors)
-        self._water.GetPrim().GetAttribute("primvars:transmissionColor").Set(
-            Vt.Vec3fArray.FromNumpy(transmission.numpy())
-        )
-        self._water_shader.GetInput("opacity").Set(opacity)
+        self._water.GetDisplayOpacityPrimvar().Set([opacity])
 
     def close(self) -> None:
         if self._is_closed:
@@ -354,7 +350,6 @@ class CoffeeRendering:
         self._tint_elapsed = 0.0
         self._appearance_time = None
         self._vertex_colors = None
-        self._transmission = None
         self._empty_points = wp.empty(0, dtype=wp.vec3, device=device)
         self._empty_indices = wp.empty(0, dtype=wp.int32, device=device)
         if self._dissolution is not None:
@@ -512,25 +507,6 @@ class CoffeeRendering:
         self._surface_cache = points, indices, normals, colors, fraction
         return self._surface_cache
 
-    def water_transmission(self, colors: wp.array) -> wp.array:
-        """Map the shared tracer to absorption without changing the preview or GL palette."""
-        if self._transmission is None or self._transmission.size < colors.size:
-            self._transmission = wp.empty_like(colors)
-        wp.launch(
-            _water_transmission,
-            dim=colors.size,
-            inputs=[
-                colors,
-                wp.vec3(WATER_COLOR),
-                wp.vec3(BREW_COLOR),
-                wp.vec3(_CLEAR_TRANSMISSION),
-                wp.vec3(_BREW_TRANSMISSION),
-            ],
-            outputs=[self._transmission],
-            device=self._model.device,
-        )
-        return self._transmission[: colors.size]
-
     def reset(self, env_ids=None) -> None:
         """Clear appearance after the single demo world is reset."""
         if env_ids is not None and not isinstance(env_ids, slice) and len(env_ids) == 0:
@@ -624,47 +600,28 @@ def create_coffee_points(stage: Usd.Stage, path: str) -> UsdGeom.Points:
     return grains
 
 
-def create_water_mesh(stage: Usd.Stage, path: str) -> tuple[UsdGeom.Mesh, UsdShade.Shader]:
-    """Use NVIDIA Clear Water for MDL and keep the simulated tint on both terminals."""
+def create_water_mesh(stage: Usd.Stage, path: str) -> UsdGeom.Mesh:
+    """Shade the liquid with the simulation's vertex colors and opacity."""
     from pxr import Sdf, UsdGeom, UsdShade
-
-    from isaaclab.utils.assets import retrieve_file_path
 
     water = UsdGeom.Mesh.Define(stage, path)
     water.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
     water.CreateDoubleSidedAttr(True)
     water.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
     water.CreateDisplayColorPrimvar(UsdGeom.Tokens.vertex)
-    UsdGeom.PrimvarsAPI(water).CreatePrimvar(
-        "transmissionColor", Sdf.ValueTypeNames.Color3fArray, UsdGeom.Tokens.vertex
-    )
+    water.CreateDisplayOpacityPrimvar(UsdGeom.Tokens.constant).Set([_water_opacity(0.0)])
     material_path = f"{path}/Material"
-    material, preview_shader = _vertex_color_material(stage, material_path, WATER_COLOR, roughness=0.08)
-    # Preserve relative imports in the local S3 mirror used by both renderers.
-    library = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Materials/OmniSurface"
-    for module in ("OmniShared", "OmniImage", "OmniSurfaceUberBase", "OmniSurfaceUber"):
-        retrieve_file_path(f"{library}/Templates/{module}.mdl")
-    source = retrieve_file_path(f"{library}/Water/OmniSurface_ClearWater.mdl")
-    shader = UsdShade.Shader.Define(stage, f"{material_path}/Liquid")
-    shader.SetSourceAsset(Sdf.AssetPath(source), "mdl")
-    shader.SetSourceAssetSubIdentifier("OmniSurface_ClearWater", "mdl")
-    shader.CreateInput("specular_reflection_roughness", Sdf.ValueTypeNames.Float).Set(0.015)
-    shader.CreateInput("specular_transmission_scattering_depth", Sdf.ValueTypeNames.Float).Set(0.04)
-    # MDL graphs require an MDL scene-data lookup for the per-vertex tracer.
-    reader = UsdShade.Shader.Define(stage, f"{material_path}/Transmission")
-    reader.SetSourceAsset(Sdf.AssetPath("nvidia/support_definitions.mdl"), "mdl")
-    reader.SetSourceAssetSubIdentifier("data_lookup_color", "mdl")
-    reader.CreateInput("name", Sdf.ValueTypeNames.String).Set("transmissionColor")
-    reader.CreateInput("default_value", Sdf.ValueTypeNames.Color3f).Set(_CLEAR_TRANSMISSION)
-    shader.CreateInput("specular_transmission_color", Sdf.ValueTypeNames.Color3f).ConnectToSource(
-        reader.CreateOutput("out", Sdf.ValueTypeNames.Color3f)
-    )
-    output = shader.CreateOutput("out", Sdf.ValueTypeNames.Token)
-    output.SetRenderType("material")
-    for terminal in (material.CreateSurfaceOutput, material.CreateVolumeOutput, material.CreateDisplacementOutput):
-        terminal("mdl").ConnectToSource(output)
+    material, shader = _vertex_color_material(stage, material_path, WATER_COLOR, roughness=0.08)
+    # Use a coffee tint when a renderer cannot resolve the streamed vertex colors.
+    tint = UsdShade.Shader.Get(stage, f"{material_path}/Colour")
+    tint.CreateInput("fallback", Sdf.ValueTypeNames.Float3).Set(BREW_COLOR)
+    opacity = UsdShade.Shader.Define(stage, f"{material_path}/Opacity")
+    opacity.CreateIdAttr("UsdPrimvarReader_float")
+    opacity.CreateInput("varname", Sdf.ValueTypeNames.String).Set("displayOpacity")
+    opacity.CreateInput("fallback", Sdf.ValueTypeNames.Float).Set(_water_opacity(0.0))
+    shader.GetInput("opacity").ConnectToSource(opacity.CreateOutput("result", Sdf.ValueTypeNames.Float))
     UsdShade.MaterialBindingAPI.Apply(water.GetPrim()).Bind(material)
-    return water, preview_shader
+    return water
 
 
 @wp.func
@@ -746,20 +703,6 @@ def _color_water_vertices(
     concentration = tracer / wp.max(carrier, 1.0e-20)
     fraction = 1.0 - wp.exp(-concentration / concentration_scale)
     colors[vertex] = wp.lerp(clear_color, brown_color, fraction)
-
-
-@wp.kernel
-def _water_transmission(
-    colors: wp.array[wp.vec3],
-    clear: wp.vec3,
-    brew: wp.vec3,
-    clear_transmission: wp.vec3,
-    brew_transmission: wp.vec3,
-    output: wp.array[wp.vec3],
-):
-    vertex = wp.tid()
-    fraction = wp.clamp((colors[vertex][2] - clear[2]) / (brew[2] - clear[2]), 0.0, 1.0)
-    output[vertex] = wp.lerp(clear_transmission, brew_transmission, fraction)
 
 
 @wp.kernel

@@ -140,15 +140,3 @@ MDL materials remain applicable.
 Original source license notices for Simple Warehouse, the UR10 gripper and
 DexCube are retained in licenses/simple-warehouse-license.txt,
 licenses/ur10-gripper-license.txt and licenses/dex-cube-license.txt.
-
-NVIDIA OmniSurface materials
-===========================
-
-Coffee uses OmniSurface_ClearWater.mdl, OmniShared.mdl, OmniImage.mdl,
-OmniSurfaceUber.mdl and OmniSurfaceUberBase.mdl. Their original copyright
-and BSD-3-Clause or NVIDIA proprietary notices are reproduced in
-licenses/nvidia-omnisurface-license.txt. The proprietary notice for
-OmniSurfaceUberBase.mdl remains applicable alongside the BSD-licensed modules.
-
-The coffee material overrides clear-water inputs and connects per-vertex
-transmission data; the source MDL modules retain their original notices.
