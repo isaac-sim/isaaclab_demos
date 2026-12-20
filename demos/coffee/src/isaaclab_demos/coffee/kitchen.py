@@ -96,8 +96,7 @@ def spawn_kitchen_prop(
             )
         return root
 
-    # Bake local transforms into the collision mesh so the spoon rim margin
-    # sees the scoop dimensions in the same frame as the motion controller.
+    # Bake the visual transform into the collision mesh in the prop frame.
     (mesh,) = (UsdGeom.Mesh(prim) for prim in Usd.PrimRange(source) if prim.IsA(UsdGeom.Mesh))
     transform, _ = UsdGeom.XformCache().ComputeRelativeTransform(mesh.GetPrim(), root)
     matrix = np.asarray(transform)
@@ -126,8 +125,7 @@ def spawn_kitchen_prop(
         points = np.asarray(proxy.vertices)
         counts = Vt.IntArray.FromNumpy(np.full(len(proxy.faces), 3, dtype=np.int32))
         indices = Vt.IntArray.FromNumpy(np.asarray(proxy.faces, dtype=np.int32).ravel())
-    name = "BowlCollision" if cfg.usd_path == SPOON else "Collision"
-    contact = UsdGeom.Mesh.Define(stage, f"{prim_path}/{name}")
+    contact = UsdGeom.Mesh.Define(stage, f"{prim_path}/Collision")
     contact.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(points.astype(np.float32)))
     contact.CreateFaceVertexCountsAttr(counts)
     contact.CreateFaceVertexIndicesAttr(indices)

@@ -10,16 +10,12 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-import newton
-import numpy as np
 import warp as wp
 from isaaclab_newton.physics import MPMSolver
 from isaaclab_newton.physics.mpm_solver import mpm_solver_config
 from newton import StateFlags
 from newton.solvers import SolverImplicitMPM
 from warp.fem import TemporaryStore
-
-from .assets import SPOON_BOWL_LENGTH, SPOON_BOWL_WIDTH
 
 if TYPE_CHECKING:
     from newton import Model, State
@@ -84,58 +80,6 @@ class CoffeeMPMSolver(MPMSolver):
         if type(grains) is not int or grains < 0:
             raise ValueError("grains_per_particle must be a nonnegative integer.")
         return self.solver_class(model, mpm_solver_config(self.cfg), grains_per_particle=grains)
-
-
-def configure_spoon_rim_margin(solver: SolverCoffeeMPM, scale: float) -> None:
-    """Taper native MPM face margins toward the spoon rim before graph capture.
-
-    The original closed shell remains intact. Its outermost 15% of elliptical
-    radius blends to ``scale`` times the broad-face margin in a few material
-    bands. The floor and handle retain their original margins. Native contact
-    queries use the closest triangle's material, without extra per-step kernels.
-    """
-    if scale == 1.0:
-        return
-    model, mpm = solver.model, solver._mpm_model
-    collider = mpm.collider
-    flags = model.shape_flags.numpy()
-    face_material = collider.face_material_index.numpy()
-    offsets = collider.collider_face_offset.numpy()
-    properties = {
-        name: getattr(collider, name).numpy().tolist()
-        for name in ("material_thickness", "material_friction", "material_adhesion", "material_projection_threshold")
-    }
-    for collider_id, body_id in enumerate(collider.collider_body_index.numpy()):
-        if body_id < 0 or "/Spoon" not in str(model.body_label[body_id]):
-            continue
-        mesh = mpm._collider_meshes[collider_id]
-        faces = mesh.indices.numpy().reshape(-1, 3)
-        centers = mesh.points.numpy()[faces].mean(axis=1)
-        start = offsets[collider_id]
-        materials = face_material[start : start + len(faces)]
-        # Native body colliders concatenate shapes in body_shapes order and
-        # assign increasing material IDs to their face groups.
-        shape_ids = [sid for sid in model.body_shapes[body_id] if flags[sid] & newton.ShapeFlags.COLLIDE_PARTICLES]
-        for shape_id, material_id in zip(shape_ids, np.unique(materials), strict=True):
-            if not str(model.shape_label[shape_id]).endswith("/BowlCollision"):
-                continue
-            radial = np.linalg.norm(centers[:, :2] / (SPOON_BOWL_LENGTH / 2.0, SPOON_BOWL_WIDTH / 2.0), axis=1)
-            blend = np.clip((radial - 0.85) / 0.15, 0.0, 1.0)
-            bands = np.rint(8.0 * blend * blend * (3.0 - 2.0 * blend)).astype(np.int32)
-            bowl_faces = materials == material_id
-            for band in np.unique(bands[bowl_faces]):
-                if band == 0:
-                    continue
-                new_material = len(properties["material_thickness"])
-                for name, values in properties.items():
-                    value = values[material_id]
-                    if name == "material_thickness":
-                        value *= 1.0 - (1.0 - scale) * float(band) / 8.0
-                    values.append(value)
-                materials[bowl_faces & (bands == band)] = new_material
-    collider.face_material_index.assign(face_material)
-    for name, values in properties.items():
-        setattr(collider, name, wp.array(values, dtype=float, device=model.device))
 
 
 @wp.kernel

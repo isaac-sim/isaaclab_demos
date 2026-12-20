@@ -205,8 +205,6 @@ class CoffeeDemoEnvCfg(ManagerBasedEnvCfg):
     voxel_size: float = 0.004
     spoon_margin_voxels: float = 0.48
     """Spoon collision expansion in grid cells, separate from the container margins."""
-    spoon_rim_margin_scale: float = 1.0 / 6.0
-    """Rim margin relative to the broad faces; zero keeps the lip at the actual mesh."""
     water_enabled: bool = False
     coffee_wetting_time: float = 0.02
     """Accumulated contact with water before soluble coffee becomes liquid [s]."""
@@ -241,8 +239,6 @@ def configure_scene(cfg: CoffeeDemoEnvCfg) -> None:
         raise ValueError("voxel_size must be between 1 and 10 mm.")
     if not math.isfinite(cfg.spoon_margin_voxels) or cfg.spoon_margin_voxels < 0.0:
         raise ValueError("spoon_margin_voxels must be finite and nonnegative.")
-    if not math.isfinite(cfg.spoon_rim_margin_scale) or not 0.0 <= cfg.spoon_rim_margin_scale <= 1.0:
-        raise ValueError("spoon_rim_margin_scale must be between zero and one.")
     if not math.isfinite(cfg.bowl_scale) or cfg.bowl_scale < 0.4:
         raise ValueError("bowl_scale must be finite and at least 0.4.")
     if not math.isfinite(cfg.coffee_fill_scale) or not 0.0 < cfg.coffee_fill_scale <= cfg.bowl_scale:
