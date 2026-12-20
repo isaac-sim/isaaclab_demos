@@ -8,16 +8,23 @@ racetrack conveyors. The policy runs at 60 Hz with 120 Hz physics and a 0.35 m/s
 ## Racetrack: train and play
 
 Run from the repository root. The catalog prepares the demo's pinned Isaac Lab
-environment. The smoke check advances one headless CUDA step. For playback,
-provide a checkpoint matching the original Isaac Lab racetrack task.
+environment. The smoke check advances one headless CUDA step. Playback can load
+the published racetrack checkpoint directly from its URL; Isaac Lab downloads
+and caches it automatically. No separate download command is needed.
 
 ```bash
 uv run --locked isaaclab-demos run conveyor-racetrack --smoke
 uv run --locked isaaclab-demos run --extra rsl-rl conveyor-racetrack play \
-  --checkpoint /path/to/racetrack-policy.pt --num_envs 8 --device cuda:0 --viz newton --real-time
+  --checkpoint "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/IsaacContrib-Conveyor-Racetrack-Transfer-v0_newtonmjwarp_none_rsl_rl.pt" \
+  --num_envs 8 --device cuda:0 --viz newton --real-time
 uv run --locked isaaclab-demos run --extra rsl-rl conveyor-racetrack train \
   --num_envs 256 --device cuda:0
 ```
+
+To play your own trained policy, replace the checkpoint URL with its local path.
+Use the explicit URLs here instead of `--checkpoint pretrained`: the published
+files use the original `IsaacContrib-` task names, while these demos use
+`IsaacDemos-` task names.
 
 Training uses adaptive reset sampling. Playback starts at home with the belts
 moving, so evaluate pickup and transfer success separately from the easier
@@ -33,16 +40,26 @@ Suction sorting is a [separate demo](../../demos/conveyor_suction/README.md).
 
 ![Warehouse sorting](../../demos/conveyor_warehouse/poster.jpg)
 
-Use Kit for the full presentation and animated background inventory:
+Use the published warehouse checkpoint with Kit for the full presentation and
+animated background inventory:
 
 ```bash
 uv run --locked isaaclab-demos run --extra isaacsim --extra rsl-rl conveyor-warehouse play \
-  --checkpoint /path/to/racetrack-policy.pt --num_envs 1 --device cuda:0 \
+  --checkpoint "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/IsaacContrib-Conveyor-Warehouse-Sorting-v0_newtonmjwarp_none_rsl_rl.pt" \
+  --num_envs 1 --device cuda:0 \
   --viz kit --real-time --kit_args=--/UJITSO/geometry=false
 ```
 
-For a static GL view, use `--viz newton` and
-`env.sim.physics.load_visual_shapes=True`. The state-based policy does not
+For a static GL view with the published checkpoint:
+
+```bash
+uv run --locked isaaclab-demos run --extra rsl-rl conveyor-warehouse play \
+  --checkpoint "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/IsaacContrib-Conveyor-Warehouse-Sorting-v0_newtonmjwarp_none_rsl_rl.pt" \
+  --num_envs 1 --device cuda:0 --viz newton --real-time \
+  env.sim.physics.load_visual_shapes=True
+```
+
+The state-based policy does not
 recognize parcel colour. Background parcels are visual dressing and do not
 contribute collisions or policy observations.
 
