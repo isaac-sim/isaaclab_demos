@@ -50,18 +50,18 @@ uv run --locked isaaclab-demos run --extra isaacsim --extra rsl-rl conveyor-ware
   --viz kit --real-time --kit_args=--/UJITSO/geometry=false
 ```
 
-For a static GL view with the published checkpoint:
+Run the same checkpoint in Newton GL with the following command.
 
 ```bash
 uv run --locked isaaclab-demos run --extra rsl-rl conveyor-warehouse play \
   --checkpoint "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.3/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/IsaacContrib-Conveyor-Warehouse-Sorting-v0_newtonmjwarp_none_rsl_rl.pt" \
-  --num_envs 1 --device cuda:0 --viz newton --real-time \
-  env.sim.physics.load_visual_shapes=True
+  --num_envs 1 --device cuda:0 --viz newton --real-time
 ```
 
-The state-based policy does not
-recognize parcel colour. Background parcels are visual dressing and do not
-contribute collisions or policy observations.
+For RTX materials and lighting, add `--extra ovrtx` before `conveyor-warehouse`
+and use `--viz newton_rtx`. Both Newton viewers show the robot sorting 24 parcels
+while the background cartons stay still. These cartons contribute no collisions
+or policy observations. The state-based policy does not recognize parcel colour.
 
 Playback starts with the robot at home and all 24 parcels on their feeds, and
 parks the arm between assignments. A compatible checkpoint does not establish

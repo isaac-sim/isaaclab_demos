@@ -21,11 +21,11 @@ if TYPE_CHECKING:
     from pxr import Usd
 
 from .conveyor_franka_env_cfg import (
-    FLOOR,
-    STRAIGHT,
     _CARTON,
     _CONVEYORS,
     _WAREHOUSE,
+    FLOOR,
+    STRAIGHT,
     ConveyorFrankaEnvCfg,
     ConveyorFrankaSceneCfg,
     _add_floor,
@@ -35,8 +35,8 @@ from .conveyor_franka_env_cfg import (
     add_visual,
 )
 from .conveyor_warehouse_geometry import (
-    BACKGROUND_PARCELS,
     _RETURN_RADIUS,
+    BACKGROUND_PARCELS,
     background_pose,
     warehouse_belt_sections,
     warehouse_guard_meshes,
@@ -238,8 +238,6 @@ class ConveyorFrankaA09A12EnvCfg(ConveyorFrankaEnvCfg):
         self.commands.transfer = ConveyorSortCommandCfg()
         self.events.reset_from_state_table = None
         self.events.reset_inventory = EventTermCfg(func=reset_inventory, mode="reset")
-        # Kit renders the authored USD directly; Newton needs only the physical geometry.
-        self.sim.physics.load_visual_shapes = False
         self.conveyor.body_count_per_env = len(self.commands.transfer.parcel_destinations)
         self.sim.physics.solver_cfg.nconmax = 400
         self.sim.physics.solver_cfg.njmax = 600
