@@ -128,6 +128,9 @@ class CoffeeRTXVisualizer(NewtonRTXVisualizer):
                             is_array=True, semantic=semantics.get(name, ovstage.AttributeSemantic.NONE),
                             cuda_stream=stream,
                         ).wait()  # fmt: skip
+                    elif name == "widths":
+                        # OVRTX 0.7 stores GPU width updates but keeps drawing the original point sizes.
+                        renderer.backend.renderer.write_array_attribute([path], name, [array.numpy()])
                     else:
                         renderer.backend.renderer.write_array_attribute(
                             [path], name, [array], data_access=DataAccess.ASYNC, cuda_stream=stream
