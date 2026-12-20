@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import torch
@@ -17,6 +18,7 @@ from .conveyor_cube_pool import ConveyorCubePool
 from .conveyor_franka_env import ConveyorFrankaEnv
 from .conveyor_warehouse_geometry import warehouse_parcel_positions
 from .mdp.cube_state import cube_values
+from .presentation import BACKGROUND_PARCELS, background_pose
 
 if TYPE_CHECKING:
     from pxr import Usd
@@ -34,8 +36,7 @@ class ConveyorFrankaWarehouseEnv(ConveyorFrankaEnv):
     cfg: ConveyorFrankaA09A12EnvCfg
 
     def __init__(self, cfg: ConveyorFrankaA09A12EnvCfg, render_mode: str | None = None, **kwargs) -> None:
-        self._warehouse_source: Usd.Stage | None = None
-        self._warehouse_animation: list[tuple[Usd.Attribute, Usd.Attribute]] = []
+        self._warehouse_animation: list[tuple[int, Usd.Attribute, Usd.Attribute]] = []
         cfg.scene._configure_route_assets(cfg.commands.transfer.parcel_colors)
         super().__init__(cfg, render_mode=render_mode, **kwargs)
         viewer = next((viz.cfg for viz in self.sim.visualizers if viz.cfg.backend.visualizer_type == "kit"), None)
@@ -45,25 +46,18 @@ class ConveyorFrankaWarehouseEnv(ConveyorFrankaEnv):
 
         from pxr import Usd
 
-        from .conveyor_franka_asset_env_cfg import _presentation_layer
-
         camera = self.sim.stage.GetPrimAtPath("/OmniverseKit_Persp")
         if camera:
             # Kit owns this camera in its session layer; weaker root-layer edits are ignored.
             with Usd.EditContext(self.sim.stage, self.sim.stage.GetSessionLayer()):
                 self.sim.set_camera_view(viewer.eye, viewer.lookat)
                 camera.GetAttribute("focalLength").Set(viewer.focal_length)
-        self._warehouse_source = Usd.Stage.Open(_presentation_layer(cfg.scene.warehouse_visual.spawn.usd_path))
-        self._warehouse_period = self._warehouse_source.GetEndTimeCode()
-        self._warehouse_fps = self._warehouse_source.GetTimeCodesPerSecond()
         for env_path in self.scene.env_prim_paths:
-            group = self._warehouse_source.GetPrimAtPath("/Workcell/Warehouse/Parcels")
-            for source in group.GetChildren():
-                target = self.sim.stage.GetPrimAtPath(
-                    f"{env_path}/WarehouseVisual/Warehouse/Parcels/{source.GetName()}"
+            for index in range(BACKGROUND_PARCELS):
+                target = self.sim.stage.GetPrimAtPath(f"{env_path}/WarehouseVisual/Warehouse/Parcel{index}")
+                self._warehouse_animation.append(
+                    (index, target.GetAttribute("xformOp:translate"), target.GetAttribute("xformOp:orient"))
                 )
-                for name in ("xformOp:translate", "xformOp:rotateXYZ"):
-                    self._warehouse_animation.append((source.GetAttribute(name), target.GetAttribute(name)))
 
     def load_managers(self) -> None:
         """Create slot identities before command, reward, and observation terms inspect cubes."""
@@ -94,9 +88,8 @@ class ConveyorFrankaWarehouseEnv(ConveyorFrankaEnv):
         return super().step(torch.where(use_policy[:, None], action, parked))
 
     def close(self) -> None:
-        """Release the animation stage before closing the shared task resources."""
+        """Release the animation attributes before closing the shared task resources."""
         self._warehouse_animation.clear()
-        self._warehouse_source = None
         super().close()
 
     def _adapt_policy_cube_values(self, attribute: str, values: torch.Tensor) -> torch.Tensor:
@@ -118,13 +111,15 @@ class ConveyorFrankaWarehouseEnv(ConveyorFrankaEnv):
         return torch.where(remote[..., None], waiting, values)
 
     def _animate_warehouse(self) -> None:
-        """Sample USD motion using policy time, independently of render frame rate."""
-        from pxr import Sdf
+        """Move display cartons using policy time, independently of render frame rate."""
+        from pxr import Gf, Sdf
 
-        time_code = (self.common_step_counter * self.step_dt * self._warehouse_fps) % self._warehouse_period
+        time = self.common_step_counter * self.step_dt
         with Sdf.ChangeBlock():
-            for source, target in self._warehouse_animation:
-                target.Set(source.Get(time_code))
+            for index, translate, orient in self._warehouse_animation:
+                position, yaw = background_pose(index, time)
+                translate.Set(Gf.Vec3d(*position))
+                orient.Set(Gf.Quatd(math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)))
 
     @staticmethod
     def _in_workcell(positions: torch.Tensor) -> torch.Tensor:

@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg, NewtonCollisionPipelineCfg, NewtonShapeCfg
 from isaaclab_newton.sim.schemas import MujocoCollisionCfg, NewtonCollisionCfg, NewtonMaterialPropertiesCfg
@@ -40,11 +39,13 @@ from .conveyor_geometry import (
     CUBE_OUTER_SLOT_X,
     CuboidSpec,
     MeshSpec,
+    racetrack_colliders,
     racetrack_surface_specs,
 )
 from .franka_robot_cfg import FRANKA_PANDA_CONVEYOR_CFG
 from .mdp.kinematics import tool_velocity
 from .mdp.terminations import invalid_action as invalid_policy_action
+from .presentation import STRAIGHT, add_belt_modules
 
 _CONTACT_GAP = 0.01
 _CUBE_CONTACT_MARGIN = 0.003
@@ -289,6 +290,27 @@ def _cube(
     )
 
 
+@sim_utils.clone
+def _spawn_racetracks(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Give the two S3 conveyor loops the transfer task's independent contact surfaces."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    rail = sim_utils.PreviewSurfaceCfg(diffuse_color=(0.38, 0.43, 0.50), metallic=0.85, roughness=0.25)
+    for side in ("Left", "Right"):
+        for section in racetrack_colliders(side):
+            material = rail if section.name.startswith("Guard") else None
+            asset = _conveyor_asset(f"{prim_path}/{section.name}", section, visual_material=material)
+            asset.spawn.func(asset.prim_path, asset.spawn, translation=asset.init_state.pos)
+    return root
+
+
+@sim_utils.clone
+def _spawn_belt_modules(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Place the S3 conveyor modules independently of the task's contact geometry."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    add_belt_modules(prim_path, cfg.usd_path)
+    return root
+
+
 @configclass
 class ConveyorFrankaSceneCfg(InteractiveSceneCfg):
     """Scene with two counter-rotating racetrack conveyors around a table-mounted Franka."""
@@ -329,7 +351,11 @@ class ConveyorFrankaSceneCfg(InteractiveSceneCfg):
 
     racetracks = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Racetracks",
-        spawn=sim_utils.UsdFileCfg(usd_path=str(Path(__file__).with_name("assets") / "racetracks.usda")),
+        spawn=sim_utils.SpawnerCfg(func=_spawn_racetracks),
+    )
+    conveyor_visual = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/ConveyorVisual",
+        spawn=sim_utils.UsdFileCfg(func=_spawn_belt_modules, usd_path=STRAIGHT),
     )
 
     def build_conveyor_belt_specs(self, **kwargs: float) -> tuple[ConveyorSurfaceCfg, ...]:

@@ -3,15 +3,13 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Physical surfaces for the USD-authored elevated conveyor network."""
+"""Physical surfaces for the elevated conveyor network."""
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from pathlib import Path
-from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -34,70 +32,92 @@ from .conveyor_geometry import (
     working_straight_section,
 )
 
-if TYPE_CHECKING:
-    from pxr import Sdf
-
-_ROUTE_ASSET = Path(__file__).parent / "assets" / "conveyor_routes.usda"
-
-
-@lru_cache(maxsize=1)
-def _route_layer() -> Sdf.Layer:
-    # Import Usd to register file formats in kitless mode, without composing asset dependencies.
-    from pxr import Sdf, Usd  # noqa: F401
-
-    return Sdf.Layer.FindOrOpen(str(_ROUTE_ASSET))
-
 
 @dataclass(frozen=True)
 class _RouteSegment:
     name: str
     points: tuple[tuple[float, float, float], ...]
     direction: tuple[float, float, float]
-    width: float
-    pivot: tuple[float, float, float] | None
-    radius: float | None
-    friction: float | None
-    velocity: float | None
-    path: str
+    width: float = 0.15
+    pivot: tuple[float, float, float] | None = None
+    radius: float | None = None
+    friction: float | None = None
+    velocity: float | None = None
+    path: str = "main"
 
 
 @lru_cache(maxsize=2)
 def _route_segments(side: str) -> tuple[_RouteSegment, ...]:
-    """Read the same centerlines that author the visible conveyor modules."""
-    from pxr import Sdf
-
-    belt_direction(side)
-    layer = _route_layer()
-    root = layer.GetPrimAtPath(Sdf.Path(f"/ConveyorRoutes/{side}"))
+    """Define the policy's closed circulation loop and independent slow infeed in metres."""
+    sign = belt_direction(side)
     segments = []
-    for name in root.attributes["conveyor:order"].default:
-        prim = layer.GetPrimAtPath(root.path.AppendChild(name))
-        points = layer.GetPrimAtPath(prim.path.AppendChild("Centerline")).attributes["points"].default
-        curved = "conveyor:pivot" in prim.attributes
+
+    def line(name, start, end, **kwargs):
+        points = np.asarray((start, end)) * (1, sign, 1)
+        tangent = points[1] - points[0]
+        direction = tuple(tangent / np.linalg.norm(tangent))
+        # Keep the single-precision deck seams used by the contact model.
+        segments.append(_RouteSegment(name, tuple(map(tuple, points.astype(np.float32).tolist())), direction, **kwargs))
+
+    def bend(name, x, y, z, radius, start, sweep):
+        angles = np.deg2rad(np.linspace(start, start + sweep, 1 + round(abs(sweep) * 48 / 90)))
+        points = np.column_stack(
+            (x + radius * np.cos(angles), sign * (y + radius * np.sin(angles)), np.full_like(angles, z))
+        )
         segments.append(
             _RouteSegment(
-                name=name,
-                velocity=prim.attributes["conveyor:velocity"].default
-                if "conveyor:velocity" in prim.attributes
-                else None,
-                path=prim.attributes["conveyor:path"].default if "conveyor:path" in prim.attributes else "main",
-                points=tuple(tuple(point) for point in points),
-                direction=tuple(prim.attributes["conveyor:direction"].default),
-                width=prim.attributes["conveyor:width"].default,
-                pivot=tuple(prim.attributes["conveyor:pivot"].default) if curved else None,
-                radius=prim.attributes["conveyor:radius"].default if curved else None,
-                friction=prim.attributes["conveyor:friction"].default
-                if "conveyor:friction" in prim.attributes
-                else None,
+                name,
+                tuple(map(tuple, points.astype(np.float32).tolist())),
+                (0.0, 0.0, sign * math.copysign(1.0, sweep)),
+                pivot=(x, sign * y, 0.0),
+                radius=radius,
             )
         )
+
+    def ramp(name, start, end, y, bottom, top):
+        # Twelve panels with a 10% eased run-in and run-out at each landing.
+        def point(t):
+            if t < 0.1:
+                height = t**2 / 0.18
+            elif t > 0.9:
+                height = 1 - (1 - t) ** 2 / 0.18
+            else:
+                height = (t - 0.05) / 0.9
+            return (start + t * (end - start), y, bottom + height * (top - bottom))
+
+        for i in range(12):
+            line(f"{name}{i + 1:02d}", point(i / 12), point((i + 1) / 12), friction=0.95)
+
+    line("Working", (1.02, 0.27, 0.04), (0.14, 0.27, 0.04))
+    bend("PickupBend", 0.14, 0.51, 0.04, 0.24, -90, -90)
+    bend("FeedTurn", 0.02, 0.51, 0.04, 0.12, 180, -90)
+    ramp("Rising", 0.02, 1.07, 0.63, 0.04, 0.14)
+    diagonal = 0.2 / math.sqrt(2)
+    merge_x = 1.20 + 4 * diagonal
+    bend("MergeFirst", 1.07, 0.43, 0.14, 0.2, 90, -45)
+    line("MergeLink", (1.07 + diagonal, 0.43 + diagonal, 0.14), (merge_x - diagonal, 0.30 - diagonal, 0.14))
+    bend("MergeLast", merge_x, 0.30, 0.14, 0.2, -135, 45)
+    line("Shared", (merge_x, 0.10, 0.14), (2.08, 0.10, 0.14), width=0.18)
+    if sign > 0:
+        bend("SplitFirst", 2.08, 0.28, 0.14, 0.18, -90, 90)
+        line("SplitLink", (2.26, 0.28, 0.14), (2.26, 0.62, 0.14))
+        bend("SplitLast", 2.08, 0.62, 0.14, 0.18, 0, 90)
+    else:
+        bend("SplitReturn", 2.08, 0.45, 0.14, 0.35, -90, 180)
+    ramp("Descending", 2.08, 1.38, 0.80, 0.14, 0.04)
+    bend("ReturnTurn", 1.38, 0.68, 0.04, 0.12, 90, 90)
+    line("ReturnLink", (1.26, 0.68, 0.04), (1.26, 0.51, 0.04))
+    bend("PlacementBend", 1.02, 0.51, 0.04, 0.24, 0, -90)
+    start, speed = (1.30, 0.043) if sign > 0 else (1.12, 0.052)
+    line("Supply", (start, 0.80, 0.26), (2.08, 0.80, 0.26), path="supply", velocity=speed)
     return tuple(segments)
 
 
 def warehouse_parcel_positions() -> tuple[tuple[float, float, float], ...]:
     """Return physical parcel infeed spawn positions in workspace coordinates [m]."""
-    root = _route_layer().GetPrimAtPath("/ConveyorRoutes")
-    return tuple(tuple(position) for position in root.attributes["conveyor:parcelSpawnPositions"].default)
+    return tuple(
+        (start + i * pitch, y, 0.28) for start, pitch, y in ((1.34, 0.062, 0.8), (1.16, 0.075, -0.8)) for i in range(12)
+    )
 
 
 def warehouse_circulation_edges() -> tuple[tuple[float, ...], ...]:
@@ -156,7 +176,7 @@ def _prism(
 
 
 def warehouse_belt_sections(side: str, **kwargs: float) -> tuple[ConveyorSectionSpec, ...]:
-    """Build linked belt surfaces from USD while preserving the original manipulation geometry."""
+    """Build linked belt surfaces from the route centerlines while preserving the original manipulation geometry."""
     sign = belt_direction(side)
     sections = []
     for segment in _route_segments(side):

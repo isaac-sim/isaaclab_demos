@@ -31,7 +31,8 @@ from isaaclab.utils import configclass
 
 from isaaclab_demos.robots.sharpa import ARM_JOINT_NAMES, HAND_JOINT_LIMITS_RAD, HAND_JOINT_NAMES, PALM_BODY_NAME
 
-from .assets import BOWL_POSITION, COFFEE_ASSET_DIR, CUP_HEIGHT, CUP_INNER_RADIUS, CUP_POSITION, coffee_cavity_radius
+from .assets import BOWL_POSITION, CUP_HEIGHT, CUP_INNER_RADIUS, CUP_POSITION, coffee_cavity_radius
+from .kitchen import BOWL, ISLAND, MUG, SPOON, spawn_kitchen_prop
 from .robot import COFFEE_ROBOT_CFG, DEFAULT_SPOON_OFFSET_POS, DEFAULT_SPOON_OFFSET_ROT
 
 
@@ -130,24 +131,21 @@ class CoffeeSceneCfg(InteractiveSceneCfg):
     robot: ArticulationCfg = COFFEE_ROBOT_CFG
     table: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Table",
-        spawn=sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/table.usda"),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=ISLAND),
     )
     bowl: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Bowl",
-        spawn=sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/bowl.usda", scale=(0.65, 0.65, 1.0)),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=BOWL, scale=(0.65, 0.65, 1.0)),
         init_state=AssetBaseCfg.InitialStateCfg(pos=BOWL_POSITION),
     )
     cup: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Cup",
-        spawn=sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/cup_shallow.usda"),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=MUG),
         init_state=AssetBaseCfg.InitialStateCfg(pos=CUP_POSITION),
     )
     spoon: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Spoon",
-        spawn=sim_utils.UsdFileCfg(
-            usd_path=f"{COFFEE_ASSET_DIR}/spoon.usda",
-            rigid_props=sim_utils.UsdPhysicsRigidBodyCfg(kinematic_enabled=True),
-        ),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=SPOON),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.45, -0.12, 0.15)),
     )
 

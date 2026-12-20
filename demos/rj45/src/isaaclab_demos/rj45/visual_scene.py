@@ -33,10 +33,10 @@ if TYPE_CHECKING:
 
 
 def configure_visual_scene(cfg: GB300SharpaInsertionEnvCfg) -> str:
-    """Configure USD-only facility assets and return the working rack's USD path.
+    """Configure USD-only rack instances and return the working rack's USD path.
 
     Call after launcher resolution and before environment construction. USD-only
-    cloning keeps every visual rack and facility mesh out of the Newton model.
+    cloning keeps every rack mesh out of the Newton model.
     """
     root = os.environ.get(
         "ISAACLAB_SHARPA_RJ45_VISUAL_ROOT", f"{ISAACLAB_NUCLEUS_DIR}/Environments/RizonSharpaRJ45"
@@ -44,11 +44,6 @@ def configure_visual_scene(cfg: GB300SharpaInsertionEnvCfg) -> str:
     rack_path = f"{root}/Environments/GB300/external.usd"
     if any(viz.backend.visualizer_type in ("kit", "newton_rtx") for viz in cfg.sim.visualizer_cfgs):
         usd_only = ("isaaclab.cloner:UsdReplicateContext",)
-        cfg.scene.visual_scene = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/VisualScene",
-            spawn=sim_utils.UsdFileCfg(usd_path=f"{root}/Environments/Datacenter/datacenter.usdc"),
-            cloning_contexts=usd_only,
-        )
         cfg.scene.visual_racks = AssetBaseCfg(
             prim_path="{ENV_REGEX_NS}/VisualRacks",
             spawn=sim_utils.UsdFileCfg(usd_path=rack_path, func=_spawn_visual_racks),

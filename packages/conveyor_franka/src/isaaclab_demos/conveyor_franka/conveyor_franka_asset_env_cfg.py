@@ -7,19 +7,17 @@
 
 from __future__ import annotations
 
-from functools import cache
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import isaaclab.sim as sim_utils
 from isaaclab.assets import AssetBaseCfg
 from isaaclab.controllers import ConveyorSurfaceCfg
 from isaaclab.managers import EventTermCfg
-from isaaclab.utils.assets import retrieve_file_path
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 from isaaclab.utils.configclass import configclass
 
 if TYPE_CHECKING:
-    from pxr import Sdf, Usd
+    from pxr import Usd
 
 from .conveyor_franka_env_cfg import (
     ConveyorFrankaEnvCfg,
@@ -27,89 +25,48 @@ from .conveyor_franka_env_cfg import (
     _conveyor_asset,
 )
 from .conveyor_warehouse_geometry import warehouse_belt_sections, warehouse_guard_meshes
+from .presentation import STRAIGHT, add_belt_modules, add_carton, add_visual, add_warehouse
 
 # The physical floor and shared camera align with the authored workcell.
 _PRESENTATION_OFFSET_Z = -0.7956274313214358
-_PHYSICS_SCHEMA_PREFIXES = ("Physics", "Physx", "Newton", "Mujoco")
-_PRESENTATION_ASSETS = Path(__file__).parent / "assets"
-
-
-@cache
-def _presentation_layer(usd_path: str) -> Sdf.Layer:
-    """Resolve a local composition's remote assets without modifying its source layer."""
-    from pxr import Sdf, UsdUtils
-
-    source = Sdf.Layer.FindOrOpen(usd_path)
-    layer = Sdf.Layer.CreateAnonymous(Path(usd_path).name)
-    layer.TransferContent(source)
-    resolved = {}
-    for path in source.GetExternalReferences():
-        if path.startswith("https://"):
-            resolved[path] = retrieve_file_path(path)
-        else:
-            local_path = Sdf.ComputeAssetPathRelativeToLayer(source, path)
-            resolved[path] = _presentation_layer(local_path).identifier
-    UsdUtils.ModifyAssetPaths(
-        layer,
-        lambda path: resolved[path] if path in resolved else Sdf.ComputeAssetPathRelativeToLayer(source, path),
-    )
-    return layer
 
 
 @sim_utils.clone
-def _spawn_authored_visual(
-    prim_path: str,
-    cfg: sim_utils.UsdFileCfg,
-    translation: tuple[float, float, float] | None = None,
-    orientation: tuple[float, float, float, float] | None = None,
-    **kwargs,
-) -> Usd.Prim:
-    """Compose USD scenery with cached dependencies and no simulation ownership."""
-    layer = _presentation_layer(cfg.usd_path)
-    prim = sim_utils.create_prim(
-        prim_path,
-        translation=translation,
-        orientation=orientation,
-        scale=cfg.scale,
-    )
-    prim.GetReferences().AddReference(layer.identifier)
-    if cfg.variants is not None:
-        sim_utils.select_usd_variants(prim_path, cfg.variants)
-    sim_utils.make_uninstanceable(prim_path)
-    _make_usd_subtree_visual_only(prim)
-    _extend_conveyor_supports(prim)
-    return prim
-
-
-def _extend_conveyor_supports(root_prim: Usd.Prim) -> None:
-    """Apply authored support parameters to referenced meshes without bundling geometry."""
-    import numpy as np
-
-    from pxr import Usd, UsdGeom, Vt
-
-    for prim in Usd.PrimRange(root_prim):
-        anchor_attr = prim.GetAttribute("conveyor:supportAnchor")
-        if not anchor_attr or not anchor_attr.HasAuthoredValueOpinion():
-            continue
-        anchor = anchor_attr.Get()
-        scale = prim.GetAttribute("conveyor:supportScale").Get()
-        mesh = UsdGeom.Mesh(prim)
-        points = np.asarray(mesh.GetPointsAttr().Get()).copy()
-        lower = points[:, 2] < anchor
-        points[lower, 2] = anchor + scale * (points[lower, 2] - anchor)
-        mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points))
-        mesh.GetExtentAttr().Set(Vt.Vec3fArray.FromNumpy(np.stack((points.min(axis=0), points.max(axis=0)))))
-        # Face-varying normals follow the deformed surface, including faces crossing the anchor.
-        counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get())
-        indices = np.asarray(mesh.GetFaceVertexIndicesAttr().Get())
-        starts = np.concatenate(([0], np.cumsum(counts)[:-1]))
-        normal = np.cross(
-            points[indices[starts + 1]] - points[indices[starts]],
-            points[indices[starts + 2]] - points[indices[starts]],
+def _spawn_workcell(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Place the workbench, facility and conveyor equipment in policy coordinates."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    floor = _PRESENTATION_OFFSET_Z
+    add_warehouse(f"{prim_path}/Warehouse", floor)
+    add_visual(f"{prim_path}/Table", cfg.usd_path, (0, 0, 0), (1.00078922,) * 3)
+    add_belt_modules(prim_path, STRAIGHT, floor=floor)
+    for side, y, length in (("Left", 0.80, 0.78), ("Right", -0.80, 0.96)):
+        add_visual(
+            f"{prim_path}/{side}Supply",
+            STRAIGHT,
+            (2.08, y, 0.26 - 1.78055 * 0.16),
+            (length / 4, 0.16, 0.16),
+            support_floor=floor,
         )
-        normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
-        mesh.GetNormalsAttr().Set(Vt.Vec3fArray.FromNumpy(np.repeat(normal, counts, axis=0)))
-        mesh.SetNormalsInterpolation(UsdGeom.Tokens.faceVarying)
+    # Separate the display meshes so face-varying normals cannot expand
+    # indexed contact meshes into independent triangles during USD import.
+    deck = sim_utils.PreviewSurfaceCfg(diffuse_color=(0.03, 0.05, 0.08), roughness=0.8)
+    rail = sim_utils.PreviewSurfaceCfg(diffuse_color=(0.38, 0.43, 0.5), metallic=0.85, roughness=0.25)
+    for side in ("Left", "Right"):
+        for section in warehouse_belt_sections(side):
+            part = section.geometry
+            if not part.name.endswith(("StraightCollision", "InnerTurnCollision", "SupplyCollision")):
+                _spawn_route_visual(prim_path, part, deck)
+        for guard in warehouse_guard_meshes(side):
+            _spawn_route_visual(prim_path, guard, rail)
+    return root
+
+
+def _spawn_route_visual(path, part, material):
+    """Draw the sections between the standard S3 modules without adding contacts."""
+    asset = _conveyor_asset(
+        f"{path}/{part.name.removesuffix('Collision')}", part, visual_material=material, colliding=False
+    )
+    asset.spawn.func(asset.prim_path, asset.spawn, translation=asset.init_state.pos)
 
 
 @sim_utils.clone
@@ -120,46 +77,31 @@ def _spawn_carton_cube(
     orientation: tuple[float, float, float, float] | None = None,
     **kwargs,
 ) -> Usd.Prim:
-    """Dress the original 40 mm collider with a centered, equally sized SimReady carton."""
-    from pxr import UsdGeom
-
+    """Dress the 40 mm collider with a SimReady carton and a visible sorting band."""
     prim = sim_utils.spawn_cuboid(prim_path, cfg, translation, orientation, **kwargs)
-    UsdGeom.Imageable(prim.GetStage().GetPrimAtPath(f"{prim_path}/geometry/mesh")).MakeInvisible()
-    visual_cfg = sim_utils.UsdFileCfg(
-        usd_path=str(_PRESENTATION_ASSETS / "parcel.usda"), variants={"color": cfg.parcel_color}
-    )
-    _spawn_authored_visual(f"{prim_path}/CartonVisual", visual_cfg)
+    add_carton(prim, cfg.size)
+    colors = {
+        "blue": (0.035, 0.25, 0.85),
+        "orange": (0.95, 0.24, 0.025),
+        "green": (0.04, 0.65, 0.18),
+        "purple": (0.50, 0.065, 0.80),
+    }
+    if cfg.parcel_color != "plain":
+        sim_utils.spawn_cuboid(
+            f"{prim_path}/SortBand",
+            sim_utils.CuboidCfg(
+                size=(0.018, 0.0402, 0.0402),
+                visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=colors[cfg.parcel_color]),
+            ),
+        )
     return prim
 
 
 @configclass
 class _ParcelCuboidCfg(sim_utils.CuboidCfg):
-    """Original task collider with a separately authored carton appearance."""
+    """Task cuboid with a color-coded carton appearance."""
 
     parcel_color: str = "plain"
-    """Authored color variant of the task's 40 mm carton visual."""
-
-
-def _make_usd_subtree_visual_only(root_prim: Usd.Prim) -> None:
-    """Remove physics ownership with stage overrides, preserving the source asset."""
-    from pxr import Sdf, Usd, UsdPhysics
-
-    children = tuple(Usd.PrimRange(root_prim))
-    with Sdf.ChangeBlock():
-        for child in children:
-            if not child.IsValid() or not child.IsActive():
-                continue
-            if (
-                child.GetTypeName().startswith("OmniGraph")
-                or child.IsA(UsdPhysics.Scene)
-                or child.IsA(UsdPhysics.Joint)
-            ):
-                child.SetActive(False)
-                continue
-            for schema_name in tuple(child.GetAppliedSchemas()):
-                is_physics = schema_name == "IsaacConveyorAPI" or schema_name.startswith(_PHYSICS_SCHEMA_PREFIXES)
-                if is_physics and not child.RemoveAppliedSchema(schema_name):
-                    raise RuntimeError(f"Failed to remove physics schema {schema_name!r} from {child.GetPath()}.")
 
 
 @configclass
@@ -167,6 +109,7 @@ class ConveyorFrankaA09A12SceneCfg(ConveyorFrankaSceneCfg):
     """Checkpoint-compatible warehouse; static appearance is authored in USD."""
 
     racetracks = None
+    conveyor_visual = None
     tabletop = None
     table_pedestal = None
     ground = AssetBaseCfg(
@@ -177,7 +120,7 @@ class ConveyorFrankaA09A12SceneCfg(ConveyorFrankaSceneCfg):
     )
     warehouse_visual = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/WarehouseVisual",
-        spawn=sim_utils.UsdFileCfg(func=_spawn_authored_visual, usd_path=str(_PRESENTATION_ASSETS / "workcell.usda")),
+        spawn=sim_utils.UsdFileCfg(func=_spawn_workcell, usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Mounts/thor_table.usd"),
     )
 
     def __post_init__(self) -> None:
@@ -189,7 +132,7 @@ class ConveyorFrankaA09A12SceneCfg(ConveyorFrankaSceneCfg):
             cube.spawn.func = _spawn_carton_cube
 
     def _configure_route_assets(self, parcel_colors: tuple[str, ...]) -> None:
-        """Read USD route geometry after the application selects its USD runtime."""
+        """Pair the route surfaces with the policy inventory."""
         from .conveyor_warehouse_geometry import warehouse_parcel_positions
 
         positions = warehouse_parcel_positions()
