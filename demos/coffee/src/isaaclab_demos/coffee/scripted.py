@@ -146,8 +146,7 @@ class CoffeeScoopDemo:
             ("empty_1", 0.45, pose((cup_x, pour_y, pour_z), tipped), 0.006),
         ]
         if self._env.cfg.water_enabled:
-            # An inclined spoon keeps the original flat handle above the cup
-            # rim while its front is immersed. Lift before leveling again.
+            # Keep the handle above the rim while the tip is immersed.
             pitch = math.radians(65.0)
             # Face along +Y to keep the arm away from its wrist limit.
             yaw = math.pi / 2.0
@@ -158,15 +157,18 @@ class CoffeeScoopDemo:
                 math.cos(yaw / 2.0) * math.cos(pitch / 2.0),
             )
             stir_clearance_z = pour_z
-            self._stir_center = (cup_x, cup_y, cup_z + 0.031)
-            self._stir_radius = 0.009
+            # Keep the wider spoon near the center and partially submerged
+            # so it displaces less liquid during the turns and lift.
+            self._stir_center = (cup_x, cup_y, cup_z + 0.038)
+            self._stir_radius = 0.006
             self._stir_turns = 2
             start = (cup_x + self._stir_radius, cup_y, self._stir_center[2])
             self._phases += [
                 ("stir_align", 2.4, pose((start[0], start[1], stir_clearance_z), stirring), 0.006),
                 ("stir_lower", 1.25, pose(start, stirring), 0.004),
                 ("stir", 5.0, pose(start, stirring), 0.004),
-                ("stir_raise", 1.25, pose((start[0], start[1], stir_clearance_z), stirring), 0.006),
+                # Withdraw slowly so the liquid drains off the scoop below the rim.
+                ("stir_raise", 2.25, pose((start[0], start[1], stir_clearance_z), stirring), 0.006),
             ]
         self._phases.append(("retreat", 1.5, pose((cup_x + 0.015, pour_y, transfer_z + 0.04)), 0.010))
         self._phase_index = 0
