@@ -22,9 +22,23 @@ uv run --locked isaaclab-demos run --extra rsl-rl conveyor-racetrack train \
 ```
 
 To play your own trained policy, replace the checkpoint URL with its local path.
-Use the explicit URLs here instead of `--checkpoint pretrained`: the published
-files use the original `IsaacContrib-` task names, while these demos use
-`IsaacDemos-` task names.
+
+The standard pretrained commands below require the `IsaacDemos-` checkpoint
+copies to be published to the public Isaac Sim 6.3 asset server. Until then,
+use the explicit `IsaacContrib-` URLs in this guide. The original filenames
+remain available for existing callers.
+
+```bash
+uv run --locked isaaclab-demos run --extra rsl-rl conveyor-racetrack play \
+  --checkpoint pretrained --num_envs 8 --device cuda:0 --viz newton --real-time
+uv run --locked isaaclab-demos run --extra rsl-rl conveyor-warehouse play \
+  --checkpoint pretrained --num_envs 1 --device cuda:0 --viz newton --real-time
+```
+
+The expected public filenames are
+`IsaacDemos-Conveyor-Racetrack-Transfer-v0_newtonmjwarp_none_rsl_rl.pt` and
+`IsaacDemos-Conveyor-Warehouse-Sorting-v0_newtonmjwarp_none_rsl_rl.pt` under
+`Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/`.
 
 Training uses adaptive reset sampling. Playback starts at home with the belts
 moving, so evaluate pickup and transfer success separately from the easier
