@@ -117,7 +117,7 @@ class TerminationsCfg:
 @configclass
 class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
     class_type: type | str = "{DIR}.env:SuctionSortingEnv"
-    scene: SuctionSortingSceneCfg = SuctionSortingSceneCfg(num_envs=192, env_spacing=8.0)
+    scene: SuctionSortingSceneCfg = SuctionSortingSceneCfg(num_envs=512, env_spacing=8.0)
     actions: ActionsCfg = ActionsCfg()
     commands: CommandsCfg = CommandsCfg()
     observations: ObservationsCfg = ObservationsCfg()
