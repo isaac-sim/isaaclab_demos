@@ -14,11 +14,11 @@ import torch
 
 from isaaclab.envs import ManagerBasedEnv
 from isaaclab.envs.mdp.actions.surface_gripper_actions import SurfaceGripperBinaryAction
-from isaaclab.managers import ActionTerm
+from isaaclab.envs.mdp.actions.task_space_actions import DifferentialInverseKinematicsAction
 
-from ..conveyor_franka.mdp.kinematics import end_effector_pose
 from ..conveyor_franka.mdp.reset_events import franka_tool_position
 from .actions_cfg import (
+    DOWN_QUATERNION,
     LINK7_TO_TOOL_Z,
     ROBOT_SHOULDER_Z,
     TOOL_REACH_RADIUS,
@@ -36,18 +36,6 @@ def solve_tool_ik(positions: torch.Tensor) -> torch.Tensor:
         or not torch.isfinite(positions).all()
     ):
         raise ValueError("Suction reset positions must be a finite floating-point tensor of shape (N, 3).")
-    joints = _downward_joints(positions, validate=True)
-    lower = positions.new_tensor((-2.897, -1.7, -2.897, -3.0, -2.897, -0.0175, -2.897))
-    upper = positions.new_tensor((2.897, 1.7, 2.897, -0.15, 2.897, 3.7525, 2.897))
-    residual = (franka_tool_position(joints, tool_offset_z=LINK7_TO_TOOL_Z) - positions).norm(dim=-1)
-    invalid = ((joints < lower) | (joints > upper)).any(dim=-1) | (residual > 0.003)
-    if invalid.any():
-        raise ValueError(f"Unreachable suction reset position {positions[invalid][0].tolist()}.")
-    return joints
-
-
-def _downward_joints(positions: torch.Tensor, *, validate: bool = False) -> torch.Tensor:
-    """Use the same downward, untwisted arm configuration during reset and control."""
     # With joints 3/5 fixed and joint 6 cancelling the elbow, Panda FK is a planar two-link arm.
     first_length, second_length = math.hypot(0.316, 0.0825), math.hypot(0.384, 0.0825)
     first_offset, second_offset = math.atan2(0.0825, 0.316), math.atan2(0.0825, 0.384)
@@ -56,7 +44,7 @@ def _downward_joints(positions: torch.Tensor, *, validate: bool = False) -> torc
     cosine = (radial.square() + height.square() - first_length**2 - second_length**2) / (
         2.0 * first_length * second_length
     )
-    if validate and (cosine.abs() > 1.0 + 8.0 * torch.finfo(positions.dtype).eps).any():
+    if (cosine.abs() > 1.0 + 8.0 * torch.finfo(positions.dtype).eps).any():
         raise ValueError("Suction reset position is outside the downward Panda workspace.")
     bend = cosine.clamp(-1.0, 1.0).acos()
     shoulder = (
@@ -67,22 +55,24 @@ def _downward_joints(positions: torch.Tensor, *, validate: bool = False) -> torc
     elbow = -(bend + first_offset + second_offset)
     angle = torch.atan2(positions[:, 1], positions[:, 0])
     zeros = torch.zeros_like(angle)
-    return torch.stack((angle, shoulder, zeros, elbow, zeros, shoulder - elbow, angle), dim=-1)
+    joints = torch.stack((angle, shoulder, zeros, elbow, zeros, shoulder - elbow, angle), dim=-1)
+    lower = positions.new_tensor((-2.897, -1.7, -2.897, -3.0, -2.897, -0.0175, -2.897))
+    upper = positions.new_tensor((2.897, 1.7, 2.897, -0.15, 2.897, 3.7525, 2.897))
+    residual = (franka_tool_position(joints, tool_offset_z=LINK7_TO_TOOL_Z) - positions).norm(dim=-1)
+    invalid = ((joints < lower) | (joints > upper)).any(dim=-1) | (residual > 0.003)
+    if invalid.any():
+        raise ValueError(f"Unreachable suction reset position {positions[invalid][0].tolist()}.")
+    return joints
 
 
-class CartesianSuctionArm(ActionTerm):
-    """Integrate Cartesian increments and solve the downward pose once per control step."""
+class CartesianSuctionArm(DifferentialInverseKinematicsAction):
+    """Reuse the standard six-dimensional IK solver with a fixed downward orientation."""
 
     def __init__(self, cfg: CartesianSuctionArmCfg, env: ManagerBasedEnv) -> None:
         super().__init__(cfg, env)
-        self._joint_ids = self._asset.find_joints([f"panda_joint{i}" for i in range(1, 8)], preserve_order=True)[0]
-        limits = self._asset.data.joint_pos_limits.torch[0, self._joint_ids]
-        self._joint_lower, self._joint_upper = limits.unbind(dim=-1)
-        self._raw_actions = torch.zeros((self.num_envs, 3), device=self.device)
-        self._processed_actions = torch.zeros_like(self._raw_actions)
-        self._target = torch.zeros_like(self._raw_actions)
         self.invalid_actions = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
-        self._needs_reference = torch.ones_like(self.invalid_actions)
+        self._needs_reference = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
+        self._down = torch.tensor(DOWN_QUATERNION, device=self.device).expand(self.num_envs, -1)
         self._lower = torch.tensor((-0.68, -0.95, 0.045), device=self.device)
         self._upper = torch.tensor((1.0, 0.95, 0.75), device=self.device)
         self._shoulder = torch.tensor((0.0, 0.0, ROBOT_SHOULDER_Z), device=self.device)
@@ -91,24 +81,12 @@ class CartesianSuctionArm(ActionTerm):
     def action_dim(self) -> int:
         return 3
 
-    @property
-    def raw_actions(self) -> torch.Tensor:
-        return self._raw_actions
-
-    @property
-    def processed_actions(self) -> torch.Tensor:
-        return self._processed_actions
-
-    def reference(self, position: torch.Tensor) -> torch.Tensor:
-        """Use the measured local tool position on reset and at each handoff."""
-        return torch.where(self._needs_reference[:, None], position, self._target)
-
     def process_actions(self, actions: torch.Tensor) -> None:
         self.invalid_actions[:] = ~torch.isfinite(actions).all(dim=-1)
         self._raw_actions[:] = torch.nan_to_num(actions).clamp(-1.0, 1.0)
-        self._processed_actions[:] = self._raw_actions * self.cfg.scale
-        position = end_effector_pose(self._env)[0] - self._env.scene.env_origins
-        reference = self.reference(position)
+        self._processed_actions[:] = self._raw_actions * self._scale
+        position, rotation = self._compute_frame_pose()
+        reference = torch.where(self._needs_reference[:, None], position, self._ik_controller.ee_pos_des)
         desired = (reference + self._processed_actions).clamp(min=self._lower, max=self._upper)
         displacement = desired - self._shoulder
         radius = torch.linalg.vector_norm(displacement, dim=-1, keepdim=True).clamp_min(1.0e-6)
@@ -116,18 +94,13 @@ class CartesianSuctionArm(ActionTerm):
         lead = desired - position
         distance = torch.linalg.vector_norm(lead, dim=-1, keepdim=True).clamp_min(1.0e-6)
         desired = position + lead * (self.cfg.max_target_error / distance).clamp(max=1.0)
-        self._target.copy_(desired)
-        self._joint_targets = _downward_joints(desired).clamp(min=self._joint_lower, max=self._joint_upper)
+        self._ik_controller.set_command(torch.cat((desired, self._down), dim=-1), position, rotation)
         self._needs_reference[:] = False
 
-    def apply_actions(self) -> None:
-        self._asset.actuators.target_command.set_position_index(value=self._joint_targets, joint_ids=self._joint_ids)
-
     def reset(self, env_ids: Sequence[int] | torch.Tensor | None = None) -> None:
-        ids = slice(None) if env_ids is None else env_ids
-        self._raw_actions[ids] = self._processed_actions[ids] = 0.0
-        self.invalid_actions[ids] = False
-        self._needs_reference[ids] = True
+        super().reset(env_ids)
+        self.invalid_actions[slice(None) if env_ids is None else env_ids] = False
+        self._needs_reference[slice(None) if env_ids is None else env_ids] = True
 
 
 class VacuumAction(SurfaceGripperBinaryAction):

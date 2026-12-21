@@ -5,8 +5,10 @@
 
 """Suction action configuration without importing robot runtime views before Kit."""
 
-from isaaclab.envs.mdp.actions.actions_cfg import SurfaceGripperBinaryActionCfg
-from isaaclab.managers import ActionTermCfg
+from isaaclab.envs.mdp.actions.actions_cfg import (
+    DifferentialInverseKinematicsActionCfg,
+    SurfaceGripperBinaryActionCfg,
+)
 from isaaclab.utils import configclass
 
 TOOL_OFFSET = (0.0, 0.0, 0.105)
@@ -14,15 +16,14 @@ TOOL_REACH_RADIUS = 0.78
 ROBOT_SHOULDER_Z = 0.333
 # The analytic Panda FK ends at link7; the fixed hand adds another 107 mm.
 LINK7_TO_TOOL_Z = 0.107 + TOOL_OFFSET[2]
+DOWN_QUATERNION = (0.9238795325, 0.3826834324, 0.0, 0.0)
 
 
 @configclass
-class CartesianSuctionArmCfg(ActionTermCfg):
+class CartesianSuctionArmCfg(DifferentialInverseKinematicsActionCfg):
     """Three Cartesian residuals, with orientation constrained by the tool."""
 
     class_type: type | str = "{DIR}.actions:CartesianSuctionArm"
-    scale: float = 0.01
-    """Maximum displacement per Cartesian axis and policy step [m]."""
     max_target_error: float = 0.04
     """Maximum Cartesian target lead from the measured tool position [m]."""
 

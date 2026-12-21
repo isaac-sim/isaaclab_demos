@@ -13,7 +13,6 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.env_cfg:SuctionSortingEnvCfg",
-        "legacy_rsl_rl_cfg_entry_point": f"{__name__}.agent_cfg:LegacySuctionPPORunnerCfg",
         "rsl_rl_cfg_entry_point": f"{__name__}.agent_cfg:SuctionSortingPPORunnerCfg",
     },
 )

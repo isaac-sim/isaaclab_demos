@@ -3,12 +3,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Sorting geometry for the actor and collision scans for the critic."""
+"""Sparse collision-geometry observations from the shared Newton ray caster."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING
 
 import torch
 
@@ -18,27 +18,6 @@ from isaaclab.utils.noise import NoiseCfg
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
-
-
-class SortingGeometry(NamedTuple):
-    """Ordered, normalized inputs shared by simulation and supervised initialization."""
-
-    held: torch.Tensor
-    placed: torch.Tensor
-    incoming: torch.Tensor
-    radial_error: torch.Tensor
-    transit_error: torch.Tensor
-    turn: torch.Tensor
-    top_gap: torch.Tensor
-    height: torch.Tensor
-    arrival: torch.Tensor
-    distance: torch.Tensor
-    alignment: torch.Tensor
-    clearance: torch.Tensor
-    speed: torch.Tensor
-    spin: torch.Tensor
-    tilt: torch.Tensor
-    heading: torch.Tensor
 
 
 def collision_point_cloud(env: ManagerBasedRLEnv) -> torch.Tensor:
