@@ -31,7 +31,8 @@ from isaaclab.utils import configclass
 
 from isaaclab_demos.robots.sharpa import ARM_JOINT_NAMES, HAND_JOINT_LIMITS_RAD, HAND_JOINT_NAMES, PALM_BODY_NAME
 
-from .assets import BOWL_POSITION, COFFEE_ASSET_DIR, CUP_HEIGHT, CUP_INNER_RADIUS, CUP_POSITION, coffee_cavity_radius
+from .assets import BOWL_POSITION, CUP_HEIGHT, CUP_INNER_RADIUS, CUP_POSITION, coffee_cavity_radius
+from .kitchen import BOWL, ISLAND, MUG, SPOON, spawn_kitchen_prop
 from .robot import COFFEE_ROBOT_CFG, DEFAULT_SPOON_OFFSET_POS, DEFAULT_SPOON_OFFSET_ROT
 
 
@@ -130,24 +131,21 @@ class CoffeeSceneCfg(InteractiveSceneCfg):
     robot: ArticulationCfg = COFFEE_ROBOT_CFG
     table: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Table",
-        spawn=sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/table.usda"),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=ISLAND),
     )
     bowl: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Bowl",
-        spawn=sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/bowl.usda", scale=(0.65, 0.65, 1.0)),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=BOWL, scale=(0.65, 0.65, 1.0)),
         init_state=AssetBaseCfg.InitialStateCfg(pos=BOWL_POSITION),
     )
     cup: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Cup",
-        spawn=sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/cup_shallow.usda"),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=MUG),
         init_state=AssetBaseCfg.InitialStateCfg(pos=CUP_POSITION),
     )
     spoon: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Spoon",
-        spawn=sim_utils.UsdFileCfg(
-            usd_path=f"{COFFEE_ASSET_DIR}/spoon.usda",
-            rigid_props=sim_utils.UsdPhysicsRigidBodyCfg(kinematic_enabled=True),
-        ),
+        spawn=sim_utils.UsdFileCfg(func=spawn_kitchen_prop, usd_path=SPOON),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(0.45, -0.12, 0.15)),
     )
 
@@ -207,8 +205,6 @@ class CoffeeDemoEnvCfg(ManagerBasedEnvCfg):
     voxel_size: float = 0.004
     spoon_margin_voxels: float = 0.48
     """Spoon collision expansion in grid cells, separate from the container margins."""
-    spoon_rim_margin_scale: float = 1.0 / 6.0
-    """Rim margin relative to the broad faces; zero keeps the lip at the actual mesh."""
     water_enabled: bool = False
     coffee_wetting_time: float = 0.02
     """Accumulated contact with water before soluble coffee becomes liquid [s]."""
@@ -243,8 +239,6 @@ def configure_scene(cfg: CoffeeDemoEnvCfg) -> None:
         raise ValueError("voxel_size must be between 1 and 10 mm.")
     if not math.isfinite(cfg.spoon_margin_voxels) or cfg.spoon_margin_voxels < 0.0:
         raise ValueError("spoon_margin_voxels must be finite and nonnegative.")
-    if not math.isfinite(cfg.spoon_rim_margin_scale) or not 0.0 <= cfg.spoon_rim_margin_scale <= 1.0:
-        raise ValueError("spoon_rim_margin_scale must be between zero and one.")
     if not math.isfinite(cfg.bowl_scale) or cfg.bowl_scale < 0.4:
         raise ValueError("bowl_scale must be finite and at least 0.4.")
     if not math.isfinite(cfg.coffee_fill_scale) or not 0.0 < cfg.coffee_fill_scale <= cfg.bowl_scale:

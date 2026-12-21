@@ -10,7 +10,6 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import MISSING
-from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
@@ -23,8 +22,18 @@ from isaaclab.controllers import ConveyorSurfaceCfg
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sim.schemas import UsdPhysicsMeshCollisionCfg
 from isaaclab.utils import configclass
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 
-from ..conveyor_franka.conveyor_franka_env_cfg import _ROBOT_INITIAL_STATE, _collision_properties, _conveyor_asset
+from ..conveyor_franka.conveyor_franka_env_cfg import (
+    FLOOR,
+    _ROBOT_INITIAL_STATE,
+    _WAREHOUSE,
+    _add_floor,
+    _collision_properties,
+    _conveyor_asset,
+    add_carton,
+    add_visual,
+)
 from ..conveyor_franka.conveyor_geometry import ConveyorSectionSpec, CuboidSpec, MeshSpec, _prism_faces
 from ..conveyor_franka.franka_robot_cfg import FRANKA_PANDA_CONVEYOR_CFG
 from .actions_cfg import TOOL_OFFSET
@@ -65,6 +74,31 @@ PARCEL_SIZES = (
 CLASS_COLORS = ((0.20, 0.53, 0.79), (0.88, 0.48, 0.19), (0.26, 0.66, 0.46), (0.68, 0.39, 0.66), (0.74, 0.60, 0.35))
 BIN_INTERIOR_SIZE = (0.60, 0.56, 0.56)
 """Bin interior dimensions [m], with local X pointing along its outfeed."""
+
+
+@sim_utils.clone
+def spawn_facility(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Center a floor, two walls and stored cargo around the unobstructed sorting area."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    _add_floor(f"{prim_path}/Floor", cfg.usd_path, 1.5)
+    for index, (x, y, yaw) in enumerate(((3.25, 0, math.pi), (0, 3.25, -math.pi / 2))):
+        add_visual(f"{prim_path}/Wall{index}", f"{_WAREHOUSE}/SM_WallA_6M.usd", (x, y, 0), (1, 1.2, 1.5), yaw)
+
+    frame = f"{_WAREHOUSE}/SM_RackFrame_03.usd"
+    shelf = f"{_WAREHOUSE}/SM_RackShelf_01.usd"
+    # Frame the intake on both sides of the moving cartons.
+    for index, x in enumerate((0.50, 1.40)):
+        add_visual(f"{prim_path}/Support{index}", frame, (x, -0.47, 0), (0.52, 0.64, 0.26))
+    add_visual(f"{prim_path}/Intake", shelf, (0.95, -0.47, 0.78), (0.25, 0.70, 0.22))
+    for i, x in enumerate((-1.8, 1.0)):
+        add_visual(f"{prim_path}/Rack{i}", frame, (x, 2.76, 0), (0.74, 0.78, 1))
+    for i in range(3):
+        height = 0.28 + i
+        add_visual(f"{prim_path}/Shelf{i}", shelf, (-0.4, 2.76, height), (0.7, 0.72, 0.55))
+        add_visual(
+            f"{prim_path}/Storage{i}", f"{_WAREHOUSE}/SM_RackPile_06.usd", (-0.4, 2.76, height), (0.82, 0.5, 0.74)
+        )
+    return root
 
 
 @configclass
@@ -139,7 +173,7 @@ PARCEL_POSITIONS = tuple(
         strict=True,
     )
 )
-_ASSETS_DIR = Path(__file__).with_name("assets")
+
 _BELT_COLOR = (0.025, 0.032, 0.038)
 _FRAME_COLOR = (0.065, 0.095, 0.12)
 _METAL_COLOR = (0.42, 0.46, 0.50)
@@ -170,20 +204,27 @@ def _spawn_outfeeds(
             setattr(parts, section.geometry.name, asset)
         offset = (radial * math.cos(angle), radial * math.sin(angle), height)
         for name, asset in vars(parts).items():
-            # Keep the same contact geometry across the fixture catalog.
-            if isinstance(asset.spawn, sim_utils.CuboidCfg):
-                original = asset.spawn
-                asset.spawn = sim_utils.MeshCuboidCfg(
-                    size=original.size,
-                    collision_props=original.collision_props,
-                    mesh_collision_props=UsdPhysicsMeshCollisionCfg(mesh_approximation_name="convexHull")
-                    if original.collision_props is not None
-                    else None,
-                    physics_material=original.physics_material,
-                    visual_material=original.visual_material,
-                )
             position = tuple(value + shift for value, shift in zip(asset.init_state.pos, offset, strict=True))
-            asset.spawn.func(f"{prim_path}/{name}", asset.spawn, translation=position, orientation=asset.init_state.rot)
+            rotation = asset.init_state.rot
+            path = f"{prim_path}/{name}"
+            spawn = asset.spawn
+            if isinstance(spawn, sim_utils.CuboidCfg):
+                spawn = sim_utils.MeshCuboidCfg(
+                    size=spawn.size,
+                    collision_props=spawn.collision_props,
+                    mesh_collision_props=UsdPhysicsMeshCollisionCfg(mesh_approximation_name="convexHull")
+                    if spawn.collision_props is not None
+                    else None,
+                    physics_material=spawn.physics_material,
+                    visual_material=spawn.visual_material,
+                )
+            if spawn.collision_props is not None:
+                # Newton imports static collision meshes as contact geometry only.
+                collision = spawn.replace(visible=False, visual_material=None)
+                collision.func(path, collision, translation=position, orientation=rotation)
+                spawn = spawn.replace(collision_props=None, mesh_collision_props=None, physics_material=None)
+                path = f"{path}Visual"
+            spawn.func(path, spawn, translation=position, orientation=rotation)
     return prim
 
 
@@ -213,20 +254,12 @@ class SuctionSortingSceneCfg(InteractiveSceneCfg):
     ground = AssetBaseCfg(
         prim_path="/World/GroundPlane",
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.80)),
-        spawn=sim_utils.GroundPlaneCfg(color=(0.30, 0.32, 0.34)),
-    )
-    floor_finish = AssetBaseCfg(
-        prim_path="/World/ConcreteFloor",
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.7998)),
-        spawn=sim_utils.UsdFileCfg(
-            usd_path=str(_ASSETS_DIR / "textured_surface.usda"),
-            variants={"texture": "concrete"},
-            scale=(100.0, 100.0, 1.0),
-        ),
+        spawn=sim_utils.GroundPlaneCfg(visible=False),
     )
     facility_visual = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Facility",
-        spawn=sim_utils.UsdFileCfg(usd_path=str(_ASSETS_DIR / "facility.usda")),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.80)),
+        spawn=sim_utils.UsdFileCfg(func=spawn_facility, usd_path=FLOOR),
     )
     dome_light = AssetBaseCfg(
         prim_path="/World/DomeLight",
@@ -488,18 +521,9 @@ def _spawn_carton(
     translation: tuple[float, float, float] | None = None,
     orientation: tuple[float, float, float, float] | None = None,
 ) -> Usd.Prim:
-    """Keep the physical cuboid and attach one paper-textured, collision-free top face."""
-    prim = sim_utils.spawn_cuboid(
-        prim_path,
-        cfg.replace(visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.34, 0.21, 0.11), roughness=0.9)),
-        translation=translation,
-        orientation=orientation,
-    )
-    sim_utils.spawn_from_usd(
-        f"{prim_path}/CartonTop",
-        sim_utils.UsdFileCfg(usd_path=str(_ASSETS_DIR / "textured_surface.usda"), scale=(*cfg.size[:2], 1.0)),
-        translation=(0.0, 0.0, cfg.size[2] / 2.0 + 0.0002),
-    )
+    """Dress the physical cuboid with the SimReady carton and its task label."""
+    prim = sim_utils.spawn_cuboid(prim_path, cfg, translation=translation, orientation=orientation)
+    add_carton(prim, cfg.size)
     sim_utils.spawn_cuboid(
         f"{prim_path}/SortLabel",
         sim_utils.CuboidCfg(size=(0.15 * cfg.size[0], 0.5 * cfg.size[1], 0.0004), visual_material=cfg.visual_material),
@@ -526,7 +550,49 @@ def spawn_suction_franka(
                 UsdGeom.Imageable(child).MakeInvisible()
             if child.HasAPI(UsdPhysics.CollisionAPI):
                 UsdPhysics.CollisionAPI(child).GetCollisionEnabledAttr().Set(False)
-    sim_utils.spawn_from_usd(
-        str(hand.GetPath()) + "/SuctionTool", sim_utils.UsdFileCfg(usd_path=str(_ASSETS_DIR / "suction_tool.usda"))
-    )
+    _attach_suction_tool(f"{hand.GetPath()}/SuctionTool")
     return prim
+
+
+def _attach_suction_tool(path: str) -> None:
+    """Fit four UR10 suction heads to the Franka pad positions and preserve the contact proxies."""
+    sim_utils.create_prim(path)
+    # The mount and plate carry the tool's contacts and inertia. The UR10
+    # suction heads supply only the visual geometry, never a second gripper.
+    for name, size, height in (("Mount", (0.045, 0.045, 0.050), 0.050), ("Plate", (0.075, 0.075, 0.008), 0.079)):
+        sim_utils.spawn_cuboid(
+            f"{path}/{name}",
+            sim_utils.CuboidCfg(
+                size=size,
+                collision_props=_collision_properties(contact_margin=0.001),
+                visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=_METAL_COLOR, metallic=0.75, roughness=0.3),
+            ),
+            translation=(0.0, 0.0, height),
+        )
+
+    # UR10's cup faces +X and spans x=0.100016..0.161 m from the wrist.
+    source = f"{ISAAC_NUCLEUS_DIR}/Robots/UniversalRobots/ur10/grippers/short_gripper.usd"
+    radius_scale = SUCTION_PAD_RADIUS / 0.025
+    length_scale = (TOOL_OFFSET[2] - 0.083) / (0.161 - 0.100016)
+    for i, (sx, sy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
+        x, y = sx * SUCTION_PAD_SPACING, sy * SUCTION_PAD_SPACING
+        sim_utils.spawn_cylinder(
+            f"{path}/Lip{i}",
+            sim_utils.CylinderCfg(
+                radius=SUCTION_PAD_RADIUS,
+                height=0.006,
+                visible=False,
+                collision_props=_collision_properties(contact_margin=0.001),
+            ),
+            translation=(x, y, TOOL_OFFSET[2] - 0.003),
+        )
+        head = f"{path}/Head{i}"
+        sim_utils.create_prim(
+            head,
+            translation=(x, y, TOOL_OFFSET[2] - 0.161 * length_scale),
+            orientation=(0.0, -(2**-0.5), 0.0, 2**-0.5),
+        )
+        asset = add_visual(f"{head}/Cup", source, (0, 0, 0), (length_scale, radius_scale, radius_scale))
+        for child in asset.GetChildren():
+            if child.GetName() not in ("gripper_tip", "gripper_base", "tube", "Looks", "Materials"):
+                child.SetActive(False)

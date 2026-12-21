@@ -1,12 +1,20 @@
 # G1 apple pick-and-place
 
-Run a GR00T N1.7 policy on a Unitree G1 with Dex3 hands that picks an apple and places it
-on a plate, with Cosmos3-Nano-Sim-Transfer turning the head camera's depth into the
-realistic image the policy was trained on.
+A Unitree G1 with Dex3 hands uses a GR00T N1.7 policy to move an apple onto a plate.
+Cosmos3-Nano-Sim-Transfer generates the RGB image sent to GR00T from the head camera's depth.
+Follow all six setup and launch steps below. The gallery command uses this Cosmos mode and
+requires both the GR00T and Cosmos servers to be running:
+
+```bash
+uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp
+```
+
+To send the simulator camera image directly to GR00T instead, omit `--cosmos`.
+For that alternative, complete the GR00T setup in steps 1–4 and skip the Cosmos setup and service.
 
 ![Cosmos3 Sim-Transfer in the loop: physics, rendering, Cosmos post-processing and the GR00T policy](media/workflow.jpg)
 
-Each step, Isaac Lab simulates the scene and renders the head camera's depth. The Cosmos
+Isaac Lab simulates the scene and renders the head camera's depth. The Cosmos
 service generates an RGB image from that depth and a prompt, the GR00T server predicts the
 next 16 actions from the image and the robot's joint positions, and Isaac Lab plays them.
 
@@ -24,8 +32,7 @@ For the evaluation of this policy with Cosmos, see the
 The three images show the same moment of one run, with the hand holding the apple over the
 plate.
 
-This demo runs three processes: the GR00T policy server, the Cosmos service and the Isaac Lab
-run. Cosmos needs about **47 GB of VRAM for one environment**, with about **9 GB more for
+With `--cosmos`, the simulator and both servers run in separate processes. Cosmos needs about **47 GB of VRAM for one environment**, with about **9 GB more for
 each additional environment**, and the GR00T server about **7 GB**. Give the GR00T server a GPU too; the examples
 put it on GPU 1.
 The Framework commands run uv 0.11.29 through `uvx`, which this Framework commit needs.

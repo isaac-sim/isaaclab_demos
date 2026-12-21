@@ -127,7 +127,6 @@ class GB300SharpaSceneCfg(InteractiveSceneCfg):
     """One pregrasped short cable, two physical sockets and the fixed-base robot."""
 
     robot = _RJ45_ROBOT_CFG
-    visual_scene: AssetBaseCfg | None = None
     visual_racks: AssetBaseCfg | None = None
     ground = AssetBaseCfg(prim_path="/World/GroundPlane", spawn=sim_utils.GroundPlaneCfg())
     light = AssetBaseCfg(prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=1500))

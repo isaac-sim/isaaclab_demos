@@ -15,7 +15,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Prepared Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
-| Table, bowl, shallow cup and spoon | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| SimReady kitchen island A01, bowl G01, coffee mug A01 and spoon B01 | [CC BY 4.0](licenses/simready-license.txt) |
 | Collected Replicator kitchen | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Conveyor racetrack
@@ -23,7 +23,7 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
-| Racetrack and parcel USD layers | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| Conveyor belts A03 and A09 | [CC BY 4.0](licenses/conveyor-belt-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Conveyor suction
@@ -31,7 +31,9 @@ USD assets used by each demo and links to their license files.
 | USD asset | License / notice |
 | --- | --- |
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
-| Facility, suction tool, textured surface and parcel USD layers | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| Simple Warehouse floor, walls, rack frames, shelves and stored cargo | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) and [Simple Warehouse notice](licenses/simple-warehouse-license.txt) |
+| UR10 short suction gripper | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) and [UR10 notice](licenses/ur10-gripper-license.txt) |
+| SimReady Cardbox A1 | [CC BY 4.0](licenses/simready-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Conveyor warehouse
@@ -41,8 +43,9 @@ USD assets used by each demo and links to their license files.
 | Franka Panda | [Apache-2.0](licenses/franka-license.txt) |
 | Conveyor belts A03, A09, A12, A24, A29 and A38 | [CC BY 4.0](licenses/conveyor-belt-license.txt) |
 | ArchVis RackLarge A1 | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
-| Bulk-storage rack, packing table, pallet, Thor table and carton | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
-| Warehouse, workcell, routing, support and parcel USD layers | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| Packing table, pallet and Thor table | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| SimReady Cardbox A1 | [CC BY 4.0](licenses/simready-license.txt) |
+| Simple Warehouse floor and wall | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) and [Simple Warehouse notice](licenses/simple-warehouse-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Cube reorientation
@@ -51,7 +54,6 @@ USD assets used by each demo and links to their license files.
 | --- | --- |
 | Shadow Hand multiphysics model | [GPL v2](licenses/shadow-robot-license.txt) |
 | DexCube and goal copy | [CC BY 4.0](licenses/dex-cube-license.txt) |
-| Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## MicroDuck
 
@@ -77,8 +79,8 @@ USD assets used by each demo and links to their license files.
 | --- | --- |
 | Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | GB300 rack | [CC BY 4.0](licenses/gb300-license.txt) |
-| Data-center facility | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 | Newton RJ45 plug | [Apache-2.0](licenses/rj45-plug-license.txt) |
+| Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
 ## Water pouring
 
@@ -86,5 +88,6 @@ USD assets used by each demo and links to their license files.
 | --- | --- |
 | Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | Utah Teapot | [Utah model terms and attribution](licenses/utah-teapot-license.txt) |
-| SimReady kitchen island A01 | [CC BY 4.0](licenses/simready-kitchen-island-license.txt) |
-| SimReady bowl G01 | [CC BY 4.0](licenses/simready-kitchen-bowl-license.txt) |
+| SimReady kitchen island A01 | [CC BY 4.0](licenses/simready-license.txt) |
+| SimReady bowl G01 | [CC BY 4.0](licenses/simready-license.txt) |
+| Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |

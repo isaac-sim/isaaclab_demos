@@ -25,7 +25,7 @@ from isaaclab_demos.robots.sharpa import PALM_BODY_NAME
 from .assets import CUP_BOTTOM_THICKNESS, CUP_HEIGHT, CUP_INNER_RADIUS
 from .attachment import MountedSpoonAttachment
 from .demo_env_cfg import CoffeeDemoEnvCfg, configure_scene
-from .physics import SolverCoffeeMPM, configure_spoon_rim_margin
+from .physics import SolverCoffeeMPM
 
 
 class PalmPoseIKAction(DifferentialInverseKinematicsAction):
@@ -87,15 +87,14 @@ class CoffeeDemoEnv(ManagerBasedEnv):
         self._attachment = MountedSpoonAttachment(
             robot, self.scene["spoon"], self.cfg.spoon_offset_pos, self.cfg.spoon_offset_rot
         )
-        (solver,) = (
-            solver
-            for solver in implicit_mpm_solvers(self.sim.backend_manager.backend.solver)
-            if isinstance(solver, SolverCoffeeMPM)
-        )
-        configure_spoon_rim_margin(solver, self.cfg.spoon_rim_margin_scale)
         if self.cfg.water_enabled:
             from .dissolution import CoffeeDissolution
 
+            (solver,) = (
+                solver
+                for solver in implicit_mpm_solvers(self.sim.backend_manager.backend.solver)
+                if isinstance(solver, SolverCoffeeMPM)
+            )
             solver.dissolution = CoffeeDissolution(
                 solver,
                 self.particle_ids("coffee"),

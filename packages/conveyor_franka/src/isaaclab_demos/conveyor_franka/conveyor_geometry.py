@@ -186,3 +186,42 @@ def working_straight_section(side: str, **kwargs: float) -> ConveyorSectionSpec:
         _straight_collision_cuboid(name, sign * BELT_INNER_STRAIGHT_Y),
         ConveyorSurfaceCfg(prim_path=f"{{ENV_REGEX_NS}}/{name}", direction=(-1.0, 0.0, 0.0), **kwargs),
     )
+
+
+def racetrack_colliders(side: str) -> tuple[CuboidSpec | MeshSpec, ...]:
+    """Pair the conveyor driver paths with straight boxes, overlapping turns and low continuous guards."""
+    y = belt_direction(side) * BELT_CENTER_Y
+    sections = [
+        _straight_collision_cuboid(f"Conveyor{side}{run}StraightCollision", y + sign * BELT_TURN_RADIUS)
+        for run, sign in (("Top", 1), ("Bottom", -1))
+    ]
+    turns = [
+        _turn_collision_mesh(
+            f"Conveyor{side}{turn}TurnCollision", BELT_CENTER_X + sign * BELT_HALF_STRAIGHT, y, -sign * math.pi / 2
+        )
+        for turn, sign in (("Right", 1), ("Left", -1))
+    ]
+
+    def guard(name: str, radius: float) -> MeshSpec:
+        # Trace the perimeter clockwise, starting at the upper left tangent.
+        ring = [(BELT_CENTER_X - BELT_HALF_STRAIGHT, math.pi / 2)]
+        for sign in (1, -1):
+            ring.extend(
+                (BELT_CENTER_X + sign * BELT_HALF_STRAIGHT, sign * math.pi / 2 - i * math.pi / TURN_SEGMENT_COUNT)
+                for i in range(TURN_SEGMENT_COUNT + (sign > 0))
+            )
+        vertices = tuple(
+            (x + r * math.cos(angle), y + r * math.sin(angle), z)
+            for z in (BELT_TOP_Z + GUARD_HEIGHT, BELT_TOP_Z - GUARD_BASE_OVERLAP)
+            for r in (radius, radius + GUARD_THICKNESS)
+            for x, angle in ring
+        )
+        faces = tuple((a, c, b) for a, b, c in _prism_faces(len(ring), closed=True))
+        return MeshSpec(f"Guard{side}{name}Collision", vertices, faces)
+
+    return (
+        *sections,
+        *turns,
+        guard("Inner", BELT_TURN_RADIUS - BELT_WIDTH / 2 - GUARD_THICKNESS),
+        guard("Outer", BELT_TURN_RADIUS + BELT_WIDTH / 2),
+    )

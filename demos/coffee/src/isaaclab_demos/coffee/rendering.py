@@ -25,7 +25,7 @@ from .physics import SolverCoffeeMPM
 if TYPE_CHECKING:
     from newton.viewer import ViewerGL
 
-    from pxr import Usd, UsdGeom, UsdShade
+    from pxr import Usd, UsdGeom
 
     from isaaclab.envs import ManagerBasedEnv
 
@@ -34,6 +34,11 @@ if TYPE_CHECKING:
 COFFEE_COLOR = (0.095, 0.032, 0.012)
 WATER_COLOR = (0.66, 0.83, 0.88)
 BREW_COLOR = (0.12, 0.041, 0.014)
+
+
+def _water_opacity(fraction: float) -> float:
+    """Increase opacity as the simulated coffee dissolves."""
+    return 0.02 + 0.72 * fraction
 
 
 class CoffeeGLVisualizer(NewtonGLVisualizer):
@@ -79,13 +84,16 @@ class CoffeeRTXVisualizer(NewtonRTXVisualizer):
             if self.rendering._dissolution is not None or not queries:
                 attributes[f"{root}/Grains"]["widths"] = self.rendering._widths
             if self.rendering._surface is not None:
-                points, indices, normals, colors, _ = self.rendering._water_surface_arrays()
+                points, indices, normals, colors, fraction = self.rendering._water_surface_arrays()
                 attributes[f"{root}/Water"] = dict(
                     points=self.rendering._empty_points if points is None else points,
                     normals=self.rendering._empty_points if normals is None else normals,
                     faceVertexIndices=self.rendering._empty_indices if indices is None else indices,
                     faceVertexCounts=np.full(0 if indices is None else indices.size // 3, 3, np.int32),
-                    **{"primvars:displayColor": np.empty((0, 3), np.float32) if colors is None else colors},
+                    **{
+                        "primvars:displayColor": np.empty((0, 3), np.float32) if colors is None else colors,
+                        "primvars:displayOpacity": np.array([_water_opacity(fraction)], dtype=np.float32),
+                    },
                 )
             if not queries:
                 stage = Usd.Stage.CreateInMemory()
@@ -120,6 +128,9 @@ class CoffeeRTXVisualizer(NewtonRTXVisualizer):
                             is_array=True, semantic=semantics.get(name, ovstage.AttributeSemantic.NONE),
                             cuda_stream=stream,
                         ).wait()  # fmt: skip
+                    elif name == "widths":
+                        # OVRTX 0.7 stores GPU width updates but keeps drawing the original point sizes.
+                        renderer.backend.renderer.write_array_attribute([path], name, [array.numpy()])
                     else:
                         renderer.backend.renderer.write_array_attribute(
                             [path], name, [array], data_access=DataAccess.ASYNC, cuda_stream=stream
@@ -146,7 +157,7 @@ class CoffeeKitVisualizer(KitVisualizer):
         self._root_path = "/World/CoffeePresentation/Kit"
         UsdGeom.Xform.Define(self._stage, self._root_path)
         self._coffee = create_coffee_points(self._stage, f"{self._root_path}/Coffee")
-        self._water, self._water_shader = create_water_mesh(self._stage, f"{self._root_path}/Water")
+        self._water = create_water_mesh(self._stage, f"{self._root_path}/Water")
         self._coffee_attributes_ready = False
         self._update_subscription = (
             omni.kit.app.get_app()
@@ -161,7 +172,7 @@ class CoffeeKitVisualizer(KitVisualizer):
         self._update_coffee(self.rendering._points, self.rendering._radii, self.rendering._colors)
         if self.rendering._surface is not None:
             points, indices, normals, colors, fraction = self.rendering._water_surface_arrays()
-            self._update_water(points, indices, normals, colors, 0.42 + 0.40 * fraction)
+            self._update_water(points, indices, normals, colors, _water_opacity(fraction))
 
     def _update_coffee(self, points: wp.array, radii: wp.array, colors: wp.array) -> None:
         from pxr import Vt
@@ -192,7 +203,7 @@ class CoffeeKitVisualizer(KitVisualizer):
         self._water.GetFaceVertexIndicesAttr().Set(Vt.IntArray.FromNumpy(triangles))
         self._water.GetNormalsAttr().Set(Vt.Vec3fArray.FromNumpy(normals.numpy()))
         self._water.GetDisplayColorPrimvar().Set(Vt.Vec3fArray.FromNumpy(colors.numpy()))
-        self._water_shader.GetInput("opacity").Set(opacity)
+        self._water.GetDisplayOpacityPrimvar().Set([opacity])
 
     def close(self) -> None:
         if self._is_closed:
@@ -537,9 +548,6 @@ def spawn_presentation(prim_path: str, cfg: CoffeePresentationCfg, translation=N
         kitchen_path = f"{prim_path}/Kitchen"
         kitchen_cfg = sim_utils.UsdFileCfg(usd_path=f"{COFFEE_ASSET_DIR}/kitchen.usda")
         kitchen_cfg.func(kitchen_path, kitchen_cfg)
-        for prim in stage.Traverse():
-            if prim.GetName() == "StudioFloor":
-                UsdGeom.Imageable(prim).MakeInvisible()
     return root
 
 
@@ -595,30 +603,28 @@ def create_coffee_points(stage: Usd.Stage, path: str) -> UsdGeom.Points:
     return grains
 
 
-def create_water_mesh(stage: Usd.Stage, path: str) -> tuple[UsdGeom.Mesh, UsdShade.Shader]:
-    """Define the liquid mesh with PreviewSurface and MDL terminals on one material."""
+def create_water_mesh(stage: Usd.Stage, path: str) -> UsdGeom.Mesh:
+    """Shade the liquid with the simulation's vertex colors and opacity."""
     from pxr import Sdf, UsdGeom, UsdShade
-
-    from isaaclab.utils.assets import retrieve_file_path
-
-    from .assets import COFFEE_ASSET_DIR
 
     water = UsdGeom.Mesh.Define(stage, path)
     water.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
     water.CreateDoubleSidedAttr(True)
     water.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
     water.CreateDisplayColorPrimvar(UsdGeom.Tokens.vertex)
+    water.CreateDisplayOpacityPrimvar(UsdGeom.Tokens.constant).Set([_water_opacity(0.0)])
     material_path = f"{path}/Material"
-    material, preview_shader = _vertex_color_material(stage, material_path, WATER_COLOR, roughness=0.08)
-    shader = UsdShade.Shader.Define(stage, f"{material_path}/Liquid")
-    shader.SetSourceAsset(Sdf.AssetPath(retrieve_file_path(f"{COFFEE_ASSET_DIR}/CoffeeWater.mdl")), "mdl")
-    shader.SetSourceAssetSubIdentifier("CoffeeWater", "mdl")
-    output = shader.CreateOutput("out", Sdf.ValueTypeNames.Token)
-    output.SetRenderType("material")
-    for terminal in (material.CreateSurfaceOutput, material.CreateVolumeOutput, material.CreateDisplacementOutput):
-        terminal("mdl").ConnectToSource(output)
+    material, shader = _vertex_color_material(stage, material_path, WATER_COLOR, roughness=0.08)
+    # Use a coffee tint when a renderer cannot resolve the streamed vertex colors.
+    tint = UsdShade.Shader.Get(stage, f"{material_path}/Colour")
+    tint.CreateInput("fallback", Sdf.ValueTypeNames.Float3).Set(BREW_COLOR)
+    opacity = UsdShade.Shader.Define(stage, f"{material_path}/Opacity")
+    opacity.CreateIdAttr("UsdPrimvarReader_float")
+    opacity.CreateInput("varname", Sdf.ValueTypeNames.String).Set("displayOpacity")
+    opacity.CreateInput("fallback", Sdf.ValueTypeNames.Float).Set(_water_opacity(0.0))
+    shader.GetInput("opacity").ConnectToSource(opacity.CreateOutput("result", Sdf.ValueTypeNames.Float))
     UsdShade.MaterialBindingAPI.Apply(water.GetPrim()).Bind(material)
-    return water, preview_shader
+    return water
 
 
 @wp.func

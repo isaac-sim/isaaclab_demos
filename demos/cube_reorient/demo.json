@@ -4,6 +4,6 @@
   "description": "Train the Shadow Hand camera task to turn a cube to a goal pose. With --cosmos, it trains on images Cosmos3-Nano-Sim-Transfer generates from the camera's depth; start the Cosmos server first.",
   "poster": "poster.jpg",
   "tags": ["shadow-hand", "manipulation", "camera", "reinforcement-learning", "cosmos"],
-  "launch_args": ["--cosmos", "--max_iterations", "20"],
+  "launch_args": ["--cosmos", "--max_iterations", "20", "--num_envs", "1"],
   "smoke_args": ["--cosmos"]
 }

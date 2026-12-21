@@ -8,7 +8,8 @@
 from __future__ import annotations
 
 import math
-from pathlib import Path
+from functools import cache
+from typing import TYPE_CHECKING
 
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg, NewtonCollisionPipelineCfg, NewtonShapeCfg
 from isaaclab_newton.sim.schemas import MujocoCollisionCfg, NewtonCollisionCfg, NewtonMaterialPropertiesCfg
@@ -28,6 +29,7 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sim import SimulationCfg
 from isaaclab.sim.schemas import CollisionFragment, UsdPhysicsCollisionCfg, UsdPhysicsMeshCollisionCfg
 from isaaclab.sim.spawners.materials import RigidBodyMaterialBaseCfg
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR, retrieve_file_path
 from isaaclab.utils.configclass import configclass
 from isaaclab.visualizers import VisualizerCfg
 
@@ -40,11 +42,15 @@ from .conveyor_geometry import (
     CUBE_OUTER_SLOT_X,
     CuboidSpec,
     MeshSpec,
+    racetrack_colliders,
     racetrack_surface_specs,
 )
 from .franka_robot_cfg import FRANKA_PANDA_CONVEYOR_CFG
 from .mdp.kinematics import tool_velocity
 from .mdp.terminations import invalid_action as invalid_policy_action
+
+if TYPE_CHECKING:
+    from pxr import Usd
 
 _CONTACT_GAP = 0.01
 _CUBE_CONTACT_MARGIN = 0.003
@@ -66,6 +72,155 @@ _ROBOT_INITIAL_STATE = ArticulationCfg.InitialStateCfg(
         "panda_finger_joint.*": 0.04,
     }
 )
+
+
+_WAREHOUSE = f"{ISAAC_NUCLEUS_DIR}/Environments/Simple_Warehouse/Props"
+_CARTON = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/simready_content/common_assets/props/cardbox_a1/cardbox_a1.usd"
+_CONVEYORS = f"{ISAAC_NUCLEUS_DIR}/Props/Conveyors"
+FLOOR = f"{_WAREHOUSE}/SM_floor02.usd"
+STRAIGHT = f"{_CONVEYORS}/ConveyorBelt_A09.usd"
+QUARTER = f"{_CONVEYORS}/ConveyorBelt_A03.usd"
+
+
+@cache
+def _visual_layer(url: str, support_drop: float) -> Usd.Stage:
+    """Keep one session of physics overrides per source, shared by all placements."""
+    from pxr import Sdf, Usd, UsdPhysics
+
+    # A fresh root layer keeps overrides local even when the same asset is used
+    # elsewhere with its own collisions, joints or scripted conveyor driver.
+    source = Sdf.Layer.FindOrOpen(retrieve_file_path(url))
+    layer = Sdf.Layer.CreateAnonymous()
+    layer.subLayerPaths = [source.identifier]
+    stage = Usd.Stage.Open(layer)
+    stage.SetDefaultPrim(stage.GetPrimAtPath("/" + source.defaultPrim))
+    for child in Usd.PrimRange(stage.GetDefaultPrim()):
+        if child.IsInstance():
+            child.SetInstanceable(False)
+        if child.GetTypeName().startswith("OmniGraph") or child.IsA(UsdPhysics.Scene) or child.IsA(UsdPhysics.Joint):
+            child.SetActive(False)
+            continue
+        for schema in child.GetAppliedSchemas():
+            if schema == "IsaacConveyorAPI" or schema.startswith(("Physics", "Physx", "Newton", "Mujoco")):
+                child.RemoveAppliedSchema(schema)
+    if support_drop:
+        _extend_supports(stage, support_drop)
+    return stage
+
+
+def _extend_supports(stage: Usd.Stage, drop: float) -> None:
+    """Fit the A03/A09 legs to the floor without scaling their decks or rails."""
+    import numpy as np
+
+    from pxr import UsdGeom, Vt
+
+    # The A03 and A09 frames share a 1.4 m leg section. Their mesh origins
+    # differ, so locate the crossbar in each mesh's local coordinates.
+    cache = UsdGeom.XformCache()
+    for prim in stage.Traverse():
+        if not prim.IsA(UsdGeom.Mesh):
+            continue
+        mesh = UsdGeom.Mesh(prim)
+        transform = cache.GetLocalToWorldTransform(prim)
+        anchor = (1.4 - transform[3][2]) / transform[2][2]
+        points = np.asarray(mesh.GetPointsAttr().Get()).copy()
+        lower = points[:, 2] < anchor
+        if not lower.any():
+            continue
+        points[lower, 2] += (points[lower, 2] - anchor) * (drop / 1.4)
+        mesh.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(points))
+        bounds = np.stack((points.min(axis=0), points.max(axis=0)))
+        mesh.GetExtentAttr().Set(Vt.Vec3fArray.FromNumpy(bounds))
+        # Recompute normals on faces that cross the leg anchor.
+        counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get())
+        indices = np.asarray(mesh.GetFaceVertexIndicesAttr().Get())
+        starts = np.concatenate(([0], np.cumsum(counts)[:-1]))
+        normals = np.cross(
+            points[indices[starts + 1]] - points[indices[starts]],
+            points[indices[starts + 2]] - points[indices[starts]],
+        )
+        normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
+        mesh.GetNormalsAttr().Set(Vt.Vec3fArray.FromNumpy(np.repeat(normals, counts, axis=0)))
+        mesh.SetNormalsInterpolation(UsdGeom.Tokens.faceVarying)
+
+
+def add_visual(
+    path: str,
+    url: str,
+    position: tuple[float, float, float],
+    scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    yaw: float = 0.0,
+    *,
+    support_floor: float | None = None,
+) -> Usd.Prim:
+    """Place a visual without overriding the transforms on the source root."""
+    root = sim_utils.create_prim(
+        path, translation=position, orientation=(0.0, 0.0, math.sin(yaw / 2), math.cos(yaw / 2)), scale=scale
+    )
+    asset = root.GetStage().DefinePrim(f"{path}/Asset")
+    drop = 0.0 if support_floor is None else (position[2] - support_floor) / scale[2]
+    asset.GetReferences().AddReference(_visual_layer(url, drop).GetRootLayer().identifier)
+    return asset
+
+
+def add_carton(prim: Usd.Prim, size: tuple[float, float, float]) -> None:
+    """Align the bottom-origin SimReady carton with the centered policy cuboid."""
+    from pxr import UsdGeom
+
+    path = str(prim.GetPath())
+    UsdGeom.Imageable(prim.GetStage().GetPrimAtPath(f"{path}/geometry/mesh")).MakeInvisible()
+    scale = tuple(length / extent for length, extent in zip(size, (0.699436, 0.521152, 0.509927), strict=True))
+    add_visual(f"{path}/Carton", _CARTON, (0, 0, -size[2] / 2), scale)
+
+
+def _add_floor(path: str, source: str, scale: float) -> None:
+    """Keep the warehouse texture and use its lighter concrete tint under the task lights."""
+    from pxr import Gf
+
+    floor = add_visual(path, source, (0, 0, 0.0002), (scale, scale, 1))
+    shader = floor.GetStage().GetPrimAtPath(f"{floor.GetPath()}/Looks/MI_Floor_01/MI_Floor_01")
+    shader.GetAttribute("inputs:ColorAlbedo").Set(Gf.Vec4f(0.32, 0.33, 0.35, 0.0))
+
+
+def add_belt_modules(path: str, straight: str, *, floor: float | None = None) -> None:
+    """Align the A09 straights and tangent A03 curves with the work surface."""
+    from .conveyor_geometry import BELT_CENTER_X, BELT_CENTER_Y, BELT_HALF_STRAIGHT, BELT_TOP_Z, BELT_TURN_RADIUS
+
+    # The A09 spans four metres. The A03 centerline has a 1.4961 m radius.
+    warehouse = floor is not None
+    scale = BELT_TURN_RADIUS / 1.4961
+    z_scale = scale if warehouse else BELT_TOP_Z / 1.78055
+    z = BELT_TOP_Z - 1.78055 * z_scale
+    left, right = BELT_CENTER_X - BELT_HALF_STRAIGHT, BELT_CENTER_X + BELT_HALF_STRAIGHT
+    for side, sign in (("Left", 1), ("Right", -1)):
+        y = sign * BELT_CENTER_Y
+        for edge, dy in (("Top", 1), ("Bottom", -1)):
+            if warehouse and dy == sign:
+                continue
+            add_visual(
+                f"{path}/{side}{edge}",
+                straight,
+                (right, y + dy * BELT_TURN_RADIUS, z),
+                (BELT_HALF_STRAIGHT / 2, scale, z_scale),
+                support_floor=floor,
+            )
+        turns = (
+            (right, y + BELT_TURN_RADIUS, 0),
+            (right + BELT_TURN_RADIUS, y, -1),
+            (left, y - BELT_TURN_RADIUS, 2),
+            (left - BELT_TURN_RADIUS, y, 1),
+        )
+        for index, (x, start_y, quarter_turns) in enumerate(turns):
+            if warehouse and index not in ((1, 2) if sign > 0 else (0, 3)):
+                continue
+            add_visual(
+                f"{path}/{side}Turn{index}",
+                QUARTER,
+                (x, start_y, z),
+                (scale, scale, z_scale),
+                quarter_turns * math.pi / 2,
+                support_floor=floor,
+            )
 
 
 def _collision_properties(contact_margin: float = 0.0, mujoco_priority: int = 0) -> list[CollisionFragment]:
@@ -289,6 +444,27 @@ def _cube(
     )
 
 
+@sim_utils.clone
+def _spawn_racetracks(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Give the two S3 conveyor loops the transfer task's independent contact surfaces."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    rail = sim_utils.PreviewSurfaceCfg(diffuse_color=(0.38, 0.43, 0.50), metallic=0.85, roughness=0.25)
+    for side in ("Left", "Right"):
+        for section in racetrack_colliders(side):
+            material = rail if section.name.startswith("Guard") else None
+            asset = _conveyor_asset(f"{prim_path}/{section.name}", section, visual_material=material)
+            asset.spawn.func(asset.prim_path, asset.spawn, translation=asset.init_state.pos)
+    return root
+
+
+@sim_utils.clone
+def _spawn_belt_modules(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    """Place the S3 conveyor modules independently of the task's contact geometry."""
+    root = sim_utils.create_prim(prim_path, translation=translation, orientation=orientation)
+    add_belt_modules(prim_path, cfg.usd_path)
+    return root
+
+
 @configclass
 class ConveyorFrankaSceneCfg(InteractiveSceneCfg):
     """Scene with two counter-rotating racetrack conveyors around a table-mounted Franka."""
@@ -329,7 +505,11 @@ class ConveyorFrankaSceneCfg(InteractiveSceneCfg):
 
     racetracks = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Racetracks",
-        spawn=sim_utils.UsdFileCfg(usd_path=str(Path(__file__).with_name("assets") / "racetracks.usda")),
+        spawn=sim_utils.SpawnerCfg(func=_spawn_racetracks),
+    )
+    conveyor_visual = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/ConveyorVisual",
+        spawn=sim_utils.UsdFileCfg(func=_spawn_belt_modules, usd_path=STRAIGHT),
     )
 
     def build_conveyor_belt_specs(self, **kwargs: float) -> tuple[ConveyorSurfaceCfg, ...]:

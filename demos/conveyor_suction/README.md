@@ -29,6 +29,11 @@ uv run --locked isaaclab-demos run --extra rsl-rl conveyor-suction play \
   --checkpoint /path/to/model.pt --num_envs 1 --device cuda:0 --viz newton --real-time
 ```
 
+Playback requires your own suction-policy checkpoint; replace `/path/to/model.pt`
+with the checkpoint produced by training. No suction checkpoint was found in the
+published Isaac Sim 6.3 checkpoint directory. The racetrack and warehouse
+checkpoints are for the parallel-gripper tasks and do not apply to this suction task.
+
 Use `--viz kit` in an Isaac Sim environment. `env.parcel_count` supports up to twelve
 parcels across five size classes. The default routes each class to its outlet;
 `env.commands.sort.randomize_destination=true` samples independent target outlets.

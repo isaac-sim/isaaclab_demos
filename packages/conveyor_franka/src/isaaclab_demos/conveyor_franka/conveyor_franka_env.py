@@ -31,6 +31,17 @@ class ConveyorFrankaEnv(ManagerBasedRLEnv):
         self.conveyor: Conveyor | None = None
         self._step_log: dict | None = None
         super().__init__(cfg, render_mode=render_mode, **kwargs)
+        # The demo camera is relative to the workcell, but Newton uses world coordinates.
+        for viewer in self.sim.visualizers:
+            view = viewer.cfg
+            if view.backend.visualizer_type != "newton" or view.view is not None or view.cameras is not None:
+                continue
+            visible = viewer.get_visualized_env_ids()
+            if self.num_envs > 1 and visible and len(visible) == 1:
+                origin = self.scene.env_origins[visible[0]].tolist()
+                eye = tuple(x + offset for x, offset in zip(view.eye, origin, strict=True))
+                target = tuple(x + offset for x, offset in zip(view.lookat, origin, strict=True))
+                viewer.set_camera_view(eye, target)
 
     def load_managers(self) -> None:
         """Bind the fixed Panda tool frame before manager terms inspect it."""
