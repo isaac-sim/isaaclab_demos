@@ -18,6 +18,8 @@ import torch
 
 from isaaclab.managers import ManagerTermBase
 
+from .dinov3_license import print_dinov3_notice
+
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
     from isaaclab.managers import ObservationTermCfg, SceneEntityCfg
@@ -118,6 +120,7 @@ def load_fovi_dinov3(
     from huggingface_hub import snapshot_download
     from omegaconf import open_dict
 
+    print_dinov3_notice(checkpoint, revision)
     folder = Path(snapshot_download(checkpoint, revision=revision))
     model_cfg, weights, key = load_config(folder.name, True, folder.parent, device="cpu")
     if (retina.foveated_res, retina.foveated_style) != (model_cfg.saccades.resize_size, model_cfg.saccades.mode):

@@ -65,6 +65,10 @@ USD assets used by each demo and links to their license files.
 | SO-101 arm with its camera mount | [Apache-2.0](licenses/so101-license.txt) |
 | Vial and four-slot vial rack | [Apache-2.0](licenses/vial-rack-license.txt) |
 
+| Model weights | License / notice |
+| --- | --- |
+| Frozen foveated DINOv3 ViT-S+ encoder (`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`), downloaded on first use | [DINOv3 License](licenses/dinov3-license.txt); the checkpoint's model card states its full terms |
+
 ## MicroDuck
 
 | USD asset | License / notice |

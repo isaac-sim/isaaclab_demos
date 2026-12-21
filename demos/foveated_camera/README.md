@@ -16,7 +16,7 @@ The launcher installs the demo's pinned Isaac Lab environment with the `fovi`, `
 uv run --locked isaaclab-demos run foveated-camera list_envs --show_presets
 ```
 
-The frozen encoders are downloaded from Hugging Face on first use, at a pinned commit, under the DINOv3 License in their repositories.
+The frozen encoder is downloaded from Hugging Face on first use, at a pinned commit. It is built on Meta's DINOv3 and is used under the [DINOv3 License](https://ai.meta.com/resources/models-and-libraries/dinov3-license/), a copy of which is in [`licenses/dinov3-license.txt`](../../licenses/dinov3-license.txt); its Hugging Face model card states its full terms. Loading it prints this notice.
 
 ## MicroDuck search and pursuit
 

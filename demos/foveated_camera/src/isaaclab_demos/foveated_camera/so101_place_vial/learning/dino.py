@@ -10,6 +10,8 @@ from pathlib import Path
 import torch
 from torch import nn
 
+from ...dinov3_license import print_dinov3_notice
+
 DEFAULT_CHECKPOINT = "fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k"
 """Hugging Face repository of the omni-foveated DINOv3 ViT-S+."""
 DEFAULT_REVISION = "086795d40fe1c1ef8ecb973946f057183d537ec8"
@@ -27,6 +29,7 @@ def load_backbone(checkpoint: str, revision: str) -> nn.Module:
     from omegaconf import open_dict
     from torch.nn.utils import parametrize
 
+    print_dinov3_notice(checkpoint, revision)
     path = Path(snapshot_download(checkpoint, revision=revision))
     cfg, packed, key = load_config(path.name, True, path.parent, device="cpu")
     if cfg.model.arch != "fovi_dinov3" or cfg.saccades.mode != "warped_cartesian_as_grid":
