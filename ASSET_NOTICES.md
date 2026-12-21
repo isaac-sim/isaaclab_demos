@@ -55,6 +55,16 @@ USD assets used by each demo and links to their license files.
 | Shadow Hand multiphysics model | [GPL v2](licenses/shadow-robot-license.txt) |
 | DexCube and goal copy | [CC BY 4.0](licenses/dex-cube-license.txt) |
 
+## Foveated camera
+
+| USD asset | License / notice |
+| --- | --- |
+| MicroDuck walking robot | [Apache-2.0 / CC BY-NC-SA 4.0](licenses/microduck-license.txt) |
+| YCB household objects (16 models) | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| Collected Replicator kitchen | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
+| SO-101 arm with its camera mount | [Apache-2.0](licenses/so101-license.txt) |
+| Vial and four-slot vial rack | [Apache-2.0](licenses/vial-rack-license.txt) |
+
 ## MicroDuck
 
 | USD asset | License / notice |

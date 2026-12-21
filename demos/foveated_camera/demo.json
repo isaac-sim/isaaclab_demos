@@ -1,0 +1,8 @@
+{
+  "isaaclab_commit": "49b8bd0715940d31901730a0337a0e0adeb172f6",
+  "title": "Search, pursuit and manipulation with a foveated camera",
+  "description": "Robots that see through a foveated camera and decide where to look as well as how to move: a MicroDuck biped walks to the household object it is told to reach, and an SO-101 arm places numbered vials in a rack.",
+  "tags": ["biped", "foveated-camera", "manipulation", "microduck", "newton", "reinforcement-learning", "so101"],
+  "extras": ["fovi", "optix", "ovrtx", "rsl-rl"],
+  "launch_args": ["--smoke"]
+}
