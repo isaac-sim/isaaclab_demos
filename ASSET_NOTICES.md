@@ -14,7 +14,7 @@ USD assets used by each demo and links to their license files.
 
 | USD asset | License / notice |
 | --- | --- |
-| Prepared Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt), [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) and [NVIDIA component notices](NOTICE) |
+| Prepared Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | SimReady kitchen island A01, bowl G01, coffee mug A01 and spoon B01 | [CC BY 4.0](licenses/simready-license.txt) |
 | Collected Replicator kitchen | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
@@ -77,7 +77,7 @@ USD assets used by each demo and links to their license files.
 
 | USD asset | License / notice |
 | --- | --- |
-| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt), [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) and [NVIDIA component notices](NOTICE) |
+| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | GB300 rack | [CC BY 4.0](licenses/gb300-license.txt) |
 | Newton RJ45 plug | [Apache-2.0](licenses/rj45-plug-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
@@ -86,7 +86,7 @@ USD assets used by each demo and links to their license files.
 
 | USD asset | License / notice |
 | --- | --- |
-| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt), [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) and [NVIDIA component notices](NOTICE) |
+| Rizon 4s / Sharpa robot | [Flexiv Apache-2.0](licenses/flexiv-license.txt); [Sharpa Apache-2.0](licenses/sharpa-wave-license.txt) |
 | Utah Teapot | [Utah model terms and attribution](licenses/utah-teapot-license.txt) |
 | SimReady kitchen island A01 | [CC BY 4.0](licenses/simready-license.txt) |
 | SimReady bowl G01 | [CC BY 4.0](licenses/simready-license.txt) |
