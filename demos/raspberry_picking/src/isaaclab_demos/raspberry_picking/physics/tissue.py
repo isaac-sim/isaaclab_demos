@@ -97,6 +97,10 @@ def load_tissue(cfg: BerryPickEnvCfg, name: str, offset: tuple[float, float, flo
         return TissueSpec(
             name, stage, gaussians, load_berry_tetmesh(stage), profile, grasp_vbd.tissue_material(profile), offset
         )
+    count = len(particles["xyz"])
+    for field in ("interface", "regions"):
+        if particles[field].shape != (count,):
+            raise ValueError(f"Expected one {field} value per tissue particle ({count})")
     if cfg.tissue_resolution == "half":
         particles = _half_resolution(particles)
     elif cfg.tissue_resolution != "full":

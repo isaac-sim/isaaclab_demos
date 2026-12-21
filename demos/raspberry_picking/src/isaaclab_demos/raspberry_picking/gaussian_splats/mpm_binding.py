@@ -176,10 +176,13 @@ class MPMBinding:
     def __init__(self, gaussians: dict, particles: np.ndarray, regions: np.ndarray, device, *, shade: bool):
         xyz = np.asarray(gaussians["xyz"], np.float32)
         count = len(xyz)
+        labels = gaussians["regions"]
+        if labels.shape != (count,) or not np.isfinite(labels).all():
+            raise ValueError(f"Expected one finite region label per Gaussian ({count})")
         ids = np.empty((count, NEIGHBORS), np.int32)
         counts = np.empty(count, np.int32)
-        for region in np.unique(gaussians["regions"]):
-            selected = np.flatnonzero(gaussians["regions"] == region)
+        for region in np.unique(labels):
+            selected = np.flatnonzero(labels == region)
             members = np.flatnonzero(regions == region)
             if len(members) == 0:
                 raise ValueError(f"No particles in tissue region {region} of the Gaussians")
