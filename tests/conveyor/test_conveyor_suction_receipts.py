@@ -11,12 +11,12 @@ from contextlib import closing
 import gymnasium as gym
 import pytest
 import torch
+from isaaclab_demos.conveyor_suction.actions import solve_tool_ik
+from isaaclab_demos.conveyor_suction.scene import BELT_TOP_Z, BIN_INTERIOR_SIZE, OutfeedLayout, OutfeedsCfg
 
 from isaaclab.test.utils import DeviceScope, test_devices
 
 import isaaclab_tasks  # noqa: F401
-from isaaclab_demos.conveyor_suction.actions import solve_tool_ik
-from isaaclab_demos.conveyor_suction.scene import BELT_TOP_Z, BIN_INTERIOR_SIZE, OutfeedLayout, OutfeedsCfg
 from isaaclab_tasks.utils import parse_env_cfg
 
 pytestmark = pytest.mark.kitless
@@ -184,3 +184,39 @@ def test_qualified_receipt_rewards_once_and_preserves_other_world(device):
         env.reset(env_ids=torch.tensor([0], device=device))
         assert reset.reset_sampler.episode_counts.torch.sum() == counts.sum() + 2
         assert reset.reset_sampler.success_rate.torch[2] == 0.5
+
+
+@pytest.mark.parametrize("device", test_devices(DeviceScope.CUDA))
+def test_suction_training_delivers_from_an_empty_tool(device):
+    """The initialized actor must pick up moving parcels and earn real receipts in playback."""
+    from isaaclab_rl.entrypoints.backends.runner_rsl_rl import create_rsl_rl_runner
+    from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
+
+    from isaaclab_tasks.utils.parse_cfg import load_cfg_from_registry
+
+    task = "IsaacDemos-Conveyor-Suction-Sorting"
+    cfg = parse_env_cfg(task, device=device)
+    cfg.play_mode()
+    agent = load_cfg_from_registry(task, "rsl_rl_cfg_entry_point")
+    cfg.sim.visualizer_cfgs = []
+    cfg.sim.save_logs_to_file = False
+    cfg.seed = agent.seed = 42
+    cfg.sim.device = agent.device = device
+    cfg.scene.num_envs = 16
+    with closing(gym.make(task, cfg=cfg).unwrapped) as env:
+        wrapper = RslRlVecEnvWrapper(env, clip_actions=agent.clip_actions)
+        runner = create_rsl_rl_runner(wrapper, agent)
+        runner.learn(num_learning_iterations=1, init_at_random_ep_len=False)
+        policy = runner.get_inference_policy(device=device)
+        with torch.inference_mode():
+            obs, _ = wrapper.reset()
+            command = env.command_manager.get_term("sort")
+            assert command.full_start.all() and not env.gripper.engaged.any()
+            initial = env.active_ids.clone()
+            first_episode = torch.ones(env.num_envs, dtype=torch.bool, device=device)
+            delivered = torch.zeros_like(first_episode)
+            for _ in range(round(20 / env.step_dt)):
+                obs, _, dones, _ = wrapper.step(policy(obs))
+                first_episode &= ~dones.bool()
+                delivered |= first_episode & command.delivered[env.scene._ALL_INDICES, initial]
+        assert delivered.sum().item() >= env.num_envs // 2
