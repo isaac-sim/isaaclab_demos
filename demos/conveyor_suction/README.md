@@ -30,9 +30,9 @@ uv run --locked isaaclab-demos run --extra rsl-rl conveyor-suction play \
   --checkpoint /path/to/model.pt --num_envs 1 --device cuda:0 --viz newton --real-time
 ```
 
-Use `model_239.pt` from the run directory printed by training. This policy
-expects 13 inputs. Older suction and parallel-gripper checkpoints require their
-original configurations.
+Train the policy locally before playback. Replace `/path/to/model.pt` with the
+path to the model saved by your training run. This policy expects 13 inputs.
+Older suction and parallel-gripper checkpoints require their original configurations.
 
 The standard RSL-RL PPO runner learns radial, tangential and vertical arm
 displacements and a binary vacuum command over 240 iterations. The downward
