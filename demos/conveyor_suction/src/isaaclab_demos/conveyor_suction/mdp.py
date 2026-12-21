@@ -26,7 +26,6 @@ from ..conveyor_franka.mdp.kinematics import end_effector_pose, tool_velocity
 from ..conveyor_franka.mdp.reset_events import franka_tool_position
 from ..conveyor_franka.mdp.terminations import invalid_action as invalid_policy_action
 from .actions_cfg import LINK7_TO_TOOL_Z, ROBOT_SHOULDER_Z, TOOL_REACH_RADIUS
-from .observations import SortingGeometry
 from .scene import (
     BELT_TOP_Z,
     BIN_INTERIOR_SIZE,
@@ -106,62 +105,76 @@ def tool_observation(env: ManagerBasedRLEnv) -> torch.Tensor:
     """Observe tool pose, velocity, and the controller's remaining Cartesian target error."""
     position, rotation = end_effector_pose(env)
     arm = env.action_manager.get_term("arm_action")
-    local = position - env.scene.env_origins
-    return torch.cat((local, rotation, tool_velocity(env), arm.reference(local) - local), dim=-1)
-
-
-def sorting_observation(env: ManagerBasedRLEnv) -> torch.Tensor:
-    """Express the interception and placement errors in the fixed robot base frame.
-
-    Bound long-range distances while preserving millimeter resolution near contact. Keep
-    the signed angle unwrapped so transfers between opposite outlets go around the front
-    of the pedestal, inside the Panda's joint limits.
-    """
-    command = env.command_manager.get_term("sort")
-    state = _parcel_states(env, env.scene._ALL_INDICES)
-    parcel = state[:, :3] - env.scene.env_origins
-    tool = end_effector_pose(env)[0] - env.scene.env_origins
-    reference = env.action_manager.get_term("arm_action").reference(tool)
-    held = env.gripper.engaged
-    goal = command.goal_positions
-    # Intercept on the straight just past the left turn. A parcel may drift laterally.
-    pickup_x = INTAKE_CENTER[0] - INTAKE_HALF_STRAIGHT + 0.085
-    pickup_y = INTAKE_CENTER[1] + INTAKE_RADIUS
-    incoming = ~held & ~command.placed & (parcel[:, 0] > 0.28) & (parcel[:, 0] < 0.71) & (parcel[:, 1] > -0.32)
-    pickup = torch.stack((torch.full_like(parcel[:, 0], pickup_x), torch.where(incoming, parcel[:, 1], pickup_y)), -1)
-    # Give the box clearance from the side rails and allow for deflection under load.
-    center = env.layout_goal_positions[env.layout_ids, command.destination_ids, :2]
-    outlet = torch.lerp(goal[:, :2], center, 0.65) + 0.006 * center
-    target = torch.where(held[:, None], outlet, pickup)
-    distance = (target - torch.where(held[:, None], parcel[:, :2], tool[:, :2])).norm(dim=-1)
-    top = torch.where(held, goal[:, 2], parcel[:, 2]) + env.parcel_sizes[env.active_ids, 2] / 2
-    angle = torch.atan2(reference[:, 1], reference[:, 0])
-    radius = reference[:, :2].norm(dim=-1)
-    geometry = SortingGeometry(
-        held=held,
-        placed=command.placed,
-        incoming=incoming,
-        radial_error=((target.norm(dim=-1) - radius) / 0.05).clamp(-1, 1),
-        transit_error=((0.53 - radius) / 0.10).clamp(-1, 1),
-        turn=((torch.atan2(target[:, 1], target[:, 0]) - angle) / 0.24).clamp(-1, 1),
-        top_gap=((reference[:, 2] - top) / 0.10).clamp(-1.5, 1.5),
-        height=((reference[:, 2] - 0.265) / 0.10).clamp(-1.5, 1.5),
-        arrival=((parcel[:, 0] - pickup_x) / 0.10).clamp(-1.5, 1.5),
-        distance=(distance / 0.10).clamp_max(1),
-        alignment=((parcel[:, :2] - tool[:, :2]).norm(dim=-1) / 0.04).clamp_max(1),
-        clearance=((parcel[:, 2] - goal[:, 2]) / 0.05).clamp(0, 1),
-        speed=(state[:, 7:10].norm(dim=-1) / 0.20).clamp_max(1),
-        spin=(state[:, 10:13].norm(dim=-1) / 2).clamp_max(1),
-        tilt=(state[:, 3:5].norm(dim=-1) / 0.10).clamp_max(1),
-        heading=angle,
-    )
-    return torch.stack(geometry, dim=-1)
+    target_error = arm._ik_controller.ee_pos_des - arm._compute_frame_pose()[0]
+    target_error = torch.where(arm._needs_reference[:, None], 0.0, target_error)
+    return torch.cat((position - env.scene.env_origins, rotation, tool_velocity(env), target_error), dim=-1)
 
 
 def suction_observation(env: ManagerBasedRLEnv) -> torch.Tensor:
     """Observe attachment, pickup history, and controlled-placement qualification."""
     command = env.command_manager.get_term("sort")
     return torch.stack((env.gripper.engaged, command.lifted, command.placed), dim=-1).float()
+
+
+def sorting_target(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Observe the local Cartesian waypoint error and suction margin for the active parcel."""
+    command = env.command_manager.get_term("sort")
+    arm = env.action_manager.get_term("arm_action")
+    held = env.gripper.engaged
+    tool = end_effector_pose(env)[0] - env.scene.env_origins
+    reference = torch.where(arm._needs_reference[:, None], tool, arm._ik_controller.ee_pos_des)
+    state = _parcel_states(env, env.scene._ALL_INDICES)
+    parcel = state[:, :3] - env.scene.env_origins
+    half_height = env.parcel_sizes[env.active_ids, 2] / 2
+    goal = command.goal_positions
+
+    # Wait on the first straight after the turn. Track lateral drift only while the parcel approaches.
+    x = INTAKE_CENTER[0] - INTAKE_HALF_STRAIGHT + 0.085
+    y = INTAKE_CENTER[1] + INTAKE_RADIUS
+    incoming = ~command.placed & (parcel[:, 0] < x + 0.10) & (parcel[:, 1] > y - 0.12)
+    pickup = torch.stack((torch.full_like(half_height, x), torch.where(incoming, parcel[:, 1], y)), dim=-1)
+    pad = env.layout_goal_positions[env.layout_ids, command.destination_ids, :2]
+    # Bias the approach toward the middle of the narrow receiving pad, allowing for deflection under load.
+    target = torch.where(held[:, None], torch.lerp(goal[:, :2], pad, 0.85) + 0.006 * pad, pickup)
+    distance = (target - torch.where(held[:, None], parcel[:, :2], tool[:, :2])).norm(dim=-1)
+
+    # Lift before moving laterally. A straight chord between opposing outlets can cross the pedestal.
+    angle = torch.atan2(reference[:, 1], reference[:, 0])
+    turn = torch.atan2(target[:, 1], target[:, 0]) - angle
+    via = angle + turn.clamp(-0.12, 0.12)
+    radius = 0.7 * reference[:, :2].norm(dim=-1) + 0.3 * 0.53
+    arc = torch.stack((via.cos(), via.sin()), dim=-1) * radius[:, None]
+    xy = torch.where((turn.abs() > 0.24)[:, None], arc, target) - reference[:, :2]
+    lifting = (tool[:, 2] < 0.26) & (command.placed | (held & (distance > 0.09)))
+    xy = torch.where(lifting[:, None], 0.0, xy)
+
+    # Use the measured parcel clearance near the pad because the suction joint is compliant.
+    clearance = parcel[:, 2] - goal[:, 2]
+    approach = parcel[:, 2] + half_height + 0.007 + (x - 0.04 - parcel[:, 0]).clamp(0, 0.06) * 0.22
+    reach = torch.where(incoming & (distance < 0.035), approach, 0.29) - reference[:, 2]
+    lower = torch.where(
+        clearance < 0.045, (0.010 - clearance) * 0.20, goal[:, 2] + half_height + 0.024 - reference[:, 2]
+    )
+    carry = torch.where(distance < 0.016, lower, 0.38 - reference[:, 2])
+
+    # Normalize the local displacement and reduce the lookahead as a suspended parcel enters the rails.
+    xy = xy / xy.norm(dim=-1, keepdim=True).clamp_min(0.01)
+    xy = xy * torch.where(held, 0.34 * (distance / 0.10).clamp(0.28, 1), 0.7)[:, None]
+    z = torch.where(held, (carry * 45).clamp(-0.20, 0.40), (reach * 60).clamp(-0.50, 0.50))
+    gap = (tool[:, :2] - parcel[:, :2]).norm(dim=-1)
+    support = torch.stack(
+        (distance / 0.03, clearance / 0.014, state[:, 7:10].norm(dim=-1) / 0.065, state[:, 10:13].norm(dim=-1) / 0.6)
+    ).amax(dim=0)
+    margin = torch.where(held, support - 1, 1 - gap / 0.006).clamp(-0.5, 0.5)
+    return torch.stack((xy[:, 0], xy[:, 1], z, margin), dim=-1)
+
+
+def tracking_reward(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Reward tracking the previous waypoint and keeping vacuum while the parcel needs support."""
+    target = env.obs_buf["target"]
+    action = env.action_manager.action
+    error = (target[:, :3] - action[:, :3]).square().sum(dim=-1)
+    return -0.5 * error - 0.3 * target[:, 3] * action[:, -1]
 
 
 def delivery_complete(env: ManagerBasedRLEnv) -> torch.Tensor:
@@ -335,9 +348,6 @@ class SizeSortCommand(CommandTerm):
             extras["full_batch_success_rate"] = full_batch
             extras["second_delivery_success_rate"] = second_success
         extras["full_start_episodes"] = full.sum()
-        # A forced start bypasses the sampler, so its probabilities do not describe this run.
-        if self._reset_term.cfg.params["state_id"] is not None:
-            return extras
         sampler = self._reset_term.reset_sampler
         extras["reset_row_coverage"] = (sampler.episode_counts.torch > 0).float().mean()
         extras["full_start_sampling_probability"] = sampler.probabilities.torch[-1].clone()
@@ -695,7 +705,7 @@ class ResetParcels(ManagerTermBase):
         env: ManagerBasedRLEnv,
         env_ids: torch.Tensor | slice,
         sampling: ResetStateSamplerCfg,
-        state_id: int | str | None = None,
+        state_id: int | None = None,
         samples_per_path: int = 64,
     ) -> None:
         """Credit the original assignment, sample a start and restore selected worlds.
@@ -704,7 +714,7 @@ class ResetParcels(ManagerTermBase):
             env: Environment owning the parcels and robot.
             env_ids: Environments to restore.
             sampling: Sampler configuration bound at construction.
-            state_id: "full" for an empty tool at home, a progress bucket, or None for success-guided selection.
+            state_id: Explicit progress bucket, or None for success-guided selection.
             samples_per_path: Progress levels bound at construction.
         """
         del sampling, samples_per_path
@@ -714,8 +724,6 @@ class ResetParcels(ManagerTermBase):
         mask = resolve_1d_mask(ids=ids, all_mask=self._all_mask, scratch_mask=self._mask)
         command = env.command_manager.get_term("sort")
         sampled_received = command.delivered[env.scene._ALL_INDICES, self.parcel_ids[self.row_ids]]
-        if state_id == "full":
-            state_id = _FULL_START_PHASE * self._samples
         if state_id is not None:
             if type(state_id) is not int or not 0 <= state_id <= _FULL_START_PHASE * self._samples:
                 raise ValueError("state_id must identify an existing reset progress bucket.")

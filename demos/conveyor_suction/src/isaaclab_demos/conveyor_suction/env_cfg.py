@@ -8,7 +8,7 @@
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 
-from isaaclab.controllers import ConveyorCfg
+from isaaclab.controllers import ConveyorCfg, DifferentialIKControllerCfg
 from isaaclab.envs import mdp as common_mdp
 from isaaclab.envs.reset import BetaSamplingScoreCfg, ResetStateSamplerCfg
 from isaaclab.managers import EventTermCfg as EventTerm
@@ -21,7 +21,7 @@ from ..conveyor_franka.conveyor_franka_env_cfg import ConveyorFrankaEnvCfg
 from ..conveyor_franka.mdp.rewards import transfer_success_reward
 from ..conveyor_franka.mdp.terminations import invalid_action as invalid_policy_action
 from . import mdp, observations
-from .actions_cfg import CartesianSuctionArmCfg, VacuumActionCfg
+from .actions_cfg import TOOL_OFFSET, CartesianSuctionArmCfg, VacuumActionCfg
 from .scene import PARCEL_SIZES, SuctionSortingSceneCfg, spawn_suction_franka
 
 _ARM = [f"panda_joint{index}" for index in range(1, 8)]
@@ -29,7 +29,18 @@ _ARM = [f"panda_joint{index}" for index in range(1, 8)]
 
 @configclass
 class ActionsCfg:
-    arm_action = CartesianSuctionArmCfg(asset_name="robot")
+    arm_action = CartesianSuctionArmCfg(
+        asset_name="robot",
+        # Keep the same downward arm configuration as solve_tool_ik at reset.
+        # Otherwise the redundant joints drift toward their limits on repeated turns.
+        joint_names=[f"panda_joint{i}" for i in (1, 2, 4, 6, 7)],
+        body_name="panda_hand",
+        body_offset=CartesianSuctionArmCfg.OffsetCfg(pos=TOOL_OFFSET),
+        scale=0.01,
+        controller=DifferentialIKControllerCfg(
+            command_type="pose", use_relative_mode=False, ik_method="dls", ik_params={"lambda_val": 0.08}
+        ),
+    )
     gripper_action = VacuumActionCfg()
 
 
@@ -62,11 +73,11 @@ class ObservationsCfg:
             self.concatenate_terms = True
 
     @configclass
-    class SortingCfg(ObservationGroupCfg):
-        geometry = ObservationTermCfg(func=mdp.sorting_observation)
+    class TargetCfg(ObservationGroupCfg):
+        waypoint = ObservationTermCfg(func=mdp.sorting_target)
 
+    target: TargetCfg = TargetCfg()
     policy: PolicyCfg = PolicyCfg()
-    sorting: SortingCfg = SortingCfg()
 
 
 @configclass
@@ -78,16 +89,18 @@ class EventsCfg:
         params={
             "sampling": ResetStateSamplerCfg(
                 scores=[BetaSamplingScoreCfg(weight=0.25)],
-                uniform_weight=0.001,
+                uniform_weight=0.5,
             ),
-            "state_id": "full",
-            "samples_per_path": 64,
+            "state_id": None,
+            # Full starts occupy one bucket alongside four paths of partial starts.
+            "samples_per_path": 4,
         },
     )
 
 
 @configclass
 class RewardsCfg:
+    progress = RewardTermCfg(func=mdp.tracking_reward, weight=60.0)
     delivery = RewardTermCfg(func=transfer_success_reward, params={"command_name": "sort"}, weight=600.0)
 
 
@@ -104,7 +117,7 @@ class TerminationsCfg:
 @configclass
 class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
     class_type: type | str = "{DIR}.env:SuctionSortingEnv"
-    scene: SuctionSortingSceneCfg = SuctionSortingSceneCfg(num_envs=128, env_spacing=8.0)
+    scene: SuctionSortingSceneCfg = SuctionSortingSceneCfg(num_envs=192, env_spacing=8.0)
     actions: ActionsCfg = ActionsCfg()
     commands: CommandsCfg = CommandsCfg()
     observations: ObservationsCfg = ObservationsCfg()
@@ -186,6 +199,7 @@ class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
         )
 
     def play_mode(self) -> None:
+        self.rewards.progress = None
         self.scene.num_envs = min(self.scene.num_envs, 4)
         self.scene.outfeeds.spawn.assets_cfg = self.scene.outfeeds.spawn.assets_cfg[:1]
         self.events.reset_parcels.params["state_id"] = 4 * self.events.reset_parcels.params["samples_per_path"]
