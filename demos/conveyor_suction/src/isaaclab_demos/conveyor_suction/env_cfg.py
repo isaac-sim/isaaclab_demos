@@ -74,7 +74,7 @@ class ObservationsCfg:
 
     @configclass
     class TargetCfg(ObservationGroupCfg):
-        waypoint = ObservationTermCfg(func=mdp.sorting_target)
+        geometry = ObservationTermCfg(func=mdp.sorting_geometry)
 
     target: TargetCfg = TargetCfg()
     policy: PolicyCfg = PolicyCfg()
@@ -100,7 +100,7 @@ class EventsCfg:
 
 @configclass
 class RewardsCfg:
-    progress = RewardTermCfg(func=mdp.tracking_reward, weight=60.0)
+    progress = RewardTermCfg(func=mdp.sorting_progress, weight=60.0)
     delivery = RewardTermCfg(func=transfer_success_reward, params={"command_name": "sort"}, weight=600.0)
 
 
@@ -125,7 +125,8 @@ class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
     curriculum = None
-    episode_length_s: float = 120.0
+    # Train on short segments from the reset sampler. Playback gets the full batch horizon.
+    episode_length_s: float = 20.0
     parcel_count: int = 5
     """Number of physical parcels instantiated in each environment, from 1 to 12."""
     belt_speed: float = 0.25
@@ -199,6 +200,7 @@ class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
         )
 
     def play_mode(self) -> None:
+        self.episode_length_s = 120.0
         self.rewards.progress = None
         self.scene.num_envs = min(self.scene.num_envs, 4)
         self.scene.outfeeds.spawn.assets_cfg = self.scene.outfeeds.spawn.assets_cfg[:1]

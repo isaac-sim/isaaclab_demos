@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""PPO with bounded Cartesian means and a vacuum-hold exploration prior."""
+"""PPO with bounded motion means and a vacuum-hold exploration prior."""
 
 import math
 
@@ -20,7 +20,7 @@ from ..conveyor_franka.agents.rsl_rl_ppo_cfg import (
 
 
 class _SuctionOutput(nn.Module):
-    """Bound Cartesian means and retain exploration for either tool command."""
+    """Bound motion means and retain exploration for either tool command."""
 
     def __init__(self, logit_bound: float) -> None:
         super().__init__()
@@ -32,7 +32,7 @@ class _SuctionOutput(nn.Module):
 
 
 class SuctionGaussianBernoulliDistribution(ConveyorGaussianBernoulliDistribution):
-    """Explore Cartesian motion while initially preserving native suction seals."""
+    """Explore arm motion while initially preserving native suction seals."""
 
     def __init__(self, output_dim: int, tool_probability_floor: float = 0.001, **kwargs) -> None:
         if not 0.0 < tool_probability_floor < 0.02:
@@ -72,8 +72,8 @@ class SuctionSortingPPORunnerCfg(ConveyorFrankaPPORunnerCfg):
     experiment_name = "conveyor_suction_size_sorting"
     num_steps_per_env = 24
     obs_groups = {"actor": ["target"], "critic": ["target"]}
-    max_iterations = 120
-    save_interval = 30
+    max_iterations = 240
+    save_interval = 60
 
     def __post_init__(self) -> None:
         self.actor.distribution_cfg = SuctionGaussianBernoulliDistributionCfg(
