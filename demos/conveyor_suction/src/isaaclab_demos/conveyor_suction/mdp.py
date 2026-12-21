@@ -135,7 +135,7 @@ def sorting_target(env: ManagerBasedRLEnv) -> torch.Tensor:
     pickup = torch.stack((torch.full_like(half_height, x), torch.where(incoming, parcel[:, 1], y)), dim=-1)
     pad = env.layout_goal_positions[env.layout_ids, command.destination_ids, :2]
     # Bias the approach toward the middle of the narrow receiving pad, allowing for deflection under load.
-    target = torch.where(held[:, None], torch.lerp(goal[:, :2], pad, 0.85) + 0.006 * pad, pickup)
+    target = torch.where(held[:, None], torch.lerp(goal[:, :2], pad, 0.85) + 0.012 * pad, pickup)
     distance = (target - torch.where(held[:, None], parcel[:, :2], tool[:, :2])).norm(dim=-1)
 
     # Lift before moving laterally. A straight chord between opposing outlets can cross the pedestal.
@@ -150,7 +150,7 @@ def sorting_target(env: ManagerBasedRLEnv) -> torch.Tensor:
 
     # Use the measured parcel clearance near the pad because the suction joint is compliant.
     clearance = parcel[:, 2] - goal[:, 2]
-    approach = parcel[:, 2] + half_height + 0.007 + (x - 0.04 - parcel[:, 0]).clamp(0, 0.06) * 0.22
+    approach = parcel[:, 2] + half_height + 0.006 + (x - 0.04 - parcel[:, 0]).clamp(0, 0.06) * 0.22
     reach = torch.where(incoming & (distance < 0.035), approach, 0.29) - reference[:, 2]
     lower = torch.where(
         clearance < 0.045, (0.010 - clearance) * 0.20, goal[:, 2] + half_height + 0.024 - reference[:, 2]
