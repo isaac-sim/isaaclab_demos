@@ -1,0 +1,7 @@
+{
+  "isaaclab_commit": "892354c283df78fabf2ff4661902a3a1504b3c82",
+  "title": "RJ45 plug insertion",
+  "description": "Insert an RJ45 plug into a server rack, release it, then regrasp and extract it.",
+  "poster": "poster.jpg",
+  "tags": ["sharpa", "manipulation", "grasping", "cable", "insertion"]
+}

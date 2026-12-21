@@ -1,0 +1,20 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-water-pouring"
+version = "0.1.0"
+description = "Rizon-Sharpa water pouring demo"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
+dependencies = ["isaaclab-demos-robots"]
+
+[tool.uv.sources]
+isaaclab-demos-robots = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "isaaclab_demos.water_pouring"

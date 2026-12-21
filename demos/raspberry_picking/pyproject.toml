@@ -1,0 +1,22 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-raspberry-picking"
+version = "0.1.0"
+description = "Franka teleoperation with deformable Gaussian raspberries"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "BSD-3-Clause"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
+dependencies = []
+
+[tool.uv.build-backend]
+module-name = "isaaclab_demos.raspberry_picking"
