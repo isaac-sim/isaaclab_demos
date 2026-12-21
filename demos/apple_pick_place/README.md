@@ -1,19 +1,20 @@
 # G1 apple pick-and-place
 
 A Unitree G1 with Dex3 hands uses a GR00T N1.7 policy to move an apple onto a plate.
-The gallery command sends the simulated head camera image to GR00T. For this mode, follow steps 1–4
-for GR00T, skip the Cosmos downloads and service, then run this command from the repository root.
+Cosmos3-Nano-Sim-Transfer generates the RGB image sent to GR00T from the head camera's depth.
+Follow all six setup and launch steps below. The gallery command uses this Cosmos mode and
+requires both the GR00T and Cosmos servers to be running:
 
 ```bash
-uv run --locked isaaclab-demos run apple-pick-place physics=newton_mjwarp renderer=newton_warp
+uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp
 ```
 
-For the optional `--cosmos` mode, follow all six steps. Cosmos3-Nano-Sim-Transfer uses the camera's
-depth to generate the RGB image sent to GR00T.
+To send the simulator camera image directly to GR00T instead, omit `--cosmos`.
+For that alternative, complete the GR00T setup in steps 1–4 and skip the Cosmos setup and service.
 
 ![Cosmos3 Sim-Transfer in the loop: physics, rendering, Cosmos post-processing and the GR00T policy](media/workflow.jpg)
 
-In this mode, Isaac Lab simulates the scene and renders the head camera's depth. The Cosmos
+Isaac Lab simulates the scene and renders the head camera's depth. The Cosmos
 service generates an RGB image from that depth and a prompt, the GR00T server predicts the
 next 16 actions from the image and the robot's joint positions, and Isaac Lab plays them.
 

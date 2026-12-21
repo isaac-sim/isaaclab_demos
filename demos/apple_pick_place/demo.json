@@ -4,6 +4,6 @@
   "description": "A GR00T N1.7 policy moves an apple onto a plate with a Unitree G1. With --cosmos, the policy sees the head camera image Cosmos3-Nano-Sim-Transfer generates from depth. Start the GR00T server, and the Cosmos server for --cosmos, first.",
   "poster": "poster.jpg",
   "tags": ["g1", "gr00t", "manipulation", "camera", "cosmos"],
-  "launch_args": ["physics=newton_mjwarp", "renderer=newton_warp"],
+  "launch_args": ["--cosmos", "physics=newton_mjwarp", "renderer=newton_warp"],
   "smoke_args": ["--cosmos", "physics=newton_mjwarp", "renderer=newton_warp"]
 }
