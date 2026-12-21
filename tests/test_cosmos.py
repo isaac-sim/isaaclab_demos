@@ -1523,6 +1523,24 @@ def test_endpoints_name_an_absolute_unix_socket_or_a_tcp_host_and_port():
             protocol.parse_endpoint("unix:///tmp/a.sock")
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux Unix socket peer credentials")
+def test_unix_client_rejects_a_service_owned_by_another_user(monkeypatch):
+    endpoint, directory = _unix_endpoint()
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(endpoint.removeprefix("unix://"))
+            listener.listen()
+            listener.settimeout(2)
+            monkeypatch.setattr(protocol, "os", SimpleNamespace(geteuid=lambda: os.geteuid() + 1))
+            with pytest.raises(ConnectionError, match="belongs to another user"):
+                protocol.request(endpoint, {"op": "status"}, timeout=2)
+            with listener.accept()[0] as peer:
+                peer.settimeout(2)
+                assert peer.recv(1) == b""
+    finally:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
 @_UNIX
 def test_a_unix_socket_service_is_private_replaces_a_stale_socket_and_refuses_a_second_service():
     """Only the owner can open the socket; a stopped service's file is reused; a running service is not replaced."""

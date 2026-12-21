@@ -13,11 +13,13 @@ intended for trusted local connections.
 
 from __future__ import annotations
 
+import errno
 import json
 import math
 import os
 import socket
 import struct
+import sys
 from collections.abc import Sequence
 from urllib.parse import urlsplit
 
@@ -77,6 +79,12 @@ def connect(endpoint: str, timeout: float = DEFAULT_TIMEOUT_S) -> socket.socket:
         try:
             connection.settimeout(timeout)
             connection.connect(address)
+            if sys.platform == "linux":
+                # Check the connected peer before sending any session data. Linux ucred is (pid, uid, gid).
+                credentials = connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("iII"))
+                _, uid, _ = struct.unpack("iII", credentials)
+                if uid != os.geteuid():
+                    raise PermissionError(errno.EACCES, "model service belongs to another user")
         except BaseException:
             connection.close()
             raise

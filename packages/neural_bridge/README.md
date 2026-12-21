@@ -5,6 +5,9 @@ another Torch version. Both processes install this package; it imports neither I
 uses NumPy, lazy-loader and Warp, which the pinned Isaac Lab environment provides on one side and the model's server
 package lists on the other.
 
+On Linux, run the client and model service under the same user account when using a Unix socket. The client checks
+the service's user ID before sending data.
+
 - `protocol.py`: bounded messages, endpoints (`unix:///path` or `tcp://host:port`), and one-shot requests.
 - `ipc.py`: GPU buffers and events shared between the two processes on one Linux machine, through Warp's CUDA IPC.
 - `client.py`: `BridgeSession`, one generation session from the Isaac Lab side: it connects, chooses CUDA IPC or
