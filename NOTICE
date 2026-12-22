@@ -3,8 +3,7 @@ Isaac Lab Demos
 Copyright (c) 2022-2026, The Isaac Lab Project Developers
 https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md
 
-Project-specific source code is licensed under the Apache License, Version 2.0,
-except for NVIDIA modifications explicitly marked LicenseRef-NvidiaProprietary.
+Project-specific source code is licensed under the Apache License, Version 2.0.
 
 This project includes material derived from Isaac Lab under BSD-3-Clause.
 The original copyright notices and BSD terms remain applicable to that material.
@@ -60,11 +59,9 @@ carry Apache-2.0 terms. The 3D meshes and converted mesh adaptations carry
 CC BY-NC-SA 4.0 terms. Both component licenses are reproduced in
 licenses/microduck-license.txt.
 
-NVIDIA modifications in MicroDuck-related source files are marked
-"Not a contribution" and LicenseRef-NvidiaProprietary. The original Pollen
-Robotics copyright and Apache-2.0 notice remain in those source files,
-alongside the NVIDIA proprietary terms. These source-code notices do not
-replace the CC BY-NC-SA 4.0 terms of the mesh geometry.
+MicroDuck-related source files, including NVIDIA modifications, are licensed
+under Apache-2.0 and retain the Pollen Robotics and NVIDIA copyright notices.
+These source-code notices do not replace the CC BY-NC-SA 4.0 terms of the mesh geometry.
 
 The adaptations include the seated recovery events and neck strain reward from
 src/mjlab_microduck/tasks/microduck_sitstand_env_cfg.py and the
