@@ -236,6 +236,8 @@ class SolverGraspMPM(SolverImplicitMPM):
             interface: Nonzero for particles on a weak internal interface, where damage starts earlier.
             material: The body's yield limits and tearing.
         """
+        if start < 0 or start + len(interface) > self.model.particle_count:
+            raise ValueError("Tissue particle range exceeds the model's particle buffer")
         mpm = self.model.mpm
         flags = wp.array(np.asarray(interface, np.int32), dtype=int, device=self.model.device)
         wp.launch(
