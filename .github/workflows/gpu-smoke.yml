@@ -3,11 +3,12 @@ name: GPU smoke tests
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   startup:
+    permissions:
+      contents: read
     if: github.repository == 'isaac-sim/isaaclab_demos' && github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: [self-hosted, linux, x64, gpu]
     timeout-minutes: 45
@@ -26,5 +27,5 @@ jobs:
           enable-cache: false
       - name: Run every catalog demo for one step
         run: |
-          uv sync --locked
+          uv sync --locked --no-build
           uv run --no-sync python tools/check_demos.py --smoke

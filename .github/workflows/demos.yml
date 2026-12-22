@@ -6,11 +6,12 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   package:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -23,7 +24,7 @@ jobs:
       - run: uv lock --check
       - name: Check discovery from the catalog without simulation dependencies
         run: |
-          uv sync --locked
+          uv sync --locked --no-build
           uv run --no-sync python tools/check_demos.py
           uv run --no-sync python tools/test_pins.py
           uv run --no-sync isaaclab-demos gallery --output dist/gallery
@@ -65,6 +66,8 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
   tests:
+    permissions:
+      contents: read
     needs: package
     runs-on: ubuntu-24.04
     steps:
@@ -77,9 +80,9 @@ jobs:
           enable-cache: false
       - name: Run the tests on CPU in the Isaac Lab environment the Cosmos demos pin
         run: >-
-          uv run --locked python tools/run_tests.py cube-reorient tests
+          uv run --locked --no-build python tools/run_tests.py cube-reorient tests
           --ignore=tests/conveyor
       - name: Run the conveyor tests on CPU in the Isaac Lab environment the conveyor demos pin
-        run: uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
+        run: uv run --locked --no-build python tools/run_tests.py conveyor-racetrack tests/conveyor
       - name: Check MicroDuck task registration and presets on CPU
-        run: uv run --locked python tools/run_tests.py microduck demos/microduck/tests
+        run: uv run --locked --no-build python tools/run_tests.py microduck demos/microduck/tests
