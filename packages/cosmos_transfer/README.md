@@ -14,7 +14,6 @@ Start with a demo to see Cosmos Transfer run from setup to result. Each demo ins
 
 | Demo | What it shows |
 | --- | --- |
-| [Cube reorientation](../../demos/cube_reorient/README.md) (`cube-reorient --cosmos`) | Training an RL policy on Cosmos images, with the Direct Shadow Hand camera task |
 | [Apple pick-and-place](../../demos/apple_pick_place/README.md) (`apple-pick-place --cosmos`) | Running a trained GR00T policy on a Unitree G1 with Cosmos images, on Isaac Sim, OVRTX or Newton, with a different appearance and seed per environment |
 
 The rest of this page is for another camera task in a demo of this repository: serving Cosmos, configuring the
@@ -150,9 +149,8 @@ serves a model that returns each control as its image, in the demo's own process
 
 ## Put Cosmos on a camera task
 
-Cosmos goes on a camera through the task's configuration: replace the task's camera with `cosmos_camera`. The
-[cube reorientation demo](../../demos/cube_reorient/README.md)'s Cosmos task is built this way, and its options are
-ordinary Isaac Lab overrides of `env.cosmos` (see [the task](../../demos/cube_reorient/README.md#the-task)).
+Cosmos goes on a camera through the task's configuration: replace the task's camera with `cosmos_camera`, as in
+the [apple pick-and-place demo](../../demos/apple_pick_place/README.md).
 
 `cosmos_camera` takes the task's camera that publishes only `rgb`, renders it at a Cosmos canvas with the same aspect
 ratio and view, generates with Cosmos, and scales the result back to the camera's size, so the policy's observation
@@ -203,8 +201,8 @@ Requirements:
   such as `Isaac-Cartpole-Camera-Direct`, are not supported.
 - Without a `prompt`, Cosmos runs without a scene description.
 
-Tasks that train an image encoder from a pretrained checkpoint may need their own configuration, as the Shadow Hand
-Cosmos task does (see [the task](../../demos/cube_reorient/README.md#the-task)), because the encoder sees new images.
+Tasks that train an image encoder from a pretrained checkpoint may need their own configuration because the
+encoder sees new images.
 
 ## Depth control and prompts
 
@@ -317,6 +315,9 @@ of another control on your scene before training on them.
 
 ### A different prompt per episode
 
+The configuration examples below update `client` and `env_cfg` before calling `cosmos_camera`, as in
+[Put Cosmos on a camera task](#put-cosmos-on-a-camera-task).
+
 `prompt` takes one string or a list. With a list, episode `k` of a camera stream uses
 `prompt[k % len(prompt)]`, for visual randomization: the session opens with the first prompt, and each
 episode reset sends the next one to the service, which rebuilds the text conditioning for the new episode.
@@ -326,18 +327,21 @@ not skip the first prompt. Rebuilding the conditioning adds time to that reset, 
 prompt's first use can trigger compilation, so prefer a short list of prompts (see the recompile limit under
 [Several environments](#several-environments)).
 
-```bash
-uv run --locked isaaclab-demos run cube-reorient --cosmos \
-  env.cosmos.prompt="['A robotic Shadow Hand turning a red cube in a bright warehouse with metal shelves.', 'A robotic Shadow Hand turning a wooden cube on a kitchen counter in warm evening light.', 'A robotic Shadow Hand turning a blue cube in a dim laboratory with fluorescent lights.']"
+```python
+client.prompt = [
+    "A robot arm manipulating an object in a bright warehouse.",
+    "A robot arm manipulating an object on a wooden workbench.",
+    "A robot arm manipulating an object in a dim laboratory.",
+]
 ```
 
 A prompt can change only at an episode reset.
 
 Prompts can also come from files. `prompt` is always text; file paths go in `prompt_files`:
 
-```bash
-uv run --locked isaaclab-demos run cube-reorient --cosmos --num_envs 2 \
-  env.cosmos.prompt_files="['prompts/*.json']"
+```python
+client.prompt_files = ["prompts/*.json"]
+env_cfg.scene.num_envs = 2
 ```
 
 Each file is one prompt and patterns expand in sorted order, so two matching files give each of the two environments
@@ -426,11 +430,14 @@ what it compiled for earlier sessions, and Torch limits how often it recompiles:
 limits the batch: allocation can fail during generation as history grows, so a successful connection alone does
 not establish that a full episode fits.
 
-Ask for the environments with `--num_envs`, and give one prompt per environment as a list:
+Before calling `cosmos_camera`, set the environment count and give the client one prompt per environment as a list:
 
-```bash
-uv run --locked isaaclab-demos run cube-reorient --cosmos --num_envs 2 \
-  env.cosmos.prompt="['A close-up overhead view of a robotic Shadow Hand turning a red cube on a wooden workbench.', 'A close-up overhead view of a robotic Shadow Hand turning a blue cube in a bright white lab.']"
+```python
+client.prompt = [
+    "A robot arm manipulating an object in a bright warehouse.",
+    "A robot arm manipulating an object on a wooden workbench.",
+]
+env_cfg.scene.num_envs = 2
 ```
 
 For a task without a Cosmos version, set `env_cfg.scene.num_envs = 2` and give `CosmosTransferClientCfg.prompt` a list.
@@ -461,22 +468,18 @@ For a task without a Cosmos version, set `env_cfg.scene.num_envs = 2` and give `
 output, the generated images, across environments; record it to see every environment side by side:
 
 ```bash
-uv run --locked isaaclab-demos run --extra video cube-reorient --cosmos --num_envs 2 \
-  --max_iterations 20 \
-  --viz newton_gl --video viz:newton_gl:streaming_view --video_length 600 \
-  env.cosmos.prompt="['A close-up overhead view of a robotic Shadow Hand turning a red cube on a wooden workbench.', 'A close-up overhead view of a robotic Shadow Hand turning a blue cube in a bright white lab.']"
+uv run --locked isaaclab-demos run --extra video "$DEMO_ID" \
+  --viz newton_gl --video viz:newton_gl:streaming_view --video_length 600
 ```
 
-`--video_length 600` records 600 steps, one 10-second episode. The run prints the clip directory when it starts.
+`--video_length 600` records 600 steps. Set `DEMO_ID` to a demo that supports these recording options,
+and add its task arguments. The run prints the clip directory when it starts.
 `--viz newton_gl` keeps the visualizer running every step; a visualizer added only for the recording does not
 advance during headless training, and its streaming view records the first frame throughout. On a machine without
 a screen, such as over SSH, run `unset DISPLAY` first: with `DISPLAY` set, the headless visualizer cannot create
 its OpenGL context.
 
-Each reset shows black until the environment's next chunk. For a clip without mid-episode resets, add
-`env.fall_dist=1000.0`: a dropped cube keeps falling, but within a 10-second episode it falls less than 500 m, so it
-does not end the episode. Training also starts environments at random points of their episodes; add
-`agent.init_at_random_ep_len=false` so they all run until the time limit and reset together.
+Each reset shows black until the environment's next chunk.
 
 ## Several cameras
 
@@ -587,10 +590,10 @@ uvx --from uv==0.11.29 uv run --no-sync isaaclab-cosmos-server --checkpoint "$CO
 Start the second with `--device cuda:2 --endpoint unix:///tmp/isaaclab-cosmos-gpu2.sock`. Then override the camera's
 endpoint with the list of both:
 
-```bash
-uv run --locked isaaclab-demos run cube-reorient --cosmos --num_envs 4 \
-  env.cosmos.endpoint="['unix:///tmp/isaaclab-cosmos-gpu1.sock', 'unix:///tmp/isaaclab-cosmos-gpu2.sock']" \
-  env.cosmos.transport=cuda_ipc
+```python
+env_cfg.scene.num_envs = 4
+client.endpoint = ["unix:///tmp/isaaclab-cosmos-gpu1.sock", "unix:///tmp/isaaclab-cosmos-gpu2.sock"]
+client.transport = "cuda_ipc"
 ```
 
 The environments are split into contiguous shares of near-equal size, one per service in the order given:
@@ -606,7 +609,7 @@ list of endpoints.
 ## Episode frame budget
 
 Each session requests a frame budget, `1 + 4*k` frames per episode; the server sets no limit of its own. The
-service tells the model the episode's duration from this budget. The Shadow Hand Cosmos tasks derive it with
+service tells the model the episode's duration from this budget. Derive it with
 `episode_frame_budget` from the task's episode duration and actual capture cadence, including the initial capture
 and rounding up to `1 + 4*k`. Hand-written camera processors must set `CosmosTransferClientCfg.max_episode_frames` explicitly. Reset the environment
 before that budget is exhausted; the service rejects further generation rather than silently resetting the episode.
@@ -675,5 +678,5 @@ wrist_camera = CameraCfg(
 The image transfer tests run the processors on CPU with small stand-in models and need no model or service:
 
 ```bash
-uv run --locked python tools/run_tests.py cube-reorient tests/test_image_transfer.py
+uv run --locked python tools/run_tests.py apple-pick-place tests/test_image_transfer.py
 ```

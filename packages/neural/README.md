@@ -138,5 +138,5 @@ forces either one.
 The tests in `tests/neural/` use a fake model, with no weights, GPU or simulation app:
 
 ```bash
-uv run --locked python tools/run_tests.py cube-reorient tests/neural -q
+uv run --locked python tools/run_tests.py apple-pick-place tests/neural -q
 ```

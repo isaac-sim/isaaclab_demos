@@ -14,7 +14,6 @@ members = [
     "isaaclab-demos-conveyor-racetrack",
     "isaaclab-demos-conveyor-suction",
     "isaaclab-demos-conveyor-warehouse",
-    "isaaclab-demos-cube-reorient",
     "isaaclab-demos-microduck",
     "isaaclab-demos-raspberry-picking",
     "isaaclab-demos-rj45",
@@ -165,17 +164,6 @@ requires-dist = [
     { name = "isaaclab-demos-conveyor", editable = "packages/conveyor" },
     { name = "isaaclab-demos-conveyor-franka", editable = "packages/conveyor_franka" },
 ]
-
-[[package]]
-name = "isaaclab-demos-cube-reorient"
-version = "0.1.0"
-source = { editable = "demos/cube_reorient" }
-dependencies = [
-    { name = "isaaclab-cosmos-transfer" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "isaaclab-cosmos-transfer", editable = "packages/cosmos_transfer" }]
 
 [[package]]
 name = "isaaclab-demos-microduck"

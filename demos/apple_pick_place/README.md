@@ -41,8 +41,7 @@ This demo applies the [Cosmos Transfer camera integration](../../packages/cosmos
 trained: steps 2, 3 and 5 install and start the service described in
 [Serve Cosmos](../../packages/cosmos_transfer/README.md#serve-cosmos), and the Cosmos task replaces the head camera with `cosmos_camera`,
 as in [Put Cosmos on a camera task](../../packages/cosmos_transfer/README.md#put-cosmos-on-a-camera-task). Use that guide to put Cosmos
-on another task or to change the service's options. To train a policy on Cosmos images instead, see the
-[cube reorientation demo](../cube_reorient/README.md).
+on another task or to change the service's options.
 
 ## 1. Set paths
 

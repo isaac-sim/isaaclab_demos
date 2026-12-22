@@ -48,13 +48,6 @@ USD assets used by each demo and links to their license files.
 | Simple Warehouse floor and wall | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) and [Simple Warehouse notice](licenses/simple-warehouse-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
-## Cube reorientation
-
-| USD asset | License / notice |
-| --- | --- |
-| Shadow Hand multiphysics model | [GPL v2](licenses/shadow-robot-license.txt) |
-| DexCube and goal copy | [CC BY 4.0](licenses/dex-cube-license.txt) |
-
 ## MicroDuck
 
 | USD asset | License / notice |

@@ -80,7 +80,7 @@ jobs:
           enable-cache: false
       - name: Run the tests on CPU in the Isaac Lab environment the Cosmos demos pin
         run: >-
-          uv run --locked --no-build python tools/run_tests.py cube-reorient tests
+          uv run --locked --no-build python tools/run_tests.py apple-pick-place tests
           --ignore=tests/conveyor
       - name: Run the conveyor tests on CPU in the Isaac Lab environment the conveyor demos pin
         run: uv run --locked --no-build python tools/run_tests.py conveyor-racetrack tests/conveyor

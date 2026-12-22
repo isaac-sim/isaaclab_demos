@@ -28,7 +28,6 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `conveyor-racetrack` | `uv run --locked isaaclab-demos run conveyor-racetrack --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-warehouse` | `uv run --locked isaaclab-demos run conveyor-warehouse --smoke` | `--extra rsl-rl` to train or play | [Racetrack and warehouse](packages/conveyor_franka/README.md) |
 | `conveyor-suction` | `uv run --locked isaaclab-demos run conveyor-suction --smoke` | `--extra rsl-rl` to train or play | [Suction](demos/conveyor_suction/README.md) |
-| `cube-reorient` | `uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --num_envs 1` | A running Cosmos server | [Cube reorientation](demos/cube_reorient/README.md) |
 | `apple-pick-place` | `uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp` | Running GR00T and Cosmos servers | [Apple pick-and-place](demos/apple_pick_place/README.md) |
 | `microduck` | `uv run --locked isaaclab-demos run microduck list_envs --show_presets` | | [MicroDuck tasks](demos/microduck/README.md) |
 
@@ -43,7 +42,7 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 ## Run a demo with Cosmos
 
-The commands above for `cube-reorient` and `apple-pick-place` use `--cosmos` to pass images generated from camera depth by Cosmos3-Nano-Sim-Transfer to the policy. Start the servers as described below before launching. To use simulator camera images instead, omit `--cosmos`. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
+The command above for `apple-pick-place` uses `--cosmos` to pass images generated from camera depth by Cosmos3-Nano-Sim-Transfer to the policy. Start the servers as described below before launching. To use simulator camera images instead, omit `--cosmos`. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
 
 **1. Set up Cosmos once.** From the folder that contains `isaaclab_demos`, run:
 
@@ -78,7 +77,7 @@ Wait for `Cosmos ready at ...`. The first start also downloads the public Wan2.2
 
 ```bash
 cd isaaclab_demos
-uv run --locked isaaclab-demos run cube-reorient --cosmos --max_iterations 20 --num_envs 1
+uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp
 ```
 
 `apple-pick-place --cosmos` also needs its GR00T policy server; its [guide](demos/apple_pick_place/README.md) sets that up. To put Cosmos on your own camera task, see the [Cosmos integration guide](packages/cosmos_transfer/README.md).
@@ -109,7 +108,7 @@ uv run --locked isaaclab-demos run conveyor-suction --smoke
 Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. The tests in `tests/conveyor/` need the conveyor demos' pin, so CI runs the two groups separately on CPU:
 
 ```bash
-uv run --locked python tools/run_tests.py cube-reorient tests --ignore=tests/conveyor
+uv run --locked python tools/run_tests.py apple-pick-place tests --ignore=tests/conveyor
 uv run --locked python tools/run_tests.py conveyor-racetrack tests/conveyor
 ```
 

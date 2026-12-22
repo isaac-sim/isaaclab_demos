@@ -8,7 +8,7 @@
 Every demo and package of the workspace is installed on top, editable, as the launcher installs a demo. With
 ``--extras``, the Isaac Lab extras the demo's manifest names are installed too, for tests that need them.
 
-uv run --locked python tools/run_tests.py [--extras] cube-reorient [pytest arguments]
+uv run --locked python tools/run_tests.py [--extras] apple-pick-place [pytest arguments]
 """
 
 import os

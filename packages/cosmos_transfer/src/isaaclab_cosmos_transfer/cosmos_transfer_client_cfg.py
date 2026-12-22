@@ -93,8 +93,8 @@ class CosmosTransferClientCfg(BackendCfg):
     scene name."""
 
     max_episode_frames: int | None = None
-    """Image-frame budget per episode, including the initial frame: ``1 + 4*k``. The Shadow Hand Cosmos tasks
-    derive it from the task duration and capture rate with :func:`episode_frame_budget`.
+    """Image-frame budget per episode, including the initial frame: ``1 + 4*k``. Derive it from the task
+    duration and capture rate with :func:`episode_frame_budget`.
     Low-level callers must set it before creating the client. The service tells the model the episode's duration
     from it and rejects frames beyond it. Single-frame generation does not use it: each image is a one-frame episode.
     """
