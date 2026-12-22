@@ -1,0 +1,8 @@
+{
+  "isaaclab_commit": "261286be72589689c50df96aa73adf1b514d1b39",
+  "title": "Raspberry picking",
+  "description": "Teleoperate a Franka to pick soft raspberries rendered as 3D Gaussian splats. Compare MPM bruising and tearing with elastic VBD tissue.",
+  "poster": "poster.jpg",
+  "tags": ["franka", "manipulation", "teleoperation", "deformables", "gaussian-splatting", "mpm", "vbd"],
+  "extras": ["ovrtx"]
+}
