@@ -21,7 +21,7 @@ DOWN_QUATERNION = (0.9238795325, 0.3826834324, 0.0, 0.0)
 
 @configclass
 class CartesianSuctionArmCfg(DifferentialInverseKinematicsActionCfg):
-    """Three Cartesian residuals, with orientation constrained by the tool."""
+    """Radial, tangential and vertical displacements with a fixed tool orientation."""
 
     class_type: type | str = "{DIR}.actions:CartesianSuctionArm"
     max_target_error: float = 0.04

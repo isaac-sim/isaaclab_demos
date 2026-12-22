@@ -31,11 +31,15 @@ _ARM = [f"panda_joint{index}" for index in range(1, 8)]
 class ActionsCfg:
     arm_action = CartesianSuctionArmCfg(
         asset_name="robot",
-        joint_names=_ARM,
+        # Keep the same downward arm configuration as solve_tool_ik at reset.
+        # Otherwise the redundant joints drift toward their limits on repeated turns.
+        joint_names=[f"panda_joint{i}" for i in (1, 2, 4, 6, 7)],
         body_name="panda_hand",
         body_offset=CartesianSuctionArmCfg.OffsetCfg(pos=TOOL_OFFSET),
         scale=0.01,
-        controller=DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls"),
+        controller=DifferentialIKControllerCfg(
+            command_type="pose", use_relative_mode=False, ik_method="dls", ik_params={"lambda_val": 0.08}
+        ),
     )
     gripper_action = VacuumActionCfg()
 
@@ -68,6 +72,11 @@ class ObservationsCfg:
             self.enable_corruption = True
             self.concatenate_terms = True
 
+    @configclass
+    class TargetCfg(ObservationGroupCfg):
+        geometry = ObservationTermCfg(func=mdp.sorting_geometry)
+
+    target: TargetCfg = TargetCfg()
     policy: PolicyCfg = PolicyCfg()
 
 
@@ -80,16 +89,18 @@ class EventsCfg:
         params={
             "sampling": ResetStateSamplerCfg(
                 scores=[BetaSamplingScoreCfg(weight=0.25)],
-                uniform_weight=0.001,
+                uniform_weight=0.5,
             ),
             "state_id": None,
-            "samples_per_path": 64,
+            # Full starts occupy one bucket alongside four paths of partial starts.
+            "samples_per_path": 4,
         },
     )
 
 
 @configclass
 class RewardsCfg:
+    progress = RewardTermCfg(func=mdp.sorting_progress, weight=60.0)
     delivery = RewardTermCfg(func=transfer_success_reward, params={"command_name": "sort"}, weight=600.0)
 
 
@@ -114,7 +125,8 @@ class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
     curriculum = None
-    episode_length_s: float = 120.0
+    # Train on short segments from the reset sampler. Playback gets the full batch horizon.
+    episode_length_s: float = 20.0
     parcel_count: int = 5
     """Number of physical parcels instantiated in each environment, from 1 to 12."""
     belt_speed: float = 0.25
@@ -188,6 +200,8 @@ class SuctionSortingEnvCfg(ConveyorFrankaEnvCfg):
         )
 
     def play_mode(self) -> None:
+        self.episode_length_s = 120.0
+        self.rewards.progress = None
         self.scene.num_envs = min(self.scene.num_envs, 4)
         self.scene.outfeeds.spawn.assets_cfg = self.scene.outfeeds.spawn.assets_cfg[:1]
         self.events.reset_parcels.params["state_id"] = 4 * self.events.reset_parcels.params["samples_per_path"]
