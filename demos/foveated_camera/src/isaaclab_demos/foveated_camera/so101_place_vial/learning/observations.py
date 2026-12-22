@@ -37,7 +37,7 @@ class DinoTokens(ManagerTermBase):
         self,
         env,
         checkpoint: str,
-        revision: str,
+        revision: str | None,
         batch_size: int,
         num_layers: int | None = None,
         compiled: bool = False,

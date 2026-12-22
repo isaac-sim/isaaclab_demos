@@ -16,7 +16,25 @@ The launcher installs the demo's pinned Isaac Lab environment with the `fovi`, `
 uv run --locked isaaclab-demos run foveated-camera list_envs --show_presets
 ```
 
-The frozen encoder is downloaded from Hugging Face on first use, at a pinned commit. It is built on Meta's DINOv3 and is used under the [DINOv3 License](https://ai.meta.com/resources/models-and-libraries/dinov3-license/), a copy of which is in [`licenses/dinov3-license.txt`](../../licenses/dinov3-license.txt); its Hugging Face model card states its full terms. Loading it prints this notice.
+The frozen encoder is downloaded from Hugging Face on first use, at a pinned commit. The pretrained encoder is coming soon: its repository is not public yet, and until it is, loading it stops with an error that points to [pretraining your own foveated encoder](#pretraining-your-own-foveated-encoder). It is built on Meta's DINOv3 and is used under the [DINOv3 License](https://ai.meta.com/resources/models-and-libraries/dinov3-license/), a copy of which is in [`licenses/dinov3-license.txt`](../../licenses/dinov3-license.txt). Loading it prints this notice.
+
+### Pretraining your own foveated encoder
+
+If you want a foveated encoder before ours is released, you can fine-tune DINOv3 through foveated images yourself with [FOVI](https://github.com/nblauch/fovi)'s training workflow, which this demo does not set up. Fine-tuning the encoder ahead of RL keeps RL as efficient as it is over our pretrained encoder. Ours follows FOVI's `dinov3_warped_grid_multi_cmf` recipe: ImageNet-1k in FFCV format, 100 epochs on 4 GPUs. ImageNet-1k is that recipe's dataset, not a requirement, and another dataset can be used the same way. Any run needs FOVI's training install and Meta's approval for DINOv3 on Hugging Face. The recipe, from a FOVI checkout:
+
+```bash
+python scripts/train.py --config-name dinov3_warped_grid_multi_cmf logging.use_wandb=0 logging.base_fn=<run-name>
+```
+
+The run's folder, `$FOVI_SAVE_DIR/logs/<run-name>`, holds its `resolved_config.yaml` and `final_weights.pth`. Give the task its absolute path with `revision=null`, `env.observations.retina.tokens.params.…` for MicroDuck and `env.observations.vision.tokens.params.…` for SO-101:
+
+```bash
+uv run --locked isaaclab-demos run foveated-camera --acknowledge-microduck-asset-license train --rl_library rsl_rl --task IsaacDemos-FoveatedCamera-MicroDuck-Search env.observations.retina.tokens.params.checkpoint=/abs/path/to/<run-name> env.observations.retina.tokens.params.revision=null
+```
+
+The encoder must keep the recipe's warped-Cartesian grid of 128 samples and 16-sample patches; the tasks refuse another. An encoder you fine-tune is your own derivative of DINOv3 and stays under the DINOv3 License.
+
+Another option is to train the encoder during RL instead of ahead of it. That departs from these tasks' standard approach, in which the encoder is frozen and runs in the environment: it needs changes to the task and the policy, and RL is slower for it.
 
 ## MicroDuck search and pursuit
 

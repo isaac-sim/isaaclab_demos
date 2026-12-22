@@ -69,7 +69,7 @@ from isaaclab_tasks.utils import preset
 
 from isaaclab_assets.robots.microduck import MICRODUCK_BACKLASH_CFG, MICRODUCK_CFG
 
-from ..encoder import fovi_dinov3_tokens
+from ..encoder import FOVI_DINOV3_CHECKPOINT, FOVI_DINOV3_REVISION, fovi_dinov3_tokens
 from . import asset_license, mdp
 
 HEAD_BODY_PATH = "{ENV_REGEX_NS}/Robot/Geometry/trunk_base/neck/neck_pitch_1/yaw_roll_motion/jaw_soft"
@@ -236,7 +236,12 @@ class TokensCfg(ObsGroup):
 
     tokens = ObsTerm(
         func=fovi_dinov3_tokens,
-        params={"sensor_cfg": SceneEntityCfg("head_camera"), "exit_block": ENCODER_EXIT_BLOCK},
+        params={
+            "sensor_cfg": SceneEntityCfg("head_camera"),
+            "exit_block": ENCODER_EXIT_BLOCK,
+            "checkpoint": FOVI_DINOV3_CHECKPOINT,
+            "revision": FOVI_DINOV3_REVISION,
+        },
     )
 
     def __post_init__(self):

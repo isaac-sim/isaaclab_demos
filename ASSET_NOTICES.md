@@ -67,7 +67,8 @@ USD assets used by each demo and links to their license files.
 
 | Model weights | License / notice |
 | --- | --- |
-| Frozen foveated DINOv3 ViT-S+ encoder (`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`), downloaded on first use | [DINOv3 License](licenses/dinov3-license.txt); the checkpoint's model card states its full terms |
+| Frozen foveated DINOv3 ViT-S+ encoder (`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`), downloaded on first use; coming soon, not public yet | [DINOv3 License](licenses/dinov3-license.txt); the checkpoint's `LICENSE.md` names the terms of each part |
+| An encoder you fine-tune with FOVI, loaded from its run folder | [DINOv3 License](licenses/dinov3-license.txt): it is your own derivative of DINOv3 |
 
 ## MicroDuck
 

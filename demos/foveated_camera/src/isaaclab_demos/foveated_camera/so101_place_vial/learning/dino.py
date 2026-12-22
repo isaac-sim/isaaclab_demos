@@ -5,12 +5,10 @@
 
 """Frozen omni-foveated DINOv3 with the checkpoint's trained patch geometry."""
 
-from pathlib import Path
-
 import torch
 from torch import nn
 
-from ...dinov3_license import print_dinov3_notice
+from ...encoder_checkpoint import encoder_folder
 
 DEFAULT_CHECKPOINT = "fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k"
 """Hugging Face repository of the omni-foveated DINOv3 ViT-S+."""
@@ -18,19 +16,18 @@ DEFAULT_REVISION = "086795d40fe1c1ef8ecb973946f057183d537ec8"
 """Commit of :data:`DEFAULT_CHECKPOINT` the task loads."""
 
 
-def load_backbone(checkpoint: str, revision: str) -> nn.Module:
-    """Restore Fovi weights from Hugging Face, including trained parametrizations, then fold LoRA.
+def load_backbone(checkpoint: str, revision: str | None) -> nn.Module:
+    """Restore Fovi weights, including trained parametrizations, then fold LoRA.
 
-    The first use downloads the repository at ``revision``; later uses read Hugging Face's cache.
+    ``checkpoint`` is a Hugging Face repository, which the first use downloads at ``revision`` and later uses read
+    from Hugging Face's cache, or the absolute path of a FOVI training run's folder with ``revision`` None.
     """
     from fovi.models.dinov3 import build_fovi_dinov3
     from fovi.models.loading import load_config
-    from huggingface_hub import snapshot_download
     from omegaconf import open_dict
     from torch.nn.utils import parametrize
 
-    print_dinov3_notice(checkpoint, revision)
-    path = Path(snapshot_download(checkpoint, revision=revision))
+    path = encoder_folder(checkpoint, revision)
     cfg, packed, key = load_config(path.name, True, path.parent, device="cpu")
     if cfg.model.arch != "fovi_dinov3" or cfg.saccades.mode != "warped_cartesian_as_grid":
         raise ValueError("Expected a Fovi DINOv3 warped_cartesian_as_grid checkpoint.")
@@ -46,7 +43,9 @@ def load_backbone(checkpoint: str, revision: str) -> nn.Module:
         # The complete fine-tuned state below replaces every base-model weight.
         # Only the base architecture/processor configuration is needed here.
         cfg.pretrained_model.load_weights = False
-        cfg.pretrained_model.path = str(path / "backbone")
+        if revision is not None:
+            # A published checkpoint carries its base model's configuration; a run's names Meta's repository.
+            cfg.pretrained_model.path = str(path / "backbone")
     backbone = build_fovi_dinov3(cfg, device="cpu")
     prefix = "network.backbone."
     state = {
@@ -105,7 +104,7 @@ class FrozenDino(nn.Module):
     def __init__(
         self,
         checkpoint: str = DEFAULT_CHECKPOINT,
-        revision: str = DEFAULT_REVISION,
+        revision: str | None = DEFAULT_REVISION,
         batch_size: int = 128,
         num_layers: int | None = None,
         compiled: bool = False,

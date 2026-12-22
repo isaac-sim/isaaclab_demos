@@ -6,19 +6,19 @@
 """A frozen foveated DINOv3 that turns a foveated camera's image into patch tokens.
 
 The encoder comes from the ``fovi`` library's models and its weights from Hugging Face, which the first use
-downloads. The models import only with ``accelerate`` and ``timm`` installed, which the demo lists as dependencies.
+downloads, or from a FOVI training run's folder. The models import only with ``accelerate`` and ``timm``
+installed, which the demo lists as dependencies.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import torch
 
 from isaaclab.managers import ManagerTermBase
 
-from .dinov3_license import print_dinov3_notice
+from .encoder_checkpoint import encoder_folder
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
@@ -53,8 +53,8 @@ class fovi_dinov3_tokens(ManagerTermBase):
             without pooling.
         exit_block: The last transformer block the encoder runs, counted from 1; ``None`` runs them all. See
             :func:`load_fovi_dinov3`.
-        checkpoint: Hugging Face repository of the encoder.
-        revision: Commit of the repository.
+        checkpoint: Hugging Face repository of the encoder, or the absolute path of a FOVI training run's folder.
+        revision: Commit of the repository; ``None`` for a run folder.
     """
 
     def __init__(self, cfg: ObservationTermCfg, env: ManagerBasedEnv):
@@ -65,8 +65,8 @@ class fovi_dinov3_tokens(ManagerTermBase):
             self.camera.cfg,
             env.device,
             params.get("exit_block"),
-            params.get("checkpoint", FOVI_DINOV3_CHECKPOINT),
-            params.get("revision", FOVI_DINOV3_REVISION),
+            params["checkpoint"],
+            params["revision"],
         )
 
     @torch.no_grad()
@@ -74,9 +74,9 @@ class fovi_dinov3_tokens(ManagerTermBase):
         self,
         env: ManagerBasedEnv,
         sensor_cfg: SceneEntityCfg,
+        checkpoint: str,
+        revision: str | None,
         exit_block: int | None = None,
-        checkpoint: str = FOVI_DINOV3_CHECKPOINT,
-        revision: str = FOVI_DINOV3_REVISION,
     ) -> torch.Tensor:
         rgb = self.camera.data.output["rgb"].torch[..., :3]
         maps = []
@@ -93,7 +93,7 @@ def load_fovi_dinov3(
     device: str | torch.device,
     exit_block: int | None = None,
     checkpoint: str = FOVI_DINOV3_CHECKPOINT,
-    revision: str = FOVI_DINOV3_REVISION,
+    revision: str | None = FOVI_DINOV3_REVISION,
 ) -> tuple[torch.nn.Module, int]:
     """Load a frozen foveated DINOv3 for a retina.
 
@@ -105,8 +105,8 @@ def load_fovi_dinov3(
         retina: Configuration of the foveated camera whose image the encoder reads.
         device: Device for the encoder.
         exit_block: The last transformer block the encoder runs, counted from 1. ``None`` runs them all.
-        checkpoint: Hugging Face repository of the encoder.
-        revision: Commit of the repository.
+        checkpoint: Hugging Face repository of the encoder, or the absolute path of a FOVI training run's folder.
+        revision: Commit of the repository; ``None`` for a run folder.
 
     Returns:
         The encoder, which maps normalised images to patch tokens of shape (batch, patches * patches, features), and
@@ -114,14 +114,13 @@ def load_fovi_dinov3(
 
     Raises:
         ValueError: The retina is not what the encoder was trained on, or the encoder has no block ``exit_block``.
+        FileNotFoundError, RuntimeError: See :func:`encoder_folder`.
     """
     from fovi.models.dinov3 import _get_dinov3_layers, build_fovi_dinov3
     from fovi.models.loading import load_config
-    from huggingface_hub import snapshot_download
     from omegaconf import open_dict
 
-    print_dinov3_notice(checkpoint, revision)
-    folder = Path(snapshot_download(checkpoint, revision=revision))
+    folder = encoder_folder(checkpoint, revision)
     model_cfg, weights, key = load_config(folder.name, True, folder.parent, device="cpu")
     if (retina.foveated_res, retina.foveated_style) != (model_cfg.saccades.resize_size, model_cfg.saccades.mode):
         raise ValueError(
@@ -131,7 +130,9 @@ def load_fovi_dinov3(
     if retina.pool_enabled:
         raise ValueError("The encoder reads the retina's samples as they are: set pool_enabled=False on the camera.")
     with open_dict(model_cfg):
-        model_cfg.pretrained_model.path = str(folder / "backbone")
+        if revision is not None:
+            # A published checkpoint carries its base model's configuration; a run's names Meta's repository.
+            model_cfg.pretrained_model.path = str(folder / "backbone")
         # The fine-tuned weights loaded below replace every weight of the base model.
         model_cfg.pretrained_model.load_weights = False
         model_cfg.model.output_mode = "patch_tokens"

@@ -8,10 +8,10 @@
 DINOV3_LICENSE_URL = "https://ai.meta.com/resources/models-and-libraries/dinov3-license/"
 
 
-def print_dinov3_notice(checkpoint: str, revision: str) -> None:
-    """Tell the user that the encoder at ``checkpoint``'s ``revision`` is built on DINOv3, and under what terms."""
+def print_dinov3_notice(source: str) -> None:
+    """Tell the user that the encoder from ``source`` is built on DINOv3, and under what terms."""
     print(
-        f"[foveated-camera] {checkpoint}@{revision} is built on Meta's DINOv3 and is used under the DINOv3 License "
-        f"({DINOV3_LICENSE_URL}). Its Hugging Face model card states its full terms; ASSET_NOTICES.md lists them.",
+        f"[foveated-camera] {source} is built on Meta's DINOv3 and is used under the DINOv3 License "
+        f"({DINOV3_LICENSE_URL}). ASSET_NOTICES.md lists the terms of the pinned checkpoint.",
         flush=True,
     )
