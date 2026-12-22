@@ -2,7 +2,7 @@
 
 A Unitree G1 with Dex3 hands uses a GR00T N1.7 policy to move an apple onto a plate.
 Cosmos3-Nano-Sim-Transfer generates the RGB image sent to GR00T from the head camera's depth.
-Follow all six setup and launch steps below. The gallery command uses this Cosmos mode and
+Follow all six setup and launch steps below. The command below uses this Cosmos mode and
 requires both the GR00T and Cosmos servers to be running:
 
 ```bash

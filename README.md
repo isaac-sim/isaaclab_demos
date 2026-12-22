@@ -2,15 +2,6 @@
 
 Runnable robotics demonstrations built with Isaac Lab. Each demo has its own directory and launch ID, such as `coffee`, `rj45`, or `water-pouring`. Tags let you browse by robot, task, or theme. The catalog reads those tags from the demos themselves.
 
-## Browse the video gallery
-
-Open the [demo gallery](https://isaac-sim.github.io/isaaclab_demos/) to browse without installing Isaac Lab.
-
-- Use **Search demos** to find a demo by name, description, or tag.
-- Select tags to narrow the results. Demos must match all selected tags; select **All tags** to reset the tag filter.
-- Select a demo card to see its description and any available recording.
-- Select **Copy command** under **Launch locally** to copy its launch command, or follow the **Isaac Lab** commit link to view the source revision it uses.
-
 See [ASSET_NOTICES.md](ASSET_NOTICES.md) for asset sources, licenses, and attribution.
 
 NOTICE AND DISCLAIMER: This software automatically retrieves, accesses or interacts with external materials. Those retrieved materials are not distributed with this software and are governed solely by separate terms, conditions and licenses. You are solely responsible for finding, reviewing and complying with all applicable terms, conditions, and licenses, and for verifying the security, integrity and suitability of any retrieved materials for your specific use case. This software is provided “AS IS”, without warranty of any kind. The author makes no representations or warranties regarding any retrieved materials, and assumes no liability for any losses, damages, liabilities or legal consequences from your use or inability to use this software or any retrieved materials. Use this software and the retrieved materials at your own risk.
@@ -41,7 +32,7 @@ Run a demo by its ID from the repository root. Its first run fetches the Isaac L
 | `apple-pick-place` | `uv run --locked isaaclab-demos run apple-pick-place --cosmos physics=newton_mjwarp renderer=newton_warp` | Running GR00T and Cosmos servers | [Apple pick-and-place](demos/apple_pick_place/README.md) |
 | `microduck` | `uv run --locked isaaclab-demos run microduck list_envs --show_presets` | | [MicroDuck tasks](demos/microduck/README.md) |
 
-Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos and browsing the gallery only need the lightweight catalog.
+Each demo pins an exact Isaac Lab commit in its own `demo.json`. On first launch, the launcher fetches that commit and installs dependencies from its upstream `uv.lock`, then runs the demo with its folder installed on top. Choose a revision that contains the Isaac Lab uv project and lockfile. Demos pinned to the same commit reuse the checkout. The runtime environment is cached per commit and set of extras. Listing demos only needs the lightweight catalog.
 
 The launcher defaults to Isaac Sim 6.3 assets, independently of each demo's code pin.
 Set `ISAACSIM_ASSET_ROOT` to use a different asset server; selected regional profiles remain supported.
@@ -52,7 +43,7 @@ Newton GL is the default visualizer. Coffee and RJ45 also support Kit (`isaacsim
 
 ## Run a demo with Cosmos
 
-The gallery commands for `cube-reorient` and `apple-pick-place` use `--cosmos` to pass images generated from camera depth by Cosmos3-Nano-Sim-Transfer to the policy. Start the servers as described below before launching. To use simulator camera images instead, omit `--cosmos`. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
+The commands above for `cube-reorient` and `apple-pick-place` use `--cosmos` to pass images generated from camera depth by Cosmos3-Nano-Sim-Transfer to the policy. Start the servers as described below before launching. To use simulator camera images instead, omit `--cosmos`. Cosmos is Linux only. It runs as a server in its own environment, from the public [Cosmos Framework](https://github.com/NVIDIA/cosmos-framework), and needs about 47 GB of GPU memory for one environment, plus about 9 GB for each further one. It also needs about 50 GB of disk: 32 GB for the checkpoint, 13 GB for the Framework environment, and 3 GB for a model the server downloads when it first starts.
 
 **1. Set up Cosmos once.** From the folder that contains `isaaclab_demos`, run:
 
@@ -112,7 +103,7 @@ uv run --locked isaaclab-demos run conveyor-suction --smoke
 ## Add a demo
 
 1. Create a folder under `demos/` with a `pyproject.toml` and the package `src/isaaclab_demos/<folder>/`, with `__init__.py` and a runnable `__main__.py`. Keep its scene, motion, and outcome checks alongside it. The folder gives the demo its stable ID, with underscores rendered as hyphens (for example, `demos/water_pouring/` becomes `water-pouring`). Isaac Lab and its dependencies come from the pinned environment; list only other dependencies in the `pyproject.toml`, such as shared packages from `packages/` as workspace sources. [Example project](demos/coffee/pyproject.toml)
-2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog and gallery discover this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. Optional `extras` names the Isaac Lab extras every run of the demo needs, such as `importers` for a URDF robot; the launcher adds them to the ones given with `--extra`. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
+2. Add a `demo.json` to the folder with a `title`, a short `description`, lowercase `tags`, and the full 40-character Isaac Lab commit SHA in `isaaclab_commit`. The catalog discovers this file automatically. Optional `video` and `poster` fields accept media filenames in the folder or HTTPS URLs. Use `launch_args` for the arguments that reproduce the preview. Optional `extras` names the Isaac Lab extras every run of the demo needs, such as `importers` for a URDF robot; the launcher adds them to the ones given with `--extra`. A future Christmas demo could use `christmas` alongside tags for its robot or simulation technique. [Example manifest](demos/coffee/demo.json)
 3. Support `--smoke` for a headless GPU check that advances a real simulation step and verifies finite state. To smoke-test all demos, run **GPU smoke tests** manually from the Actions tab on the protected `main` branch. Use the optional `smoke_args` array for additional demo arguments. For a local check, run `HEADLESS=1 uv run --locked isaaclab-demos run water-pouring --smoke`. When changing motion or success criteria, also validate the full sequence.
 
 Tests in `tests/` run in the Isaac Lab environment a demo pins, with the workspace's demos and packages installed on top. The tests in `tests/conveyor/` need the conveyor demos' pin, so CI runs the two groups separately on CPU:
