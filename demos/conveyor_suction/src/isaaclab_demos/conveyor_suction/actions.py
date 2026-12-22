@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""A downward suction tool controlled by Cartesian residuals and a binary vacuum."""
+"""A downward suction tool controlled by cylindrical displacements and a binary vacuum."""
 
 from __future__ import annotations
 
@@ -66,12 +66,14 @@ def solve_tool_ik(positions: torch.Tensor) -> torch.Tensor:
 
 
 class CartesianSuctionArm(DifferentialInverseKinematicsAction):
-    """Reuse the standard six-dimensional IK solver with a fixed downward orientation."""
+    """Move radially, tangentially and vertically using the existing downward IK controller."""
 
     def __init__(self, cfg: CartesianSuctionArmCfg, env: ManagerBasedEnv) -> None:
         super().__init__(cfg, env)
         self.invalid_actions = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self._needs_reference = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
+        # The observation and action share a randomly reflected frame during training.
+        self.axis_signs = torch.ones((self.num_envs, 3), device=self.device)
         self._down = torch.tensor(DOWN_QUATERNION, device=self.device).expand(self.num_envs, -1)
         self._lower = torch.tensor((-0.68, -0.95, 0.045), device=self.device)
         self._upper = torch.tensor((1.0, 0.95, 0.75), device=self.device)
@@ -84,10 +86,17 @@ class CartesianSuctionArm(DifferentialInverseKinematicsAction):
     def process_actions(self, actions: torch.Tensor) -> None:
         self.invalid_actions[:] = ~torch.isfinite(actions).all(dim=-1)
         self._raw_actions[:] = torch.nan_to_num(actions).clamp(-1.0, 1.0)
-        self._processed_actions[:] = self._raw_actions * self._scale
+        self._processed_actions[:] = self._raw_actions * self._scale * self.axis_signs
         position, rotation = self._compute_frame_pose()
         reference = torch.where(self._needs_reference[:, None], position, self._ik_controller.ee_pos_des)
-        desired = (reference + self._processed_actions).clamp(min=self._lower, max=self._upper)
+        # Radial and tangential displacements around the base, plus vertical travel.
+        radius = reference[:, :2].norm(dim=-1).clamp_min(0.1)
+        angle = torch.atan2(reference[:, 1], reference[:, 0]) + self._processed_actions[:, 1] / radius
+        radius = radius + self._processed_actions[:, 0]
+        desired = torch.stack(
+            (radius * angle.cos(), radius * angle.sin(), reference[:, 2] + self._processed_actions[:, 2]), -1
+        )
+        desired = desired.clamp(min=self._lower, max=self._upper)
         displacement = desired - self._shoulder
         radius = torch.linalg.vector_norm(displacement, dim=-1, keepdim=True).clamp_min(1.0e-6)
         desired = self._shoulder + displacement * (TOOL_REACH_RADIUS / radius).clamp(max=1.0)

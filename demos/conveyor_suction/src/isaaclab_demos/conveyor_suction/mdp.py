@@ -116,6 +116,102 @@ def suction_observation(env: ManagerBasedRLEnv) -> torch.Tensor:
     return torch.stack((env.gripper.engaged, command.lifted, command.placed), dim=-1).float()
 
 
+def sorting_geometry(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Return signed site distances, work surface clearances and vacuum contact geometry."""
+    command = env.command_manager.get_term("sort")
+    arm = env.action_manager.get_term("arm_action")
+    held = env.gripper.engaged
+    tool = end_effector_pose(env)[0] - env.scene.env_origins
+    reference = torch.where(arm._needs_reference[:, None], tool, arm._ik_controller.ee_pos_des)
+    state = _parcel_states(env, env.scene._ALL_INDICES)
+    parcel = state[:, :3] - env.scene.env_origins
+    half_height = env.parcel_sizes[env.active_ids, 2] / 2
+    goal = command.goal_positions
+
+    # The pickup site is on the first straight. Observe lateral drift as the parcel rounds the turn.
+    x = INTAKE_CENTER[0] - INTAKE_HALF_STRAIGHT + 0.085
+    y = INTAKE_CENTER[1] + INTAKE_RADIUS
+    incoming = ~command.placed & (parcel[:, 0] < x + 0.10) & (parcel[:, 1] > y - 0.12)
+    pickup = torch.stack((torch.full_like(half_height, x), torch.where(incoming, parcel[:, 1], y)), dim=-1)
+    pad = env.layout_goal_positions[env.layout_ids, command.destination_ids, :2]
+    # Use the midpoint of the usable surface, including the inner rail clearance.
+    pad = pad + 0.005 * env.bin_directions[env.scene._ALL_INDICES, command.destination_ids, :2]
+    site = torch.where(held[:, None], pad, pickup)
+    distance = (site - torch.where(held[:, None], parcel[:, :2], tool[:, :2])).norm(dim=-1)
+    clearance = parcel[:, 2] - goal[:, 2]
+    separation = (tool[:, :2] - parcel[:, :2]).norm(dim=-1)
+    pickup_proximity = torch.exp(-(separation / 0.01).square())
+    pad_proximity = torch.exp(-((distance / 0.03).square() + (clearance / 0.022).square()))
+
+    # Blend measured and commanded heights to account for tracking lag near contact.
+    height = 0.65 * reference[:, 2] + 0.35 * tool[:, 2] - torch.where(held, goal[:, 2], parcel[:, 2]) - half_height
+    near = torch.where(held, distance < 0.025, incoming & (distance < 0.065))
+    low = (tool[:, 2] < 0.25) & ~near
+    travel_height = torch.where(held, 0.38, 0.285)
+
+    # Reflect each axis and its corresponding action together. Playback uses the native frame.
+    if env.cfg.rewards.progress is not None:
+        arm.axis_signs.bernoulli_(0.5).mul_(2).sub_(1)
+    radial_sign, turn_sign, height_sign = arm.axis_signs.unbind(-1)
+    radius = reference[:, :2].norm(dim=-1)
+    angle = torch.atan2(site[:, 1], site[:, 0]) - torch.atan2(reference[:, 1], reference[:, 0])
+    radial = ((site.norm(dim=-1) - radius) / 0.013).clamp(-1, 1) * radial_sign
+    turn = (angle / 0.028).clamp(-1, 1) * turn_sign
+    travel = ((reference[:, 2] - travel_height) / 0.025).clamp(-1, 1) * ~near * height_sign
+    approach = ((height - 0.0085) / 0.012).clamp(-1, 1) * near * ~held * height_sign
+    placement = ((clearance - 0.010) / 0.035).clamp(-1, 1) * near * held * height_sign
+    return torch.stack(
+        (
+            radial * ~held,
+            turn * ~held,
+            travel,
+            held.float(),
+            torch.where(held, 0.0, pickup_proximity),
+            torch.where(held, pad_proximity, 0.0),
+            approach,
+            placement,
+            radial * held,
+            turn * held,
+            low.float(),
+            radial * low,
+            turn * low,
+        ),
+        dim=-1,
+    )
+
+
+def sorting_progress(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Score local motion toward each site, vacuum use and physically qualified releases."""
+    geometry = env.obs_buf["target"]
+    command = env.command_manager.get_term("sort")
+    action = env.action_manager.action
+    held = geometry[:, 3].bool()
+    sealed = ~held & env.gripper.engaged
+    released = held & ~env.gripper.engaged
+    wasted = ~held & ~env.gripper.engaged & (action[:, -1] < 0)
+
+    # Estimate the reduction in squared distance in units of one action. Penalize effort
+    # and subtract the best available gain at that distance to center the training reward.
+    delta = action[:, :3]
+    xy = (geometry[:, :2] + geometry[:, 8:10]) * 1.5
+    travel, approach, placement = geometry[:, 2], geometry[:, 6], geometry[:, 7]
+    z = -travel * 2.5 - approach * 1.2 - placement * 3.5
+    offset = torch.cat((xy, z[:, None]), dim=-1)
+    reach = torch.where(held, 0.27, 0.85) * (1 - geometry[:, 10])
+    lift = torch.where(placement != 0, 0.068, torch.where(approach != 0, 0.87, 0.25))
+    weight = torch.stack((reach, reach, lift), dim=-1)
+    progress = offset.square() - (offset - delta).square()
+    baseline = weight.square() / (1.0 + weight) * offset.square()
+    movement = (weight * progress - delta.square() - baseline).sum(-1) / 2
+    return (
+        movement
+        + 0.5 * sealed.float() * (2 * geometry[:, 4] - 1)
+        - 0.025 * wasted.float()
+        + (released & command.placed).float()
+        - (released & ~command.placed).float()
+    )
+
+
 def delivery_complete(env: ManagerBasedRLEnv) -> torch.Tensor:
     """Finish the batch after every parcel has physically reached its commanded bin."""
     command = env.command_manager.get_term("sort")
