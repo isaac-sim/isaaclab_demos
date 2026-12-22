@@ -1,0 +1,47 @@
+# Copyright 2026 Pollen Robotics
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Not a contribution
+# Changes made by NVIDIA CORPORATION & AFFILIATES enabling MicroDuck support or otherwise documented as
+# NVIDIA-proprietary are not a contribution and subject to the following terms and conditions:
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# without an express license agreement from NVIDIA CORPORATION or
+# its affiliates is strictly prohibited.
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-microduck"
+version = "0.1.0"
+description = "Locomotion, recovery, and interaction tasks for the Pollen Robotics MicroDuck biped"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0 AND LicenseRef-NvidiaProprietary"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab and RSL-RL come from the demo's pinned runtime.
+dependencies = []
+
+[project.entry-points."isaaclab.tasks"]
+microduck_lab = "microduck_lab.tasks"
+
+[tool.uv.build-backend]
+module-name = ["isaaclab_demos.microduck", "microduck_lab"]

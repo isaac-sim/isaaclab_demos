@@ -1,0 +1,16 @@
+[project]
+name = "isaaclab-demos-workspace"
+version = "0.1.0"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+# The repository root installs only the launcher; each demo runs in the Isaac Lab environment it pins.
+dependencies = ["isaaclab-demos"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["demos/*", "packages/*"]
+
+[tool.uv.sources]
+isaaclab-demos = { workspace = true }
