@@ -1,0 +1,98 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+:root {
+  color-scheme: light;
+  --ink: #1c211f;
+  --muted: #535d57;
+  --line: #d8dfd6;
+  --accent: #7fc52d;
+  --green: #335d0f;
+  --radius: 9px;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: #fafbf9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #5c9829; outline-offset: 3px; }
+.content { max-width: 1296px; margin: auto; padding-inline: clamp(20px, 5vw, 76px); }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); }
+.header-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { border-left: 5px solid var(--accent); padding-left: 11px; font-weight: 750; font-size: 1.27rem; letter-spacing: -.055em; text-decoration: none; }
+nav { display: flex; gap: clamp(12px, 3vw, 30px); }
+nav a { font-size: .87rem; font-weight: 550; text-decoration: none; }
+nav a:hover { color: var(--green); text-decoration: underline; text-underline-offset: .28em; }
+nav a span { color: var(--muted); }
+h1, h2, h3, p { margin: 0; }
+h1 { margin: clamp(30px, 4vw, 52px) 0 24px; font-size: clamp(2.45rem, 6vw, 4.35rem); line-height: 1.02; letter-spacing: -.065em; }
+h2 { letter-spacing: -.045em; }
+#load-message { margin-block: 28px; color: var(--muted); }
+#spotlight { scroll-margin-block: 12px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(285px, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.preview-media { display: grid; place-items: center; position: relative; min-width: 0; min-height: 210px; aspect-ratio: 16/9; background: #151a18; color: #fff; }
+.preview-media video, .preview-media img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.preview-media video { display: block; }
+.media-message { position: relative; text-align: center; z-index: 1; padding: 10px 16px; background: #202721ed; border-radius: 4px; font-size: .9rem; }
+.preview-details { display: flex; flex-direction: column; padding: clamp(20px, 2.5vw, 36px); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { background: #ebf0e8; color: #455442; border-radius: 4px; padding: 3px 7px; font: 500 .74rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+#preview-title { font-size: clamp(1.85rem, 3.4vw, 3rem); line-height: 1.04; margin: 16px 0 11px; }
+#preview-description { font-size: .99rem; line-height: 1.55; color: var(--muted); max-width: 50ch; }
+.launcher { padding-top: clamp(22px, 3vw, 38px); margin-top: auto; }
+.command-header { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+.command-header h3 { font-size: .95rem; }
+#copy-command, #clear-filters { border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); padding: 6px 9px; font-size: .8rem; font-weight: 650; }
+#copy-command:hover, #clear-filters:hover { border-color: var(--green); color: var(--green); }
+.launcher pre { margin: 8px 0 6px; padding: 13px 14px; border-left: 3px solid var(--accent); border-radius: 3px; color: #f0f5ef; background: #222923; white-space: pre-wrap; overflow-wrap: anywhere; }
+#launch-command { font: .83rem/1.55 "IBM Plex Mono", ui-monospace, monospace; user-select: all; }
+.command-token { display: inline-block; max-width: 100%; }
+.launcher small, #copy-status { display: block; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+
+#library { margin: clamp(34px, 4.7vw, 65px) 0 70px; }
+.library-header, .library-label { display: flex; align-items: center; }
+.library-header { justify-content: space-between; gap: 14px; }
+.library-label { gap: 9px; }
+.library-label h2 { font-size: clamp(1.5rem, 2.6vw, 2.05rem); }
+#count { color: var(--muted); font: .78rem ui-monospace, monospace; border: 1px solid var(--line); padding: 3px 7px; border-radius: 5px; }
+.search { display: flex; align-items: center; gap: 10px; width: min(255px, 42%); padding: 0 11px; border: 1px solid #b9c3b7; border-radius: 5px; background: #fff; }
+.search:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #81ab5d50; }
+.search-icon { width: 13px; height: 13px; border: 1.6px solid var(--muted); border-radius: 50%; position: relative; flex: none; }
+.search-icon::after { content: ""; position: absolute; width: 6px; height: 1.6px; background: var(--muted); bottom: -2px; right: -4px; transform: rotate(48deg); }
+.search input { width: 100%; min-width: 0; height: 36px; border: none; outline: none; background: transparent; color: var(--ink); font-size: .9rem; }
+#filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 20px; }
+.filter { border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; color: var(--muted); background: #fff; font-size: .8rem; }
+.filter:hover { border-color: #738e66; color: var(--ink); }
+.filter[aria-pressed="true"] { color: #203213; border-color: #90ac78; background: #e3f0d7; font-weight: 650; }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+.demo-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: var(--ink); text-align: left; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.demo-card:hover { border-color: #809579; }
+.demo-card[aria-pressed="true"] { border-color: #679c33; box-shadow: 0 0 0 1px #679c33; }
+.card-image { display: grid; place-items: center; width: 100%; aspect-ratio: 16/9; overflow: hidden; background: #242b26; color: #e4eae1; font-size: .85rem; }
+.card-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-body { display: grid; gap: 9px; padding: 15px 17px 18px; }
+.card-title { font-size: 1.17rem; letter-spacing: -.035em; font-weight: 700; }
+#empty-state { padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+#empty-state p { margin: 6px 0 14px; color: var(--muted); }
+.skip, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 2; top: 8px; left: 8px; width: auto; height: auto; margin: 0; padding: 10px; clip-path: none; background: #fff; }
+
+@media (max-width: 780px) {
+  #spotlight { grid-template-columns: 1fr; }
+  .preview-media { aspect-ratio: 16/9; min-height: 0; }
+  .preview-details { padding: 22px; }
+  .launcher { padding-top: 20px; }
+}
+@media (max-width: 470px) {
+  .header-inner { min-height: 54px; }
+  nav a { font-size: .77rem; }
+  .library-header { align-items: stretch; flex-direction: column; }
+  .search { width: 100%; }
+  .preview-details { padding: 18px; }
+  .demo-card { border-radius: 7px; }
+}

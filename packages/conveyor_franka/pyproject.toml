@@ -1,0 +1,17 @@
+[build-system]
+requires = ["uv_build>=0.12.6,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "isaaclab-demos-conveyor-franka"
+version = "0.1.0"
+description = "Franka conveyor tasks and the robot, scene and MDP code the conveyor demos share"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "The Isaac Lab Project Developers" }]
+# Isaac Lab and its dependencies come from the Isaac Lab environment the demo pins.
+dependencies = []
+
+[tool.uv.build-backend]
+module-name = "isaaclab_demos.conveyor_franka"
