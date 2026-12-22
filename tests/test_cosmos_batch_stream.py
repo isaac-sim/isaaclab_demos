@@ -183,7 +183,7 @@ def _served(owner):
 
 
 @pytest.mark.parametrize("views", [1, 2])
-def test_a_single_frame_client_generates_through_the_service_on_the_server_streams(batch, views):
+def test_a_single_frame_client_generates_through_the_service_on_the_server_streams(batch, views, bridge_tls):
     """The client's first step starts every view from the opening seeds, and its second restarts them all."""
     stream, model = batch(views=views)
     owner = stream._owner

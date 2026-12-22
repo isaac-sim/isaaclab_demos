@@ -24,3 +24,18 @@ float32 actions; a world model also receives the start images of the views that 
 The Cosmos Transfer model and the Cosmos3 world model are served through it by
 [`isaaclab_cosmos_server`](../cosmos_server/README.md); see the
 [Cosmos Transfer camera integration guide](../cosmos_transfer/README.md) and [Cosmos3](../neural/README.md#cosmos3).
+
+## TCP setup
+
+All TCP endpoints require mutual TLS, including loopback and forwarded ports. Upgrade both ends together.
+In each process (including the status CLI), set these environment variables to PEM file paths.
+
+- `ISAACLAB_BRIDGE_CA` trusts the issuer of the **peer's** certificate. Use a dedicated CA limited to this
+  service and authorized clients. Every trusted client can control the service, including shutdown.
+- `ISAACLAB_BRIDGE_CERT` contains this process's certificate and intermediate chain.
+- `ISAACLAB_BRIDGE_KEY` contains its matching private key. Restrict read access to the process owner.
+
+Use distinct client and server identities with the appropriate TLS usage. The server certificate must match
+the endpoint host, including an IP subject alternative name for an IP endpoint such as `127.0.0.1`.
+Keep listeners on loopback. A TCP tunnel must terminate at a TLS listener. Private Unix sockets need no TLS setup.
+The TCP tests use the OpenSSL command line to generate temporary credentials.

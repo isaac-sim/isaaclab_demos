@@ -18,6 +18,7 @@ import json
 import math
 import os
 import socket
+import ssl
 import struct
 import sys
 from collections.abc import Sequence
@@ -65,6 +66,21 @@ def default_endpoint(name: str) -> str:
     return "tcp://127.0.0.1:5555"
 
 
+def tcp_context(*, server: bool) -> ssl.SSLContext:
+    """Require mutual TLS with a dedicated trust store, even on loopback."""
+    try:
+        ca = os.environ["ISAACLAB_BRIDGE_CA"]
+        cert = os.environ["ISAACLAB_BRIDGE_CERT"]
+        key = os.environ["ISAACLAB_BRIDGE_KEY"]
+    except KeyError as error:
+        raise ValueError(f"TCP requires mutual TLS. Set {error.args[0]} to the corresponding file path.") from error
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if server else ssl.PROTOCOL_TLS_CLIENT)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.load_verify_locations(cafile=ca)
+    context.load_cert_chain(cert, key)
+    return context
+
+
 def connect(endpoint: str, timeout: float = DEFAULT_TIMEOUT_S) -> socket.socket:
     """Connect to a ``unix:///path`` or ``tcp://host:port`` service with a finite timeout [s]."""
     family, address = parse_endpoint(endpoint)
@@ -72,9 +88,10 @@ def connect(endpoint: str, timeout: float = DEFAULT_TIMEOUT_S) -> socket.socket:
         raise ValueError("The timeout must be finite and positive.")
     try:
         if family == socket.AF_INET:
-            connection = socket.create_connection(address, timeout=timeout)
-            disable_nagle(connection)
-            return connection
+            context = tcp_context(server=False)
+            with socket.create_connection(address, timeout=timeout) as connection:
+                disable_nagle(connection)
+                return context.wrap_socket(connection, server_hostname=address[0])
         connection = socket.socket(family, socket.SOCK_STREAM)
         try:
             connection.settimeout(timeout)

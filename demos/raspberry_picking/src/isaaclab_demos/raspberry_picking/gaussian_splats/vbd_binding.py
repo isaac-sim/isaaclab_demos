@@ -18,6 +18,7 @@ import numpy as np
 import warp as wp
 from scipy.spatial.transform import Rotation
 
+from ..assets.berry_asset import checked_indices, checked_tets
 from .mpm_binding import gaussian_shape
 
 
@@ -87,8 +88,14 @@ class VBDBinding:
     """
 
     def __init__(self, gaussians: dict, nodes: np.ndarray, tets: np.ndarray, device, *, shade: bool):
-        tet = np.asarray(gaussians["tet"], np.int32)
+        tets = checked_tets(tets, len(nodes))
+        tet = checked_indices(gaussians["tet"], len(tets), "Gaussian tetrahedron")
+        count = len(gaussians["xyz"])
+        if tet.shape != (count,):
+            raise ValueError("Expected one tetrahedron index per Gaussian")
         barycentric = np.asarray(gaussians["barycentric"], np.float32).reshape(-1, 4)
+        if len(barycentric) != count:
+            raise ValueError("Expected four barycentric coordinates per Gaussian")
         corners = nodes[tets]
         edges = np.transpose(corners[:, 1:] - corners[:, :1], (0, 2, 1))
         volume = np.linalg.det(edges) / 6
@@ -97,7 +104,6 @@ class VBDBinding:
         node_volume = np.bincount(tets.reshape(-1), np.repeat(volume, 4), minlength=len(nodes))
         offset = gaussians["xyz"] - np.einsum("nk,nkj->nj", barycentric, corners[tet])
         base = Rotation.from_quat(gaussians["rotations"]).as_matrix() * gaussians["scales"][:, None]
-        count = len(tet)
         with wp.ScopedDevice(device):
             self._tets = wp.array(tets, dtype=wp.vec4i)
             self._rest_inverse = wp.array(np.linalg.inv(edges).astype(np.float32), dtype=wp.mat33)

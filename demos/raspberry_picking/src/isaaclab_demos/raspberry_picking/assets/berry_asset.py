@@ -8,10 +8,8 @@
 from pathlib import Path
 
 import numpy as np
-
-from pxr import Usd, UsdGeom
-
 from isaaclab.utils.assets import retrieve_file_path
+from pxr import Usd, UsdGeom
 
 
 def _read_data(stage: Usd.Stage, path: str):
@@ -32,7 +30,9 @@ def _read_data(stage: Usd.Stage, path: str):
 
 def _read_array(prim: Usd.Prim, name: str) -> np.ndarray:
     """Read a numeric array written with its shape and dtype as sibling attributes."""
-    return np.asarray(prim.GetAttribute(name).Get(), dtype=prim.GetAttribute(name + ":dtype").Get()).reshape(
+    # Keep tetrahedron indices at their stored width until the binding checks their range.
+    dtype = None if name == "berry:arrays:tet" else prim.GetAttribute(name + ":dtype").Get()
+    return np.asarray(prim.GetAttribute(name).Get(), dtype=dtype).reshape(
         tuple(prim.GetAttribute(name + ":shape").Get())
     )
 
@@ -73,6 +73,24 @@ def load_berry_asset(path: str | Path) -> tuple[Usd.Stage, dict, dict, dict]:
     return stage, gaussians, particles, _read_data(stage, "/Berry/TaskData/Profile")
 
 
+def checked_indices(values: np.ndarray, limit: int, field: str) -> np.ndarray:
+    """Check zero-based mesh indices before narrowing them for Warp."""
+    indices = np.asarray(values)
+    if not np.issubdtype(indices.dtype, np.integer) or indices.size == 0:
+        raise ValueError(f"Expected nonempty integer {field} indices")
+    if indices.min() < 0 or indices.max() >= min(limit, 2**31):
+        raise ValueError(f"Out-of-range {field} indices")
+    return indices.astype(np.int32, copy=False)
+
+
+def checked_tets(tets: np.ndarray, node_count: int) -> np.ndarray:
+    """Require four valid node indices per tetrahedron."""
+    tets = checked_indices(tets, node_count, "tetrahedron node")
+    if tets.ndim != 2 or tets.shape[1] != 4:
+        raise ValueError("Expected four node indices per tetrahedron")
+    return tets
+
+
 def load_berry_tetmesh(stage: Usd.Stage) -> dict:
     """Read a berry's tetrahedral simulation mesh, which assets from v4 on add for the VBD tissue solver.
 
@@ -84,10 +102,9 @@ def load_berry_tetmesh(stage: Usd.Stage) -> dict:
     mesh = UsdGeom.TetMesh.Get(stage, "/Berry/SimulationMesh")
     if not mesh:
         raise ValueError("The berry asset has no tetrahedral simulation mesh: the VBD solver needs a v4 asset")
-    return {
-        "xyz": np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float32).copy(),
-        "tets": np.asarray(mesh.GetTetVertexIndicesAttr().Get(), dtype=np.int32).reshape(-1, 4).copy(),
-    }
+    nodes = np.asarray(mesh.GetPointsAttr().Get(), dtype=np.float32).copy()
+    tets = checked_tets(mesh.GetTetVertexIndicesAttr().Get(), len(nodes))
+    return {"xyz": nodes, "tets": tets.copy()}
 
 
 def _sh_basis(directions: np.ndarray) -> np.ndarray:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import ssl
 import stat
 import threading
 from collections.abc import Callable
@@ -28,6 +29,7 @@ from .protocol import (
     parse_endpoint,
     receive_message,
     send_message,
+    tcp_context,
 )
 
 if TYPE_CHECKING:
@@ -60,8 +62,8 @@ def serve(
         warmup: Warm the model on its inference thread before exposing the ready endpoint.
         name: The model's name in log messages, for example ``"Cosmos"``.
 
-    The service owns ``model`` and closes it on exit, including failed startup. The protocol has no
-    authentication: remote connections should use a trusted tunnel rather than a public interface.
+    The service owns ``model`` and closes it on exit, including failed startup. TCP requires mutual TLS.
+    Keep the listener on loopback and use a tunnel for remote access.
     """
     socket_path = None
     state = None
@@ -71,6 +73,7 @@ def serve(
     connections_lock = threading.Lock()
     try:
         family, address = parse_endpoint(endpoint)
+        tls = tcp_context(server=True) if family == socket.AF_INET else None
         with socket.socket(family, socket.SOCK_STREAM) as listener:
             if family == socket.AF_INET:
                 if os.name == "nt":
@@ -102,8 +105,14 @@ def serve(
                 except TimeoutError:
                     continue
                 connection.settimeout(_IDLE_TIMEOUT_S)
-                if family == socket.AF_INET:
+                if tls is not None:
                     disable_nagle(connection)
+                    # Track the wrapped socket for shutdown, but never block accept on a handshake.
+                    try:
+                        connection = tls.wrap_socket(connection, server_side=True, do_handshake_on_connect=False)
+                    except OSError:
+                        connection.close()
+                        continue
                 with connections_lock:
                     connections.add(connection)
                 thread = threading.Thread(
@@ -258,6 +267,12 @@ def _handle_connection(
     control: tuple[tuple[int, ...], str] | None = None
     num_views = 0
     try:
+        if isinstance(connection, ssl.SSLSocket):
+            connection.settimeout(10.0)
+            try:
+                connection.do_handshake()
+            except OSError:
+                return
         while not state.stopping.is_set():
             # A learner may keep its session's weights offloaded for longer than the idle timeout between rollouts.
             offloaded = stream is not None and not getattr(state.model, "active", True)

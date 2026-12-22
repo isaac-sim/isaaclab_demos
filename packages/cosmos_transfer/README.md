@@ -123,7 +123,8 @@ Cosmos Framework.
 A ready service reports `"ready": true` and the model's capabilities. Check that `"session_active": false` before
 connecting: the service runs one active camera session, so close another camera or Isaac Lab process first. The
 default camera endpoint is the server's default: on Linux the Unix socket `/tmp/isaaclab-cosmos-<uid>.sock`, and
-`tcp://127.0.0.1:5555` on Windows. For another endpoint, pass the same `--endpoint` to `status` and set the camera's
+`tcp://127.0.0.1:5555` on Windows. All TCP endpoints (including Windows smoke checks) require
+[mutual TLS setup](../neural_bridge/README.md#tcp-setup). For another endpoint, pass the same `--endpoint` to `status` and set the camera's
 `CosmosTransferClientCfg.endpoint` to it.
 
 Resetting or closing a camera clears its generation history while keeping the model loaded. Closing Isaac Lab
@@ -545,11 +546,11 @@ IPC avoids the socket transport's 16-view protocol limit; available GPU memory s
 Buffer ownership and release order are documented with `SharedChannel` in `isaaclab_neural_bridge/ipc.py`,
 which shares the buffers and events through Warp's CUDA IPC.
 
-For Isaac Lab on another machine, start the service with `--endpoint tcp://127.0.0.1:5555` and forward that port,
-for example with `ssh -L 5555:localhost:5555 gpu-host`, or keep the Unix socket and forward it with
-`ssh -L 5555:/tmp/isaaclab-cosmos-<uid>.sock gpu-host`. Then set the camera's endpoint to `tcp://127.0.0.1:5555`;
-the protocol has no authentication, so do not open a public interface. A tunneled service on another machine cannot
-see the camera's GPU, so `auto` uses the socket.
+For Isaac Lab on another machine, configure [mutual TLS](../neural_bridge/README.md#tcp-setup) on both ends.
+Start the service with `--endpoint tcp://127.0.0.1:5555` and forward that port with
+`ssh -L 5555:127.0.0.1:5555 gpu-host`. Set the camera's endpoint to `tcp://127.0.0.1:5555`.
+Forwarding TCP to a Unix socket is unsupported because the TCP client requires TLS.
+A tunneled service on another machine cannot see the camera's GPU, so `auto` uses the socket.
 
 ### Cosmos on another GPU
 

@@ -16,6 +16,7 @@ import os
 import pickle
 import shutil
 import socket
+import ssl
 import struct
 import sys
 import tempfile
@@ -151,14 +152,14 @@ class TransportStream:
 
 
 @pytest.fixture
-def cosmos_service(request):
+def cosmos_service(bridge_tls, request):
     """Start the production listener on a TCP or Unix socket endpoint, then shut it down through that endpoint."""
     with _running_service(getattr(request, "param", "tcp")) as service:
         yield service
 
 
 @pytest.fixture
-def cosmos_services(request):
+def cosmos_services(bridge_tls, request):
     """Independent services, as one service per GPU would be: two, or the parametrized number."""
     with ExitStack() as services:
         yield [services.enter_context(_running_service()) for _ in range(getattr(request, "param", 2))]
@@ -1458,13 +1459,57 @@ def test_small_messages_leave_in_one_write_and_tcp_sends_them_without_delay(cosm
         assert connection.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY)
 
 
-def test_a_missing_service_is_reported_with_its_endpoint():
+def test_tcp_default_requires_credentials_before_connect_or_load(monkeypatch):
+    monkeypatch.delattr(os, "getuid", raising=False)
+    monkeypatch.delenv("ISAACLAB_BRIDGE_CA", raising=False)
+    endpoint = protocol.default_endpoint("cosmos")
+    assert endpoint == "tcp://127.0.0.1:5555"
+    with pytest.raises(ValueError, match="ISAACLAB_BRIDGE_CA"):
+        protocol.connect(endpoint)
+    with pytest.raises(ValueError, match="ISAACLAB_BRIDGE_CA"):
+        serve(lambda: pytest.fail("loaded without TLS"), endpoint)
+
+
+def test_tcp_rejects_untrusted_server(cosmos_service, unrelated_certificate, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setenv("ISAACLAB_BRIDGE_CA", str(unrelated_certificate))
+        with pytest.raises(ConnectionError) as error:
+            protocol.connect(cosmos_service.endpoint, timeout=2)
+        assert isinstance(error.value.__cause__, ssl.SSLCertVerificationError)
+
+
+def test_tcp_requires_a_client_certificate_for_shutdown(cosmos_service, bridge_identity):
+    context = ssl.create_default_context(cafile=str(bridge_identity[0]))
+    address = protocol.parse_endpoint(cosmos_service.endpoint)[1]
+    with (
+        socket.create_connection(address, timeout=2) as raw,
+        pytest.raises((ConnectionError, ssl.SSLError, EOFError)),
+        context.wrap_socket(raw, server_hostname=address[0]) as client,
+    ):
+        protocol.send_message(client, {"op": "shutdown"})
+        protocol.receive_message(client)
+    assert protocol.request(cosmos_service.endpoint, {"op": "status"}, timeout=2)[0]["ready"]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Private Linux smoke service")
+def test_stand_in_uses_a_private_socket_without_tls(monkeypatch):
+    from isaaclab_cosmos_transfer.stand_in import stand_in_service
+
+    monkeypatch.delenv("ISAACLAB_BRIDGE_CA", raising=False)
+    with stand_in_service() as (endpoint, _):
+        assert endpoint.startswith("unix://")
+        assert protocol.request(endpoint, {"op": "status"})[0]["ready"]
+
+
+def test_a_missing_service_is_reported_with_its_endpoint(
+    bridge_tls,
+):
     endpoint = _free_tcp_endpoint()
     with pytest.raises(ConnectionError, match=f"No model service at {endpoint}"):
         protocol.connect(endpoint, timeout=1)
 
 
-def test_worker_rejects_an_occupied_endpoint_before_loading_the_model(monkeypatch):
+def test_worker_rejects_an_occupied_endpoint_before_loading_the_model(bridge_tls, monkeypatch):
     from isaaclab_cosmos_server import worker
 
     def load(*args, **kwargs):
@@ -1493,7 +1538,9 @@ def test_ctrl_c_stops_the_worker_without_a_traceback(monkeypatch, caplog):
     assert "Cosmos stopped." in caplog.text
 
 
-def test_failed_model_loading_releases_the_reserved_endpoint():
+def test_failed_model_loading_releases_the_reserved_endpoint(
+    bridge_tls,
+):
     endpoint = _free_tcp_endpoint()
 
     def load():

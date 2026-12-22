@@ -84,7 +84,7 @@ class FakeWorldModel:
 
 
 @pytest.fixture
-def service():
+def service(bridge_tls):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         endpoint = f"tcp://127.0.0.1:{probe.getsockname()[1]}"
@@ -262,7 +262,7 @@ serve(Model(), sys.argv[1])
 
 
 @pytest.mark.skipif(not (torch.cuda.is_available() and ipc.available()), reason="needs CUDA IPC (Linux)")
-def test_chunks_reach_the_simulation_device_through_cuda_ipc():
+def test_chunks_reach_the_simulation_device_through_cuda_ipc(bridge_tls):
     # CUDA opens an IPC handle only in another process than the one that exported it, so the service runs in its own.
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))

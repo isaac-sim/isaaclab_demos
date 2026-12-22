@@ -12,6 +12,8 @@ they do with Cosmos, without the model's GPU memory and checkpoint.
 from __future__ import annotations
 
 import socket
+import sys
+import tempfile
 import threading
 import time
 from collections.abc import Iterator
@@ -47,7 +49,7 @@ class EchoModel:
 
 @contextmanager
 def stand_in_service(timeout: float = 30.0) -> Iterator[tuple[str, EchoModel]]:
-    """Serve an :class:`EchoModel` on a free local TCP port until the context exits.
+    """Serve an :class:`EchoModel` on a private Linux socket or local TLS port until the context exits.
 
     Args:
         timeout: Time the service may take to answer its first status request [s].
@@ -55,9 +57,22 @@ def stand_in_service(timeout: float = 30.0) -> Iterator[tuple[str, EchoModel]]:
     Yields:
         The service's endpoint and its model.
     """
+    if sys.platform == "linux":
+        with (
+            tempfile.TemporaryDirectory(dir="/tmp") as directory,
+            _serve_echo(f"unix://{directory}/echo.sock", timeout) as service,
+        ):
+            yield service
+        return
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
         endpoint = f"tcp://127.0.0.1:{reserved.getsockname()[1]}"
+    with _serve_echo(endpoint, timeout) as service:
+        yield service
+
+
+@contextmanager
+def _serve_echo(endpoint: str, timeout: float) -> Iterator[tuple[str, EchoModel]]:
     model = EchoModel()
     thread = threading.Thread(target=serve, args=(model, endpoint), kwargs={"name": "Cosmos stand-in"}, daemon=True)
     thread.start()
