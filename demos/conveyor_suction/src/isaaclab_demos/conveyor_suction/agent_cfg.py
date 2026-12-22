@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""PPO with bounded Cartesian means and a vacuum-hold exploration prior."""
+"""PPO with bounded motion means and a vacuum-hold exploration prior."""
 
 import math
 
@@ -20,7 +20,7 @@ from ..conveyor_franka.agents.rsl_rl_ppo_cfg import (
 
 
 class _SuctionOutput(nn.Module):
-    """Bound Cartesian means and retain exploration for either tool command."""
+    """Bound motion means and retain exploration for either tool command."""
 
     def __init__(self, logit_bound: float) -> None:
         super().__init__()
@@ -32,7 +32,7 @@ class _SuctionOutput(nn.Module):
 
 
 class SuctionGaussianBernoulliDistribution(ConveyorGaussianBernoulliDistribution):
-    """Explore Cartesian motion while initially preserving native suction seals."""
+    """Explore arm motion while initially preserving native suction seals."""
 
     def __init__(self, output_dim: int, tool_probability_floor: float = 0.001, **kwargs) -> None:
         if not 0.0 < tool_probability_floor < 0.02:
@@ -70,17 +70,22 @@ class SuctionGaussianBernoulliDistributionCfg(ConveyorGaussianBernoulliDistribut
 @configclass
 class SuctionSortingPPORunnerCfg(ConveyorFrankaPPORunnerCfg):
     experiment_name = "conveyor_suction_size_sorting"
-    num_steps_per_env = 128
-    max_iterations = 6000
-    save_interval = 100
+    num_steps_per_env = 24
+    obs_groups = {"actor": ["target"], "critic": ["target"]}
+    max_iterations = 240
+    save_interval = 60
 
     def __post_init__(self) -> None:
-        self.actor.distribution_cfg = SuctionGaussianBernoulliDistributionCfg(init_std=0.45)
-        self.actor.hidden_dims = [256, 256, 128]
-        self.critic.hidden_dims = [256, 256, 128]
-        # Geometry already uses fixed physical scales. Constant training ray cells
-        # must not acquire near-zero variance that amplifies new fixture geometry.
+        self.actor.distribution_cfg = SuctionGaussianBernoulliDistributionCfg(
+            init_std=0.15, std_range=(0.03, 0.25), tool_probability_floor=1.0e-6
+        )
+        self.actor.hidden_dims = [64]
+        self.actor.activation = "identity"
+        self.critic.hidden_dims = [64]
         self.actor.obs_normalization = False
         self.critic.obs_normalization = False
-        self.algorithm.num_mini_batches = 8
-        self.algorithm.lam = 0.99
+        self.algorithm.num_mini_batches = 4
+        self.algorithm.lam = 0.2
+        self.algorithm.gamma = 0.9
+        self.algorithm.learning_rate = 0.001
+        self.algorithm.entropy_coef = 0.0

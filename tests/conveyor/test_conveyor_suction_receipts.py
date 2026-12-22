@@ -11,12 +11,12 @@ from contextlib import closing
 import gymnasium as gym
 import pytest
 import torch
+from isaaclab_demos.conveyor_suction.actions import solve_tool_ik
+from isaaclab_demos.conveyor_suction.scene import BELT_TOP_Z, BIN_INTERIOR_SIZE, OutfeedLayout, OutfeedsCfg
 
 from isaaclab.test.utils import DeviceScope, test_devices
 
 import isaaclab_tasks  # noqa: F401
-from isaaclab_demos.conveyor_suction.actions import solve_tool_ik
-from isaaclab_demos.conveyor_suction.scene import BELT_TOP_Z, BIN_INTERIOR_SIZE, OutfeedLayout, OutfeedsCfg
 from isaaclab_tasks.utils import parse_env_cfg
 
 pytestmark = pytest.mark.kitless
@@ -26,6 +26,7 @@ pytestmark = pytest.mark.kitless
 def test_qualified_receipt_rewards_once_and_preserves_other_world(device):
     """Only a qualified physical receipt earns +10; handoffs and unrelated resets preserve it."""
     cfg = parse_env_cfg("IsaacDemos-Conveyor-Suction-Sorting", device=device, num_envs=2)
+    cfg.play_mode()  # Score physical receipts separately from the training reward.
     cfg.sim.visualizer_cfgs = []
     cfg.sim.save_logs_to_file = False
     cfg.seed = 41
