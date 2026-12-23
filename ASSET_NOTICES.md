@@ -48,6 +48,18 @@ USD assets used by each demo and links to their license files.
 | Simple Warehouse floor and wall | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) and [Simple Warehouse notice](licenses/simple-warehouse-license.txt) |
 | Default checker ground | [Isaac Sim asset license](licenses/isaac-sim-asset-license.txt) |
 
+## Foveated camera
+
+| USD asset | License / notice |
+| --- | --- |
+| SO-101 arm with its camera mount | [Apache-2.0](licenses/so101-license.txt) |
+| Vial and four-slot vial rack | [Apache-2.0](licenses/vial-rack-license.txt) |
+
+| Model weights | License / notice |
+| --- | --- |
+| Frozen foveated DINOv3 ViT-S+ encoder (`fovi-pytorch/fovi-dinov3-splus_omni-warped-cartesian_res-128_in1k`), downloaded on first use; coming soon, not public yet | [DINOv3 License](licenses/dinov3-license.txt); the checkpoint's `LICENSE.md` names the terms of each part |
+| An encoder you fine-tune with FOVI, loaded from its run folder | [DINOv3 License](licenses/dinov3-license.txt): it is your own derivative of DINOv3 |
+
 ## MicroDuck
 
 | USD asset | License / notice |
