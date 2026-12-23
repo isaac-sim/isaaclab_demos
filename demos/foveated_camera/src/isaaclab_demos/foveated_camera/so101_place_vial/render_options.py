@@ -1,0 +1,92 @@
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+"""Declarative renderer presets: Newton's OptiX backend by default, Newton Warp, and OVRTX with its shading modes."""
+
+from isaaclab.utils import configclass
+from isaaclab_newton.renderers import NewtonOptixRendererCfg, NewtonWarpRendererCfg
+from isaaclab_ov.renderers import OVRTXRendererCfg
+
+from isaaclab_tasks.utils import PresetCfg
+
+
+@configclass
+class CameraOutputCfg(PresetCfg):
+    # RGB unless an RTX Minimal mode is selected. Minimal mode draws no background or dome light.
+    default = ["rgb"]
+    minimal_diffuse_mdl = ["simple_shading_diffuse_mdl"]
+    minimal_diffuse_mdl_shadows = minimal_diffuse_mdl
+    minimal_full_mdl = ["simple_shading_full_mdl"]
+    minimal_full_mdl_shadows = minimal_full_mdl
+
+
+@configclass
+class CameraOutputNameCfg(PresetCfg):
+    default = "rgb"
+    minimal_diffuse_mdl = "simple_shading_diffuse_mdl"
+    minimal_diffuse_mdl_shadows = minimal_diffuse_mdl
+    minimal_full_mdl = "simple_shading_full_mdl"
+    minimal_full_mdl_shadows = minimal_full_mdl
+
+
+@configclass
+class ShadowsCfg(PresetCfg):
+    # Only Minimal mode reads this switch; path tracing always traces shadows.
+    default = False
+    minimal_diffuse_mdl_shadows = True
+    minimal_full_mdl_shadows = True
+
+
+@configclass
+class CameraRenderSettingsCfg(PresetCfg):
+    """Author native sample settings directly on each camera's render product. Newton's renderers take none."""
+
+    _minimal = {
+        "omni:rtx:post:aa:op": ("Token", "none"),
+        "omni:rtx:newDenoiser:enabled": ("Bool", True),
+    }
+    ovrtx = {**_minimal, "omni:rtx:rtpt:spp": ("Int", 4)}
+    minimal_diffuse_mdl = _minimal
+    minimal_diffuse_mdl_shadows = _minimal
+    minimal_full_mdl = _minimal
+    minimal_full_mdl_shadows = _minimal
+    default = {}
+
+
+ENV_SPACING = 0.9
+"""Distance between neighbouring environments [m]."""
+
+
+@configclass
+class EnvSpacingCfg(PresetCfg):
+    """Distance between neighbouring environments in training [m]. Playback and ``inspect`` use :data:`ENV_SPACING`."""
+
+    # Newton's OptiX backend packs the worlds into one scene, each in a cell as wide as the whole batch is spread.
+    # 8192 environments 0.9 m apart land up to 2.9 km from the origin, where float32 resolves 0.24 mm: shadow rays
+    # start inside their own surface and speckle the image. Its worlds are traced apart, so in training they share
+    # the origin. A workaround for newton-physics/newton#6162.
+    default = 0.0
+    newton_warp = ENV_SPACING
+    ovrtx = ENV_SPACING
+    minimal_diffuse_mdl = ENV_SPACING
+    minimal_diffuse_mdl_shadows = ENV_SPACING
+    minimal_full_mdl = ENV_SPACING
+    minimal_full_mdl_shadows = ENV_SPACING
+
+
+@configclass
+class FoviRendererCfg(PresetCfg):
+    # Every renderer uses the state task's dome and distant lights: Newton scales scene lights by the camera's exposure
+    # (isaac-sim/IsaacLab#9770, in the pinned Isaac Lab), so their RTX-scale intensities do not saturate its image.
+    # Newton's shadow rays are opt-in. ``newton_optix`` traces Newton's scene in hardware (the ``optix`` extra);
+    # ``ovrtx`` path-traces RGB, and the Minimal modes are OVRTX's.
+    newton_warp = NewtonWarpRendererCfg(enable_shadows=True)
+    newton_optix = NewtonOptixRendererCfg(enable_shadows=True)
+    ovrtx = OVRTXRendererCfg(enable_shadows=ShadowsCfg())
+    minimal_diffuse_mdl = ovrtx
+    minimal_diffuse_mdl_shadows = ovrtx
+    minimal_full_mdl = ovrtx
+    minimal_full_mdl_shadows = ovrtx
+    default = newton_optix

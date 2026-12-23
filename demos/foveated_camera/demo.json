@@ -1,0 +1,8 @@
+{
+  "isaaclab_commit": "49b8bd0715940d31901730a0337a0e0adeb172f6",
+  "title": "Manipulation with a foveated camera",
+  "description": "An SO-101 arm places numbered vials in a rack, seen through a foveated camera whose gaze the policy moves: it decides where to look as well as how to move.",
+  "tags": ["foveated-camera", "manipulation", "newton", "reinforcement-learning", "so101"],
+  "extras": ["fovi", "optix", "ovrtx", "rsl-rl"],
+  "launch_args": ["--smoke"]
+}
