@@ -71,7 +71,7 @@ class ConveyorFrankaEnv(ManagerBasedRLEnv):
         super().close()
 
     def _init_sim(self) -> None:
-        """Register solved-contact hooks before the first reset captures the solver."""
+        """Register the conveyor controller before the first reset captures the solver."""
         controller_cfg = self.cfg.conveyor.replace(
             surface_specs=self.cfg.scene.build_conveyor_belt_specs(
                 velocity=self.cfg.belt_speed,
@@ -79,6 +79,10 @@ class ConveyorFrankaEnv(ManagerBasedRLEnv):
                 contact_threshold=self.cfg.belt_contact_threshold,
             ),
         )
+        if self.cfg.native_conveyor:
+            from .native_conveyor import NativeConveyor
+
+            controller_cfg.class_type = NativeConveyor
         driver = instantiate(controller_cfg, self.cfg.scene.num_envs, sim=self.sim)
         self.conveyor = driver
         try:

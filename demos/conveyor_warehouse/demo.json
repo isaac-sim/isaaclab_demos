@@ -1,5 +1,5 @@
 {
-  "isaaclab_commit": "6e2c6d427a4439c726c08ac4d003e77cb9bfa845",
+  "isaaclab_commit": "b417cecc7e0158b4cf1d85f021547ceaef2237a5",
   "title": "Warehouse conveyor sorting",
   "description": "A Franka sorts colored parcels onto two circulating warehouse conveyors.",
   "poster": "poster.jpg",

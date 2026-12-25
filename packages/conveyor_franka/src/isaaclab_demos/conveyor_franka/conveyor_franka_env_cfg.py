@@ -232,7 +232,6 @@ def _collision_properties(contact_margin: float = 0.0, mujoco_priority: int = 0)
             condim=3,
             priority=mujoco_priority,
             solimp=_MUJOCO_SOLIMP,
-            solmix=1.0,
             solref=_MUJOCO_SOLREF,
         ),
     ]
@@ -526,6 +525,8 @@ class ConveyorFrankaEnvCfg(ManagerBasedRLEnvCfg):
     conveyor: ConveyorCfg = ConveyorCfg(
         surface_specs=(), body_pattern=r"(?:^|/)Cube_?[0-3](?:/|$)", body_count_per_env=4
     )
+    native_conveyor: bool = False
+    """Use Newton contact velocities for new policies. Published policies use force-based traction."""
     belt_speed: float = 0.35
     """Centerline speed used when authoring the scene's surface profiles [m/s]."""
     belt_friction: float = 0.5
@@ -554,7 +555,6 @@ class ConveyorFrankaEnvCfg(ManagerBasedRLEnvCfg):
                 nconmax=200,
                 impratio=1.0,
                 cone="elliptic",
-                update_data_interval=1,
                 iterations=100,
                 ls_iterations=50,
                 use_mujoco_contacts=False,

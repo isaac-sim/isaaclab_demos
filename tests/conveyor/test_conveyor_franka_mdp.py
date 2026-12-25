@@ -18,6 +18,7 @@ from torch.distributions import Bernoulli, Normal
 import isaaclab_tasks  # noqa: F401
 from isaaclab_demos.conveyor_franka import mdp
 from isaaclab_demos.conveyor_franka.agents.rsl_rl_ppo_cfg import ConveyorGaussianBernoulliDistribution
+from isaaclab_demos.conveyor_franka.mdp.cube_state import cube_values
 from isaaclab_tasks.utils.parse_cfg import parse_env_cfg
 
 _BASE = "IsaacDemos-Conveyor-Racetrack-Transfer-v0"
@@ -26,8 +27,9 @@ _SORTER = "IsaacDemos-Conveyor-Warehouse-Sorting-v0"
 pytestmark = pytest.mark.kitless
 
 
-def _environment(task):
+def _environment(task, *, native=False):
     cfg = parse_env_cfg(task, device="cpu", num_envs=2)
+    cfg.native_conveyor = native
     if task == _BASE:
         cfg.events.reset_from_state_table.params.update(
             fixed_recipe=int(mdp.ConveyorResetRecipe.BELT), fixed_variant_id=mdp.BELT_DEPLOYMENT_VARIANT
@@ -48,6 +50,20 @@ def test_warehouse_config_import_does_not_preload_usd():
         "raise SystemExit('pxr' in sys.modules)"
     )
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
+
+
+def test_native_belts_reverse_in_only_the_commanded_world():
+    """Swapping either contact order or the belt frame sends the inner runs the wrong way."""
+    with closing(_environment(_BASE, native=True)) as env:
+        env.reset()
+        env.conveyor.set_speed_scale(-1.0, env_ids=[1])
+        start = cube_values(env, "root_pos_w")
+        for _ in range(20):
+            env.step(torch.zeros(2, 8))
+        dx = cube_values(env, "root_pos_w")[..., 0] - start[..., 0]
+        inner = (start[..., 1] - env.scene.env_origins[:, None, 1]).abs() < 0.5
+        forward = torch.where(inner, -dx, dx)
+        assert (forward[0] > 0.01).all() and (forward[1] < -0.01).all()
 
 
 def test_checkpoint_interface_and_invalid_action_recovery():
