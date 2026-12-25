@@ -128,7 +128,7 @@ def _arm_position_variants(
     raise ValueError(f"Unsupported reset recipe: {recipe}.")
 
 
-def _build_reset_catalog(device: str) -> dict[str, torch.Tensor]:
+def build_reset_catalog(device: str) -> dict[str, torch.Tensor]:
     """Build arrays in recipe, cube, direction, and trajectory-variant order."""
     held_recipes = (ConveyorResetRecipe.LIFT, ConveyorResetRecipe.CARRY, ConveyorResetRecipe.PLACE)
     catalogs = []
@@ -232,7 +232,7 @@ def side_inner_y(side_ids: torch.Tensor) -> torch.Tensor:
     return torch.where(side_ids == LEFT_SIDE, BELT_INNER_STRAIGHT_Y, -BELT_INNER_STRAIGHT_Y)
 
 
-def _balanced_cube_slots(
+def balanced_cube_slots(
     target_cube_ids: torch.Tensor,
     source_side_ids: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -268,7 +268,7 @@ class ConveyorResetStateTable(ManagerTermBase):
         self._finger_joint_ids = self._robot.find_joints("panda_finger_joint[1-2]", preserve_order=True)[0]
         if len(self._arm_joint_ids) != 7 or len(self._finger_joint_ids) != 2:
             raise ValueError("Conveyor transfer requires seven Panda arm joints and two finger joints.")
-        catalog = _build_reset_catalog(env.device)
+        catalog = build_reset_catalog(env.device)
         arms = catalog.pop("arm_positions")
         fingers = catalog.pop("finger_position")
         self.recipe_ids = catalog["recipe_ids"]
@@ -405,7 +405,7 @@ class ConveyorResetStateTable(ManagerTermBase):
         self._robot.write_joint_velocity_to_sim_mask(velocity=self._joint_velocities, env_mask=mask)
 
         count = env_ids.numel()
-        cube_slots, base_x, cube_y = _balanced_cube_slots(target_cube_ids, source_side_ids)
+        cube_slots, base_x, cube_y = balanced_cube_slots(target_cube_ids, source_side_ids)
         base_x = base_x.to(dtype=arm_positions.dtype)
         cube_y = cube_y.to(dtype=arm_positions.dtype)
         if cube_position_noise > 0.0:

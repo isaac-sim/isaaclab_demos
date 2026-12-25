@@ -44,6 +44,51 @@ Training uses adaptive reset sampling. Playback starts at home with the belts
 moving, so evaluate pickup and transfer success separately from the easier
 training resets. Repeat runs with fixed seeds when comparing policies.
 
+## MDP2 racetrack training
+
+`IsaacDemos-Conveyor-Racetrack-Transfer-MDP2` trains one transfer per episode.
+The policy sees 50 values covering the arm, gripper, hand, assigned parcel,
+offset to the destination and previous action. Seven relative joint targets
+and one latched gripper action use the Franka stacking task's adaptive PPO
+settings. Train a new checkpoint for this interface.
+
+The reset bank stores 128 physics-checked starts for each of seven stages
+from home through placement. Each snapshot includes the assigned cube and
+destination. Success-guided sampling targets 30% recent success and retains
+uniform coverage. The only positive reward is for a stable transfer. The
+parcel must stay on the destination straight with the fingers open and
+the hand clear for five control steps. Episodes end on success, loss,
+abnormal robot motion or a 10-second timeout. Playback samples only home
+starts. Report those separately from the mixed training success rate.
+
+Run from the Demos root. The racetrack pins the Isaac Lab commit that
+restores the assigned cube and destination together during reset.
+
+```bash
+uv run --locked isaaclab-demos run conveyor-racetrack --smoke --mdp2
+uv run --locked isaaclab-demos run --extra rsl-rl conveyor-racetrack train --mdp2 \
+  --num_envs 2048 --max_iterations 2500 --seed 42 --device cuda:0
+```
+
+Set `CHECKPOINT` to the resulting `model_*.pt` file under
+`logs/rsl_rl/conveyor_transfer_mdp2` and play from home.
+
+```bash
+uv run --locked isaaclab-demos run --extra rsl-rl conveyor-racetrack play --mdp2 \
+  --checkpoint "$CHECKPOINT" --num_envs 1 --viz newton --real-time
+```
+
+### Native belt motion
+
+MDP2 uses Newton's per-contact surface velocities. The controller computes
+the local belt velocity for straight and curved static decks before each
+MJWarp solve. The solver applies friction in the same step. The three
+original demos keep the force controller used by their published policies.
+To experiment with native motion on those tasks, append
+`env.native_conveyor=true` to a train or play command. This option works
+with the catalog pin. Changing the contact dynamics can reduce a published
+policy's transfer rate.
+
 ## Warehouse sorting
 
 `IsaacDemos-Conveyor-Warehouse-Sorting-v0` adds a warehouse setting and 24 physical

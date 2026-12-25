@@ -28,3 +28,13 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ConveyorFrankaPPORunnerCfg",
     },
 )
+
+gym.register(
+    id="IsaacDemos-Conveyor-Racetrack-Transfer-MDP2",
+    entry_point=f"{__name__}.transfer_mdp2:TransferEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.transfer_mdp2:TransferCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.transfer_mdp2_ppo_cfg:TransferPPOCfg",
+    },
+)

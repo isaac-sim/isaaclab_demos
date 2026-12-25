@@ -11,12 +11,17 @@ from contextlib import closing
 from importlib import import_module
 
 
-def run(task: str, package: str) -> None:
+def run(task: str, package: str, *, mdp2_task: str | None = None) -> None:
     """Dispatch a showcase to its pinned Isaac Lab runtime."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workflow", nargs="?", choices=("train", "play"), help="Run the RSL-RL workflow.")
     parser.add_argument("--smoke", action="store_true", help="Reset and step one headless GPU environment.")
     args = sys.argv[1:]
+    if mdp2_task:
+        parser.add_argument("--mdp2", action="store_true", help="Use the MDP2 single-transfer state policy.")
+        if "--mdp2" in args:
+            task = mdp2_task
+            args.remove("--mdp2")
     if not args or args[0].startswith("-"):
         options = parser.parse_args(args)
         if not options.smoke:
@@ -47,7 +52,7 @@ def _smoke(task: str) -> None:
     cfg.sim.save_logs_to_file = False
     with closing(gym.make(task, cfg=cfg).unwrapped) as env:
         env.reset()
-        actions = torch.zeros((env.num_envs, env.action_manager.total_action_dim), device=env.device)
+        actions = torch.zeros((env.num_envs, *env.single_action_space.shape), device=env.device)
         observations, rewards, *_ = env.step(actions)
         if not torch.isfinite(observations["policy"]).all() or not torch.isfinite(rewards).all():
             raise RuntimeError(f"{task} produced nonfinite observations or rewards.")
